@@ -516,3 +516,11 @@ a:hover{color:var(--clay)}
 .s-section-dark .s-card-label{color:var(--forest)}
 .s-section-dark .s-keynote-card h3{color:var(--ink)}
 .s-section-dark .s-keynote-card p{color:var(--muted)}
+
+
+/* Larger IS-AEGIS header and footer wordmarks on desktop. */
+@media(min-width:1101px){
+  .s-head-inner{min-height:94px}
+  .s-brand img{width:220px;max-width:27vw;max-height:74px}
+  .s-footer-identity img{width:245px;max-width:40vw;max-height:82px}
+}
