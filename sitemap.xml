@@ -8,4 +8,14 @@
   <url><loc>https://aegis.siteracademynorge.no/publication-ethics/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://aegis.siteracademynorge.no/open-access/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://aegis.siteracademynorge.no/contact/</loc><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/submission-system/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/submission-process/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/peer-review/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/editorial-workflow/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/conference-management/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/institution-registration/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/calls-for-papers/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/publication-workflow/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/notifications/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/system-capabilities/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>
