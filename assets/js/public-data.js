@@ -73,7 +73,7 @@ async function loadPublications() {
       const card = el("article", "article-card");
       card.append(el("h3", "", article.title));
       card.append(el("p", "", [article.authors, article.pages ? `pp. ${article.pages}` : ""].filter(Boolean).join(" · ")));
-      card.append(safeLink(article.landing_url || "archives.html", "View article"));
+      card.append(safeLink(article.landing_url || "/archives/", "View article"));
       latestArticlesTarget.append(card);
     });
   }
@@ -100,7 +100,7 @@ async function loadPublications() {
         const list = el("ul");
         (issue.articles || []).forEach((article) => {
           const li = el("li");
-          li.append(safeLink(article.landing_url || "archives.html", article.title));
+          li.append(safeLink(article.landing_url || "/archives/", article.title));
           if (article.authors) li.append(document.createTextNode(` — ${article.authors}`));
           list.append(li);
         });

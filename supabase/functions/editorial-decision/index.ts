@@ -85,7 +85,7 @@ Deno.serve(async (request) => {
           "<p>The editorial decision for your AEGIS submission is <strong>" + decision + "</strong>.</p>" +
           "<p>" + messageHtml + "</p>" +
           "<p>Sign in to the AEGIS Editorial Portal to view the decision and any released reviewer feedback.</p>" +
-          '<p><a href="' + appUrl + '/portal.html">Open AEGIS Editorial Portal</a></p>' +
+          '<p><a href="' + appUrl + '/portal/">Open AEGIS Editorial Portal</a></p>' +
           "<p>AEGIS Editorial Office<br>Published by SITER Academy, Norway</p>"
       })
     });

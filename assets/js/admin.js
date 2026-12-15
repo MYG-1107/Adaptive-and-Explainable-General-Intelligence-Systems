@@ -125,7 +125,7 @@ async function loadManuscripts() {
       (issues || []).forEach((issue) => issueSelect.append(new Option(`Vol. ${issue.volumes?.volume_number || "?"} · Issue ${issue.issue_number} — ${issue.issue_title || ""}`, issue.id)));
       const authors = node("input"); authors.required = true; authors.placeholder = "Author names as they should appear in the published article";
       const pages = node("input"); pages.placeholder = "Page range, e.g. 1–14";
-      const landing = node("input"); landing.required = true; landing.placeholder = "volumes/v1i1/article-slug.html";
+      const landing = node("input"); landing.required = true; landing.placeholder = "volumes/v1i1/article-slug/";
       const publish = node("button", "button button-primary button-small", "Publish accepted manuscript"); publish.type = "submit";
       publishForm.append(node("label","field-help","Publication details"),issueSelect,authors,pages,landing,publish);
       publishForm.addEventListener("submit", async (event) => {
@@ -140,7 +140,7 @@ async function loadManuscripts() {
             issueId:issueSelect.value, authorsDisplay:authors.value, firstPage:firstPage || null,
             lastPage:lastPage || firstPage || null, landingPath:landing.value.trim()
           });
-          status("portal-message", "PDF copied to the public bucket and article record published. Add the static article landing page to the repository before announcing it.", "success");
+          status("portal-message", "PDF copied to the public bucket and article record published. Add the static article page at the clean directory URL before announcing it.", "success");
           await loadManuscripts();
         } catch (err) { status("portal-message", err.message, "error"); }
         finally { publish.disabled = false; }
