@@ -36,6 +36,11 @@ jobs:
               "aims-scope/index.html", "editorial-board/index.html",
               "guidelines/index.html", "archives/index.html", "portal/index.html",
               "publication-ethics/index.html", "open-access/index.html", "contact/index.html",
+              "submission-system/index.html", "submission-process/index.html",
+              "peer-review/index.html", "editorial-workflow/index.html",
+              "conference-management/index.html", "institution-registration/index.html",
+              "calls-for-papers/index.html", "publication-workflow/index.html",
+              "notifications/index.html", "system-capabilities/index.html",
               "assets/images/aegis-research.svg",
               "assets/css/style.css", "assets/js/config.js",
               "assets/js/auth.js", "assets/js/public-data.js",
@@ -59,19 +64,33 @@ jobs:
           if ".html" in sitemap:
               raise SystemExit("Sitemap URLs must use clean directory routes.")
           for route in ("aims-scope", "editorial-board", "guidelines", "archives",
-                        "publication-ethics", "open-access", "contact"):
+                        "publication-ethics", "open-access", "contact",
+                        "submission-system", "submission-process", "peer-review",
+                        "editorial-workflow", "conference-management", "institution-registration",
+                        "calls-for-papers", "publication-workflow", "notifications", "system-capabilities"):
               if f"https://aegis.siteracademynorge.no/{route}/" not in sitemap:
                   raise SystemExit("Sitemap is missing clean route: " + route)
 
           css = Path("assets/css/style.css").read_text(encoding="utf-8")
           colours = set(re.findall(r"#[0-9a-fA-F]{6}", css))
           allowed = {
-              "#FFFFFF", "#f8f9fa", "#111827", "#e5e7eb", "#0f2942",
-              "#f6f5f0", "#172a3a", "#506273", "#dce1e3", "#173753",
-              "#b28b58", "#264b68", "#e2c99e"
+              "#FFFFFF", "#f8f9fa", "#111827", "#e5e7eb", "#0f2942"
           }
           if not colours.issubset(allowed):
               raise SystemExit("Unexpected UI colours: " + ", ".join(sorted(colours - allowed)))
+
+
+          for route in (
+              "submission-system", "submission-process", "peer-review", "editorial-workflow",
+              "conference-management", "institution-registration", "calls-for-papers",
+              "publication-workflow", "notifications", "system-capabilities"
+          ):
+              page = Path(route) / "index.html"
+              content = page.read_text(encoding="utf-8")
+              if "/assets/css/style.css" not in content:
+                  raise SystemExit(f"{page} does not use the shared stylesheet.")
+              if 'class="nav-toggle"' not in content:
+                  raise SystemExit(f"{page} is missing its responsive navigation control.")
 
           schema = Path("supabase/schema.sql").read_text(encoding="utf-8").lower()
           for marker in ("enable row level security", "reviewer_assignments", "manuscript_private_details", "published-papers", "grant insert on public.reviews", "grant insert on public.volumes,public.issues"):
