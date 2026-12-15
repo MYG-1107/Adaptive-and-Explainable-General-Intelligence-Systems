@@ -235,7 +235,7 @@ jobs:
               raise SystemExit("Sitemap is missing the image licensing information page.")
 
           portal = Path("portal/index.html").read_text(encoding="utf-8")
-          if "https://formsubmit.co/siteracademynorge@gmail.com" not in portal:
+          if "https://formsubmit.co/service@siteracademynorge.no" not in portal:
               raise SystemExit("Editorial application is missing the FormSubmit endpoint.")
           if "editor-password" in portal:
               raise SystemExit("Editorial application must not collect a password.")
