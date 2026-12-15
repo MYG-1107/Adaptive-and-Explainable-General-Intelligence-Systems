@@ -71,7 +71,7 @@ p{max-width:78ch}
 .site-header{position:sticky;top:0;z-index:100;background:rgba(246,243,235,.97);border:0;border-bottom:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:none}
 .header-inner{min-height:86px;display:flex;align-items:center;justify-content:space-between;gap:28px}
 .brand{display:flex;align-items:center;min-width:0;flex:0 1 auto;color:var(--ink);text-decoration:none}
-.brand-logo{display:block;width:auto;height:66px;max-height:66px;max-width:min(380px,36vw);object-fit:contain;object-position:left center}
+.brand-logo{display:block;width:auto;height:74px;max-height:74px;max-width:min(430px,36vw);object-fit:contain;object-position:left center}
 .primary-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.45vw,21px)}
 .primary-nav a{position:relative;color:var(--ink);font-size:11px;font-weight:750;text-decoration:none;white-space:nowrap;padding:11px 0}
 .primary-nav a:not(.nav-portal):after{position:absolute;content:"";left:0;right:100%;bottom:3px;height:2px;background:var(--clay);transition:right .18s ease}
@@ -97,6 +97,7 @@ p{max-width:78ch}
 .hero-lead{max-width:680px;margin:23px 0 28px;color:#35463C;font-size:17px;line-height:1.75}
 .microcopy{margin:20px 0 0;color:var(--muted);font-size:11px;letter-spacing:.015em}
 .hero-panel{position:relative;padding:25px 27px;background:var(--forest);border:0;border-left:5px solid var(--clay);color:var(--white);box-shadow:none}
+.hero-brand-logo{display:block;width:min(100%,320px);height:auto;max-height:112px;margin:0 0 19px;padding:9px 11px;background:#FFFEFA;object-fit:contain;object-position:left center}
 .hero-panel .eyebrow{color:#E8C4A7}
 .hero-panel h2{margin:0;font:500 35px/1.04 var(--serif);letter-spacing:-.025em;color:var(--white)}
 .hero-panel>p:not(.eyebrow){margin:8px 0 18px;color:rgba(255,254,250,.78);font-size:13px}
@@ -288,8 +289,8 @@ p{max-width:78ch}
 /* Footer */
 .site-footer{margin-top:0;padding:52px 0 18px;background:var(--forest-deep);color:var(--white)}
 .footer-grid{display:grid;grid-template-columns:1.1fr 1fr .8fr .95fr;gap:clamp(22px,3vw,45px)}
-.footer-brand{display:inline-flex;align-items:center;max-width:100%;padding:7px 9px;background:var(--white);border:0;text-decoration:none}
-.footer-logo{display:block;width:auto;height:72px;max-height:72px;max-width:min(360px,100%);object-fit:contain;object-position:left center}
+.footer-brand{display:inline-flex;align-items:center;max-width:100%;padding:9px 12px;background:var(--white);border:0;text-decoration:none}
+.footer-logo{display:block;width:auto;height:80px;max-height:80px;max-width:min(430px,100%);object-fit:contain;object-position:left center}
 .footer-grid p{max-width:390px;color:rgba(255,254,250,.76);font-size:11px;line-height:1.75;margin:10px 0}
 .footer-grid h2{margin:4px 0 15px;color:#E8C4A7;font-size:9px;text-transform:uppercase;letter-spacing:.16em}
 .footer-grid a:not(.footer-brand){display:block;width:max-content;max-width:100%;margin:7px 0;color:rgba(255,254,250,.8);font-size:11px;text-decoration:none}
@@ -300,14 +301,14 @@ p{max-width:78ch}
 /* Responsive journal layouts */
 @media(max-width:1100px){
  .header-inner{min-height:78px;gap:17px}
- .brand-logo{height:61px;max-height:61px;max-width:min(350px,38vw)}
+ .brand-logo{height:64px;max-height:64px;max-width:min(390px,38vw)}
  .primary-nav{gap:11px}
  .primary-nav a{font-size:10px}
 }
 @media(max-width:960px){
  html{scroll-padding-top:82px}
  .header-inner{min-height:76px}
- .brand-logo{height:58px;max-height:58px;max-width:min(370px,58vw)}
+ .brand-logo{height:58px;max-height:58px;max-width:min(420px,58vw)}
  .nav-toggle{display:inline-flex;flex:0 0 auto}
  .primary-nav{display:none;position:absolute;top:100%;left:0;right:0;padding:12px max(22px,calc((100vw - var(--content))/2)) 18px;background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 12px 20px rgba(28,45,37,.08);flex-direction:column;align-items:stretch;gap:2px}
  .primary-nav.is-open{display:flex}
@@ -350,12 +351,12 @@ p{max-width:78ch}
 @media(max-width:380px){
  .container{width:min(calc(100% - 26px),var(--content))}
  .header-inner{min-height:70px}
- .brand-logo{height:51px;max-height:51px;max-width:calc(100vw - 105px)}
+ .brand-logo{height:54px;max-height:54px;max-width:calc(100vw - 104px)}
  .nav-toggle{min-width:42px;min-height:40px}
  .hero h1{font-size:38px}
  .hero-panel{padding:16px}
  .facts-list div{font-size:10px}
- .footer-logo{height:65px;max-height:65px}
+ .footer-logo{height:70px;max-height:70px}
 }
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
