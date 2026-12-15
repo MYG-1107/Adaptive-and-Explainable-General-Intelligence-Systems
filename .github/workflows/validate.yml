@@ -124,7 +124,7 @@ jobs:
               if marker not in programme:
                   raise SystemExit("IS-AEGIS programme is missing required event element: " + marker)
           homepage = Path("first-symposium-2027/index.html").read_text(encoding="utf-8")
-          if "International Symposium on" not in homepage or "loremflickr.com" not in homepage:
+          if "International Symposium on" not in homepage or "data-commons-background" not in homepage or "data-commons-query" not in homepage:
               raise SystemExit("IS-AEGIS homepage is missing its event identity or image API visuals.")
 
           portal = Path("portal/index.html").read_text(encoding="utf-8")
@@ -142,5 +142,11 @@ jobs:
           if cname != "aegis.siteracademynorge.no":
               raise SystemExit("Unexpected CNAME: " + cname)
 
+          symposium_css = Path("assets/css/symposium.css").read_text(encoding="utf-8")
+          symposium_js = Path("assets/js/symposium.js").read_text(encoding="utf-8")
+          if "loremflickr.com" in symposium_css + symposium_js + homepage:
+              raise SystemExit("Unreliable LoremFlickr image URLs must not be used.")
+          if "commons.wikimedia.org/w/api.php" not in symposium_js or "extmetadata" not in symposium_js:
+              raise SystemExit("Symposium images must load from Wikimedia Commons API with licence metadata.")
           print("AEGIS static files and basic HTML/CSS/schema checks passed.")
           PY
