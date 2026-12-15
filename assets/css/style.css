@@ -244,7 +244,7 @@ button:disabled{cursor:not-allowed;opacity:.58}
   .primary-nav{gap:14px}
   .primary-nav a{font-size:11px}
 }
-@media(max-width:900px){
+@media(max-width:960px){
   html{scroll-padding-top:110px}
   .header-inner{min-height:110px}
   .brand-logo{height:86px;max-height:86px;max-width:min(430px,52vw)}
