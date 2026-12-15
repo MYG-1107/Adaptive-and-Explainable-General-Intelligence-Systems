@@ -10,17 +10,21 @@ Static academic journal website and editorial workflow for **AEGIS**, published 
 
 The website is build-tool-free. GitHub Pages serves the files directly. Only the Supabase project URL and public anon key belong in browser code. Never expose a Supabase service_role key, Resend API key, SMTP password, or database password in this repository.
 
+Public pages use clean directory URLs such as `/aims-scope/` and `/portal/`; legacy `.html` page URLs redirect to their clean routes. Published article landing pages should likewise be deployed as a directory containing `index.html`.
+
 ## 1. Repository layout
 
 ~~~text
 .
 ├── CNAME
 ├── index.html
-├── aims-scope.html
-├── editorial-board.html
-├── guidelines.html
-├── archives.html
-├── portal.html
+├── aims-scope/index.html
+├── editorial-board/index.html
+├── guidelines/index.html
+├── archives/index.html
+├── publication-ethics/index.html
+├── open-access/index.html
+├── portal/index.html
 ├── assets/css/style.css
 ├── assets/js/{config,site,auth,portal,public-data,author,reviewer,admin}.js
 ├── templates/README.txt
@@ -46,10 +50,10 @@ export const SUPABASE_ANON_KEY = "YOUR_REAL_ANON_OR_PUBLISHABLE_KEY";
 The anon key is designed for browser use only when RLS is enabled and correctly configured. Do not use the service_role key here.
 
 4. In Authentication → URL Configuration, set the Site URL to https://aegis.siteracademynorge.no and add these Redirect URLs:
-   - https://aegis.siteracademynorge.no/portal.html
-   - https://aegis.siteracademynorge.no/portal.html?verified=1
-   - https://aegis.siteracademynorge.no/portal.html?mode=set-password
-   - Your local development URL, for example http://localhost:5500/portal.html
+   - https://aegis.siteracademynorge.no/portal/
+   - https://aegis.siteracademynorge.no/portal/?verified=1
+   - https://aegis.siteracademynorge.no/portal/?mode=set-password
+   - Your local development URL, for example http://localhost:5500/portal/
 
 5. Enable email confirmations in Authentication → Providers → Email. Require strong passwords and consider enabling MFA for editorial administrators.
 6. Configure a custom SMTP provider in Authentication → SMTP Settings. Use a verified sender/domain from Resend, Brevo, or another transactional email service. Set SMTP host, port, username, password, sender email, and sender name. Configure SPF, DKIM, and DMARC records with the provider. Test signup confirmation, password reset, and reviewer invitation emails before launch.
@@ -84,7 +88,7 @@ The functions validate the caller's access token and confirm the caller has the 
 
 ## 3. Create the first administrator
 
-1. Register your own account through portal.html as an author and verify the email.
+1. Register your own account through /portal/ as an author and verify the email.
 2. In Supabase SQL Editor, replace the email below and run the bootstrap statements. Run this only from the trusted SQL console:
 
 ~~~sql
@@ -104,7 +108,7 @@ where id = (select id from auth.users where email = 'YOUR_ADMIN_EMAIL' limit 1);
 
 ### Editorial Board applicants
 
-Applicants use portal.html?mode=editorial-apply, verify their email, and enter the pending queue. An administrator approves or rejects applications. Approval moves the profile to editorial_board; only approved profiles with public_profile=true appear on editorial-board.html.
+Applicants use /portal/?mode=editorial-apply, verify their email, and enter the pending queue. An administrator approves or rejects applications. Approval moves the profile to editorial_board; only approved profiles with public_profile=true appear on /editorial-board/.
 
 ### Authors
 
@@ -120,7 +124,7 @@ The administrator assigns one or two provisioned reviewers, records the final de
 
 Before publishing, create the relevant volume and issue in the Admin Dashboard. For an accepted paper, choose the final manuscript PDF, issue, display author names, pages, and the article landing-page path. The backend copies the PDF from private storage to the public published-papers bucket and records the publication.
 
-**Important static-site publication step:** the Edge Function cannot write files into this GitHub repository. For each article, create a dedicated static landing page from volumes/v1i1/article-template.html, replace every placeholder (including all Google Scholar Highwire Press citation metadata and the public PDF URL), and commit that page through a pull request. Confirm the landing page and PDF URL work before making an announcement. The publication record becomes visible in the archives once its issue and volume are marked published.
+**Important static-site publication step:** the Edge Function cannot write files into this GitHub repository. For each article, create a directory such as `volumes/v1i1/article-slug/` with an `index.html` copied from `volumes/v1i1/article-template.html`. Replace every placeholder (including all Google Scholar Highwire Press citation metadata and the public PDF URL), and commit that page through a pull request. Enter the directory URL ending in `/` in the editorial portal. Confirm the clean landing-page URL and PDF work before announcing the article. The publication record becomes visible in the archives once its issue and volume are marked published.
 
 ## 5. GitHub Pages and custom domain
 

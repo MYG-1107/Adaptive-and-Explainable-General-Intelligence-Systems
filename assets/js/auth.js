@@ -1,6 +1,6 @@
 import { supabase, isSupabaseConfigured } from "./config.js";
 
-const portalUrl = () => new URL("portal.html", window.location.href).toString();
+const portalUrl = () => new URL("/portal/", window.location.origin).toString();
 const verificationRedirect = () => `${portalUrl()}?verified=1`;
 
 export async function signIn(email, password) {

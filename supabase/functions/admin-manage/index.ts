@@ -84,7 +84,7 @@ Deno.serve(async (request) => {
       const authorsDisplay = String(body.authorsDisplay || "").trim();
       const landingPath = String(body.landingPath || "").trim();
       if (!manuscriptId || !versionId || !issueId || !authorsDisplay ||
-          !/^volumes\/[a-zA-Z0-9/_-]+\.html$/.test(landingPath) || landingPath.includes("..")) {
+          !/^volumes\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\/$/.test(landingPath)) {
         return reply({ error: "Publication details are incomplete or the landing path is invalid." }, 400);
       }
       const { data: manuscript, error: manuscriptError } = await admin.from("manuscripts")
@@ -103,7 +103,7 @@ Deno.serve(async (request) => {
 
       const { data: pdf, error: downloadError } = await admin.storage.from("manuscripts").download(version.storage_path);
       if (downloadError || !pdf) return reply({ error: "The private manuscript PDF could not be retrieved." }, 400);
-      const fileName = landingPath.split("/").pop()!.replace(/\.html$/i, "");
+      const fileName = landingPath.replace(/\/$/, "").split("/").pop()!;
       const pdfPath = "volume-" + volume.volume_number + "/issue-" + issue.issue_number + "/" + fileName + ".pdf";
       const { error: uploadError } = await admin.storage.from("published-papers").upload(pdfPath, pdf, {
         contentType: "application/pdf", upsert: true

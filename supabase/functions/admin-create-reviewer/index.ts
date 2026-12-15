@@ -40,7 +40,7 @@ Deno.serve(async (request) => {
 
   const appUrl = Deno.env.get("APP_URL") || "https://aegis.siteracademynorge.no";
   const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
-    redirectTo: appUrl + "/portal.html?mode=set-password",
+    redirectTo: appUrl + "/portal/?mode=set-password",
     data: { full_name: fullName, expertise_keywords: expertiseKeywords }
   });
   if (inviteError || !invited.user) {
