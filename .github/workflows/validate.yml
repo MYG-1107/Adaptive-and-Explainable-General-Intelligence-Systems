@@ -49,6 +49,7 @@ jobs:
               "volumes/v1i1/article-template.html", "editorial-application-received/index.html",
               "assets/css/symposium.css", "assets/js/symposium.js",
               "first-symposium-2027/index.html",
+              "first-symposium-2027/programme/index.html",
               "first-symposium-2027/call-for-papers/index.html",
               "first-symposium-2027/important-dates/index.html",
               "first-symposium-2027/tracks/index.html",
@@ -79,7 +80,7 @@ jobs:
                         "publication-ethics", "open-access", "contact",
                         "submission-system", "submission-process", "peer-review",
                         "editorial-workflow", "conference-management", "institution-registration",
-                        "calls-for-papers", "publication-workflow", "notifications", "system-capabilities"):
+                        "calls-for-papers", "publication-workflow", "notifications", "system-capabilities", "first-symposium-2027/programme"):
               if f"https://aegis.siteracademynorge.no/{route}/" not in sitemap:
                   raise SystemExit("Sitemap is missing clean route: " + route)
 
@@ -106,7 +107,7 @@ jobs:
 
 
           event_routes = [
-              "first-symposium-2027", "first-symposium-2027/call-for-papers",
+              "first-symposium-2027", "first-symposium-2027/programme", "first-symposium-2027/call-for-papers",
               "first-symposium-2027/important-dates", "first-symposium-2027/tracks",
               "first-symposium-2027/submission", "first-symposium-2027/review",
               "first-symposium-2027/presentation", "first-symposium-2027/publication",
@@ -118,6 +119,14 @@ jobs:
               content = page.read_text(encoding="utf-8")
               if "/assets/css/symposium.css" not in content or "/assets/js/symposium.js" not in content:
                   raise SystemExit(f"{page} is missing symposium stylesheet or navigation script.")
+          programme = Path("first-symposium-2027/programme/index.html").read_text(encoding="utf-8")
+          for marker in ("Special Keynote 01", "Special Keynote 02", "Special Keynote 03", "60 minutes", "Moderator", "Panel members"):
+              if marker not in programme:
+                  raise SystemExit("IS-AEGIS programme is missing required event element: " + marker)
+          homepage = Path("first-symposium-2027/index.html").read_text(encoding="utf-8")
+          if "International Symposium on" not in homepage or "loremflickr.com" not in homepage:
+              raise SystemExit("IS-AEGIS homepage is missing its event identity or image API visuals.")
+
           portal = Path("portal/index.html").read_text(encoding="utf-8")
           if "https://formsubmit.co/siteracademynorge@gmail.com" not in portal:
               raise SystemExit("Editorial application is missing the FormSubmit endpoint.")
