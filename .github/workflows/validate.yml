@@ -192,7 +192,7 @@ jobs:
               raise SystemExit("ORCID fields must validate the standard hyphenated format.")
           if "/assets/js/image-credits.js" not in image_credits or "aegisImageCreditsV1" not in image_credits_js:
               raise SystemExit("Image licensing page is missing its browser-side image attribution list.")
-          if "image-credits/index.html" not in image_credits:
+          if "Image Licensing | AEGIS" not in image_credits or "https://aegis.siteracademynorge.no/image-credits/" not in image_credits:
               raise SystemExit("Image licensing page is not self-identifying.")
           if "author-password-confirm" not in portal or "invite-password-confirm" not in portal_js:
               raise SystemExit("Account creation and reviewer activation must confirm passwords.")
