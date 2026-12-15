@@ -11,16 +11,18 @@ const node = (tag, className, text) => {
   return item;
 };
 
-function validateManuscriptPdf(file) {
+async function validateManuscriptPdf(file) {
   if (!file) throw new Error("Choose your anonymised manuscript PDF before submitting.");
-  if (file.type !== "application/pdf" || !file.name.toLowerCase().endsWith(".pdf")) {
+  if (!file.name.toLowerCase().endsWith(".pdf") || (file.type && file.type !== "application/pdf")) {
     throw new Error("The manuscript must be a PDF file. Export your document as PDF and try again.");
   }
   if (file.size === 0) throw new Error("The selected PDF is empty. Choose a valid manuscript file.");
   if (file.size > 15 * 1024 * 1024) throw new Error("The PDF is larger than 15 MB. Compress it and try again.");
+  const header = new TextDecoder().decode(await file.slice(0, 5).arrayBuffer());
+  if (header !== "%PDF-") throw new Error("This file does not have a valid PDF signature. Export the manuscript again and retry.");
 }
 async function uploadVersion({ user, manuscriptId, file, versionNumber }) {
-  validateManuscriptPdf(file);
+  await validateManuscriptPdf(file);
   const versionId = crypto.randomUUID();
   const path = `${user.id}/${manuscriptId}/${versionId}.pdf`;
   const { error: uploadError } = await supabase.storage.from("manuscripts").upload(path, file, {
@@ -101,11 +103,11 @@ async function refreshAuthorData(user) {
 export function initAuthorDashboard({ user, profile }) {
   const form = document.getElementById("manuscript-form");
   const pdfInput = document.getElementById("manuscript-pdf");
-  pdfInput?.addEventListener("change", () => {
+  pdfInput?.addEventListener("change", async () => {
     const selected = pdfInput.files?.[0];
     if (!selected) return;
     try {
-      validateManuscriptPdf(selected);
+      await validateManuscriptPdf(selected);
       message("PDF selected and ready for upload.", "success");
     } catch (error) {
       message(error.message, "error");
@@ -120,11 +122,19 @@ export function initAuthorDashboard({ user, profile }) {
     try {
       // Validate before creating the database record to avoid avoidable empty submissions.
       const file = document.getElementById("manuscript-pdf").files?.[0];
-      validateManuscriptPdf(file);
-      const keywords = document.getElementById("manuscript-keywords").value.split(",").map((word) => word.trim()).filter(Boolean);
+      await validateManuscriptPdf(file);
+      const title = document.getElementById("manuscript-title").value.trim();
+      const abstract = document.getElementById("manuscript-abstract").value.trim();
+      const rawKeywords = document.getElementById("manuscript-keywords").value.split(",").map((word) => word.trim()).filter(Boolean);
+      const keywords = [...new Map(rawKeywords.map((word) => [word.toLocaleLowerCase(), word])).values()];
+      if (!title) throw new Error("Enter the manuscript title.");
+      if (abstract.length < 80) throw new Error("The abstract must contain at least 80 characters.");
+      if (!keywords.length) throw new Error("Enter at least one non-empty keyword, separated by commas.");
+      if (keywords.some((word) => word.length > 60)) throw new Error("Each keyword must be 60 characters or fewer.");
+      if (keywords.length !== rawKeywords.length) message("Repeated keywords will be saved only once.", "");
       const { data: manuscriptId, error: createError } = await supabase.rpc("submit_manuscript", {
-        p_title: document.getElementById("manuscript-title").value.trim(),
-        p_abstract: document.getElementById("manuscript-abstract").value.trim(),
+        p_title: title,
+        p_abstract: abstract,
         p_keywords: keywords,
         p_coauthors: document.getElementById("manuscript-coauthors").value.trim(),
         p_author_orcid: document.getElementById("manuscript-orcid").value.trim(),
