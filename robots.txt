@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://aegis.siteracademynorge.no/sitemap.xml
