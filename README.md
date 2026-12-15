@@ -226,12 +226,13 @@ The application collects name, academic title, role requested, institution, depa
 
 FormSubmit is a third-party service. Its documentation states that it retains submission data for 30 days; disclose the external processing in the application text and review its privacy terms before using the service for sensitive information. Do not collect sensitive personal data through this form. See [FormSubmit documentation](https://formsubmit.co/documentation).
 
-## 11. First Virtual Research Symposium 2027 microsite
+## 11. IS-AEGIS 2027 International Symposium microsite
 
-A separate event microsite is available under `/first-symposium-2027/`. Its working title is **SITER Academy First Virtual Research Symposium 2027**; the proposed date is **27 January 2027** and the planned format is virtual.
+A separate event microsite is available under `/first-symposium-2027/`. Its title is **International Symposium on Adaptive and Explainable General Intelligence Systems (IS-AEGIS 2027)**. The proposed two-day dates are **27–28 January 2027** and the planned format is virtual.
 
 Microsite routes:
-- `/first-symposium-2027/` — event overview.
+- `/first-symposium-2027/` — event overview and landing page.
+- `/first-symposium-2027/programme/` — proposed two-day programme with three special keynote sessions and a one-hour panel discussion (one moderator and three panellists).
 - `/first-symposium-2027/call-for-papers/` — draft call and proposed paper requirements.
 - `/first-symposium-2027/important-dates/` — proposed submission/review/presentation schedule.
 - `/first-symposium-2027/tracks/` — proposed research themes.
@@ -243,7 +244,7 @@ Microsite routes:
 - `/first-symposium-2027/institutions/` — proposed institutional outreach list, not confirmed partners.
 - `/first-symposium-2027/contact/` — event enquiries.
 
-The five institutions listed are outreach candidates only. Do not use their logos or describe them as co-hosts, sponsors, endorsed partners or committee institutions without written confirmation. The working title, tracks and schedule are proposals pending organiser approval. The event date of 27 January 2027 is the date currently being considered by the organiser.
+The five institutions listed are outreach candidates only. Do not use their logos or describe them as co-hosts, sponsors, endorsed partners or committee institutions without written confirmation. The event title is IS-AEGIS 2027. The proposed dates are 27–28 January 2027; detailed timings, speakers, panel membership, tracks, institutional participation and schedule remain subject to organiser approval.
 
 The conference workflow in the project documents uses Word documents for initial and camera-ready submission, while the existing AEGIS journal portal accepts anonymised PDF files. The microsite distinguishes these flows. Its paper submission portal is not active yet; do not accept manuscripts by email as a substitute for a secure, trackable system.
 
