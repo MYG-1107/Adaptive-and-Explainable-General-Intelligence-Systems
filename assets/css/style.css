@@ -597,3 +597,9 @@ blockquote{color:var(--muted)}
   html{scroll-behavior:auto}
   *,*:before,*:after{transition:none!important;animation:none!important}
 }
+
+
+/* Keep page mastheads readable on the light background. */
+.page-hero:before{display:none}
+.page-hero .eyebrow{color:var(--forest)}
+.page-hero .hero-lead{color:var(--muted)}
