@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     const link=document.createElement("a");link.href=info.filePage;link.target="_blank";link.rel="noopener noreferrer";link.textContent=info.title||"Wikimedia Commons";line.append(link);
     if(info.artist)line.append(" · "+info.artist);
     if(info.license)line.append(" · "+info.license);
-    element.append(line);
+    (element.classList.contains("s-hero-image")?element.parentElement:element).append(line);
   }
   async function applyBackground(element,query){
     try{const info=await searchCommons(query);if(!info)return;const safeUrl=info.url.replace(/"/g,"%22");
