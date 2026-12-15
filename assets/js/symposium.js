@@ -48,36 +48,60 @@ document.addEventListener("DOMContentLoaded",()=>{
     apiCache.set(query,promise);
     try{return await promise}catch(error){apiCache.delete(query);throw error}
   }
-  function creditNode(info){
-    const line=document.createElement("p");line.className="s-image-credit";line.append("Image: ");
-    const file=document.createElement("a");file.href=info.filePage;file.target="_blank";file.rel="noopener noreferrer";file.textContent=info.title||"Wikimedia Commons file";line.append(file);
-    if(info.artist)line.append(" · "+info.artist);
-    if(info.license){line.append(" · ");const licence=document.createElement("a");licence.href=info.licenseUrl||info.filePage;licence.target="_blank";licence.rel="noopener noreferrer";licence.textContent=info.license;line.append(licence)}
-    return line;
-  }
-  function addBackgroundCredit(element,info){
-    const line=document.createElement("p");line.className="s-background-credit";line.append("Image: ");
-    const link=document.createElement("a");link.href=info.filePage;link.target="_blank";link.rel="noopener noreferrer";link.textContent=info.title||"Wikimedia Commons";line.append(link);
-    if(info.artist)line.append(" · "+info.artist);
-    if(info.license)line.append(" · "+info.license);
-    (element.classList.contains("s-hero-image")?element.parentElement:element).append(line);
+  // Store attribution details for a dedicated licensing page rather than rendering source captions on images.
+  function rememberImageLicence(info){
+    if(!info?.filePage)return;
+    const entry={
+      page:location.pathname,
+      pageTitle:document.title,
+      imageTitle:info.title||"Image",
+      artist:info.artist||"",
+      license:info.license||"Licence details unavailable",
+      licenseUrl:info.licenseUrl||info.filePage,
+      filePage:info.filePage
+    };
+    try{
+      const key="aegisImageCreditsV1";
+      const current=JSON.parse(localStorage.getItem(key)||"[]");
+      const withoutDuplicate=(Array.isArray(current)?current:[]).filter(item=>!(item.filePage===entry.filePage&&item.page===entry.page));
+      withoutDuplicate.push(entry);
+      localStorage.setItem(key,JSON.stringify(withoutDuplicate.slice(-100)));
+    }catch(error){
+      // Browser storage may be disabled; that must not prevent images from loading.
+      console.warn("Image licensing details could not be cached in this browser.",error);
+    }
   }
   async function applyBackground(element,query){
     try{const info=await searchCommons(query);if(!info)return;const safeUrl=info.url.replace(/"/g,"%22");
       element.style.backgroundImage=element.classList.contains("s-final-cta")
         ? 'linear-gradient(90deg,rgba(6,24,39,.96),rgba(11,38,59,.86)),url("'+safeUrl+'")'
         : 'url("'+safeUrl+'")';
-      addBackgroundCredit(element,info)}
+      element.dataset.imageSource=info.filePage;rememberImageLicence(info)}
     catch(error){console.warn("Topic image unavailable:",query,error)}
   }
   async function applyImage(img){
     const query=img.dataset.commonsQuery;if(!query)return;
-    try{const info=await searchCommons(query);if(!info){img.classList.add("s-image-unavailable");img.setAttribute("aria-hidden","true");return;}img.src=info.url;img.dataset.imageSource=info.filePage;
+    try{
+      const info=await searchCommons(query);
+      if(!info){img.classList.add("s-image-unavailable");return;}
       img.addEventListener("error",()=>{img.classList.add("s-image-unavailable");img.removeAttribute("src");},{once:true});
-      const credit=creditNode(info),container=img.closest("figure,.s-keynote-card,.s-theme-card,.s-panel-art");if(container)container.append(credit)
+      img.dataset.imageSource=info.filePage;
+      rememberImageLicence(info);
+      img.src=info.url;
     }catch(error){console.warn("Topic image unavailable:",query,error)}
   }
   const pageVisual=document.body.dataset.visual,pageHero=document.querySelector(".s-page-hero");
+  const symposiumFooter=document.querySelector(".s-footer-grid");
+  if(symposiumFooter&&!symposiumFooter.querySelector('a[href="/image-credits/"]')){
+    const column=document.createElement("div");
+    const heading=document.createElement("h2");
+    heading.textContent="Legal & transparency";
+    const link=document.createElement("a");
+    link.href="/image-credits/";
+    link.textContent="Image licensing";
+    column.append(heading,link);
+    symposiumFooter.append(column);
+  }
   if(pageHero&&visualQueries[pageVisual])pageHero.dataset.commonsBackground=visualQueries[pageVisual];
   (async()=>{
     for(const element of document.querySelectorAll("[data-commons-background]"))await applyBackground(element,element.dataset.commonsBackground);
