@@ -64,4 +64,28 @@ document.addEventListener("DOMContentLoaded", () => {
       // Ignore malformed navigation links without interrupting the page.
     }
   });
+
+  const inquiryForm = document.getElementById("author-inquiry-form");
+  if (inquiryForm) {
+    inquiryForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!inquiryForm.reportValidity()) return;
+
+      const authorId = document.getElementById("inquiry-author-id")?.value.trim() || "Not supplied";
+      const authorName = document.getElementById("inquiry-author-name")?.value.trim() || "";
+      const question = document.getElementById("inquiry-question")?.value.trim() || "";
+      const subject = `AEGIS author enquiry — ${authorId}`;
+      const body = [
+        `Author name: ${authorName}`,
+        `Author / Paper ID: ${authorId}`,
+        "",
+        "Question:",
+        question
+      ].join("\n");
+      const status = document.getElementById("inquiry-form-status");
+      if (status) status.textContent = "Opening your email application with the enquiry details. The enquiry is not submitted or stored until you send the email.";
+      window.location.href = `mailto:siteracademynorge@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+
 });
