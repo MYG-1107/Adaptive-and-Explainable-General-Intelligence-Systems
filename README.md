@@ -214,3 +214,39 @@ The conference workflow source specifies Word-document submissions and camera-re
 The Contact page includes the requested author inquiry fields (Author / Paper ID, Author name, Question). Since no Supabase project/contact endpoint has been connected, the form prepares an email in the visitor's email application. It does not save the enquiry to a database or claim that an email has been delivered.
 
 Implementation status labels on the pages are transcribed carefully from the supplied planning documents. Where those documents conflict (for example, institution registration, analytics, and reviewer resume download), the pages call out the need to verify the deployed feature rather than presenting it as confirmed production functionality.
+
+
+## 10. Editorial Board application email form
+
+The Editorial Board application on `/portal/?mode=editorial-apply` is an application form, not an account-registration workflow. It sends the applicant's academic profile to `siteracademynorge@gmail.com` through FormSubmit.co. Applicants do not create a password or Supabase profile through this form. Author account registration and sign-in continue to use Supabase Auth.
+
+**One-time activation required:** FormSubmit sends an activation request to the recipient mailbox when the form is first used. The mailbox owner must open that email and confirm the form before normal submissions are forwarded. After activation, test the form from the live website. Keep FormSubmit's CAPTCHA enabled. The form includes a honeypot field and redirects to `/editorial-application-received/`.
+
+The application collects name, academic title, role requested, institution, department, country, institutional email, optional phone, ORCID, academic profile links, research specialisation, experience and short biography, plus an accuracy/processing consent. It does not request passwords or CV attachments.
+
+FormSubmit is a third-party service. Its documentation states that it retains submission data for 30 days; disclose the external processing in the application text and review its privacy terms before using the service for sensitive information. Do not collect sensitive personal data through this form. See [FormSubmit documentation](https://formsubmit.co/documentation).
+
+## 11. First Virtual Research Symposium 2027 microsite
+
+A separate event microsite is available under `/first-symposium-2027/`. Its working title is **SITER Academy First Virtual Research Symposium 2027**; the proposed date is **27 January 2027** and the planned format is virtual.
+
+Microsite routes:
+- `/first-symposium-2027/` — event overview.
+- `/first-symposium-2027/call-for-papers/` — draft call and proposed paper requirements.
+- `/first-symposium-2027/important-dates/` — proposed submission/review/presentation schedule.
+- `/first-symposium-2027/tracks/` — proposed research themes.
+- `/first-symposium-2027/submission/` — author workflow and submission-portal status.
+- `/first-symposium-2027/review/` — double-blind peer review.
+- `/first-symposium-2027/presentation/` — invitation-to-present and online presentation plan.
+- `/first-symposium-2027/publication/` — selected proceedings and no-publication-charge policy.
+- `/first-symposium-2027/committee/` — proposed committee roles, pending confirmations.
+- `/first-symposium-2027/institutions/` — proposed institutional outreach list, not confirmed partners.
+- `/first-symposium-2027/contact/` — event enquiries.
+
+The five institutions listed are outreach candidates only. Do not use their logos or describe them as co-hosts, sponsors, endorsed partners or committee institutions without written confirmation. The working title, tracks and schedule are proposals pending organiser approval. The event date of 27 January 2027 is the date currently being considered by the organiser.
+
+The conference workflow in the project documents uses Word documents for initial and camera-ready submission, while the existing AEGIS journal portal accepts anonymised PDF files. The microsite distinguishes these flows. Its paper submission portal is not active yet; do not accept manuscripts by email as a substitute for a secure, trackable system.
+
+**Publication promise:** no publication charge will be applied to selected papers published on the symposium website. Publication is selective and follows acceptance, presentation, final revisions, originality/format checks and editorial approval. Participation or registration fees have not been confirmed. The symposium proceedings must not be represented as an AEGIS journal issue or as DOI/ISBN/indexed proceedings unless those arrangements are formally established.
+
+**Recommended deployment path:** the microsite is a distinct sub-site at `https://aegis.siteracademynorge.no/first-symposium-2027/` in this repository. It can later be moved to a dedicated repository and custom subdomain after the event identity and domain are confirmed.
