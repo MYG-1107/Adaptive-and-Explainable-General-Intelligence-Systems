@@ -34,3 +34,10 @@
 .s-keynote-card>.s-image-credit{padding:0 22px 16px;color:#cbd8e1}
 .s-theme-card>.s-image-credit{padding:0 17px 14px}
 .s-panel-art>.s-image-credit{position:relative;z-index:1}
+
+/* Keep image-backed areas visually intentional when a remote thumbnail is unavailable. */
+.s-image-feature,.s-panel-art{background:linear-gradient(135deg,#eaf0f5,#cbd8e2)}
+.s-keynote-card{background:linear-gradient(145deg,#102f47,#174663)}
+.s-theme-card{background:linear-gradient(145deg,#fff,#f1f5f8)}
+img.s-image-unavailable{display:none}
+.s-image-credit{overflow-wrap:anywhere}
