@@ -228,7 +228,7 @@ button:disabled{cursor:not-allowed;opacity:.58}
 /* Footer */
 .site-footer{margin-top:0;padding:56px 0 18px;background:var(--navy);color:var(--white)}
 .footer-grid{display:grid;grid-template-columns:1.1fr 1fr .72fr;gap:clamp(28px,4vw,62px)}
-.footer-brand{display:inline-flex;align-items:center;max-width:100%;text-decoration:none}
+.footer-brand{display:inline-flex;align-items:center;max-width:100%;padding:8px 10px;background:var(--white);border:1px solid rgba(255,255,255,.28);border-radius:var(--radius-sm);text-decoration:none}
 .footer-logo{display:block;width:auto;height:96px;max-height:96px;max-width:min(420px,100%);object-fit:contain;object-position:left center;filter:drop-shadow(0 1px 1px rgba(0,0,0,.08))}
 .footer-grid p{max-width:390px;color:#d9e3eb;font-size:12px;line-height:1.75;margin:11px 0}
 .footer-grid h2{margin:4px 0 17px;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.15em}
