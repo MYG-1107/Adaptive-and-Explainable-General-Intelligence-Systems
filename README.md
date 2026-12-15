@@ -191,3 +191,26 @@ The database schema is a production-oriented starting point, not a certification
 - Update the Supabase JS CDN version intentionally after testing.
 - Keep issue/volume publication states accurate and create a dedicated static article landing page for each publication.
 - Update sitemap.xml when article pages are added. Do not submit the template page with unresolved metadata placeholders to indexing services.
+
+
+## 9. Submission and conference management content
+
+The public site includes an information area based on the supplied Journal Management System functionality plan, system updates, and journal workflow. It keeps the AEGIS journal publishing workflow distinct from conference and event-specific workflows.
+
+Public routes:
+- `/submission-system/` — three-area platform overview and documented capability status.
+- `/submission-process/` — author registration, paper IDs, submission, revision history, and camera-ready stages.
+- `/peer-review/` — blind review, multiple reviewers, independent reports, and revisions.
+- `/editorial-workflow/` — editor, Editor-in-Chief, and administrator responsibilities.
+- `/conference-management/` — multi-event workflows, special issues, and event-specific publication configuration.
+- `/institution-registration/` — institution onboarding information and enquiry route.
+- `/calls-for-papers/` — journal, conference, and special-issue call information.
+- `/publication-workflow/` — camera-ready documents, copyright, PDF/HTML outputs, and article URLs.
+- `/notifications/` — planned author, reviewer, and general email templates and deadline reminders.
+- `/system-capabilities/` — requirements-plan status and items requiring verification.
+
+The conference workflow source specifies Word-document submissions and camera-ready files. The existing AEGIS journal portal instead accepts an anonymised PDF (maximum 15 MB). These two submission paths are explicitly distinguished on the public pages; the new conference pages are explanatory content and do not imply that conference database tables or event-specific submission screens are deployed.
+
+The Contact page includes the requested author inquiry fields (Author / Paper ID, Author name, Question). Since no Supabase project/contact endpoint has been connected, the form prepares an email in the visitor's email application. It does not save the enquiry to a database or claim that an email has been delivered.
+
+Implementation status labels on the pages are transcribed carefully from the supplied planning documents. Where those documents conflict (for example, institution registration, analytics, and reviewer resume download), the pages call out the need to verify the deployed feature rather than presenting it as confirmed production functionality.
