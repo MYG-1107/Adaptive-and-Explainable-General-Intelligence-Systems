@@ -63,7 +63,11 @@ document.addEventListener("DOMContentLoaded",()=>{
     element.append(line);
   }
   async function applyBackground(element,query){
-    try{const info=await searchCommons(query);if(!info)return;element.style.backgroundImage='url("'+info.url.replace(/"/g,"%22")+'")';addBackgroundCredit(element,info)}
+    try{const info=await searchCommons(query);if(!info)return;const safeUrl=info.url.replace(/"/g,"%22");
+      element.style.backgroundImage=element.classList.contains("s-final-cta")
+        ? 'linear-gradient(90deg,rgba(6,24,39,.96),rgba(11,38,59,.86)),url("'+safeUrl+'")'
+        : 'url("'+safeUrl+'")';
+      addBackgroundCredit(element,info)}
     catch(error){console.warn("Topic image unavailable:",query,error)}
   }
   async function applyImage(img){
