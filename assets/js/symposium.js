@@ -30,18 +30,18 @@ document.addEventListener("DOMContentLoaded",()=>{
   async function searchCommons(query){
     if(apiCache.has(query))return apiCache.get(query);
     const params=new URLSearchParams({
-      action:"query",generator:"search",gsrsearch:query+" filetype:bitmap",gsrnamespace:"6",gsrlimit:"6",
-      prop:"imageinfo",iiprop:"url|extmetadata",iiurlwidth:"1600",format:"json",origin:"*"
+      action:"query",generator:"search",gsrsearch:query,gsrnamespace:"6",gsrlimit:"10",
+      prop:"imageinfo",iiprop:"url|extmetadata",iiurlwidth:"1600",iiextmetadatafilter:"Artist|LicenseShortName|LicenseUrl",format:"json",origin:"*",maxlag:"5"
     });
     const promise=(async()=>{
-      const response=await fetch("https://commons.wikimedia.org/w/api.php?"+params.toString(),{headers:{Accept:"application/json"}});
+      const response=await fetch("https://commons.wikimedia.org/w/api.php?"+params.toString(),{headers:{Accept:"application/json","Api-User-Agent":"IS-AEGIS-Symposium/1.1 (https://aegis.siteracademynorge.no/; siteracademynorge@gmail.com)"}});
       if(!response.ok)throw new Error("Commons image search returned "+response.status);
       const data=await response.json(),pages=Object.values(data.query?.pages||{});
       const result=pages.map(page=>{
         const info=page.imageinfo?.[0],meta=info?.extmetadata||{};
-        if(!info?.thumburl)return null;
+        if(!info?.thumburl&&!info?.url)return null;
         const title=clean(page.title?.replace(/^File:/,""));
-        return {url:info.thumburl,title,filePage:"https://commons.wikimedia.org/wiki/"+encodeURIComponent(page.title||"").replace(/%3A/gi,":").replace(/%20/g,"_"),artist:clean(meta.Artist?.value),license:clean(meta.LicenseShortName?.value),licenseUrl:meta.LicenseUrl?.value||""};
+        return {url:info.thumburl||info.url,title,filePage:"https://commons.wikimedia.org/wiki/"+encodeURIComponent(page.title||"").replace(/%3A/gi,":").replace(/%20/g,"_"),artist:clean(meta.Artist?.value),license:clean(meta.LicenseShortName?.value),licenseUrl:meta.LicenseUrl?.value||""};
       }).find(Boolean);
       return result||null;
     })();
@@ -72,7 +72,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
   async function applyImage(img){
     const query=img.dataset.commonsQuery;if(!query)return;
-    try{const info=await searchCommons(query);if(!info)return;img.src=info.url;img.dataset.imageSource=info.filePage;
+    try{const info=await searchCommons(query);if(!info){img.classList.add("s-image-unavailable");img.setAttribute("aria-hidden","true");return;}img.src=info.url;img.dataset.imageSource=info.filePage;
+      img.addEventListener("error",()=>{img.classList.add("s-image-unavailable");img.removeAttribute("src");},{once:true});
       const credit=creditNode(info),container=img.closest("figure,.s-keynote-card,.s-theme-card,.s-panel-art");if(container)container.append(credit)
     }catch(error){console.warn("Topic image unavailable:",query,error)}
   }
