@@ -166,6 +166,8 @@ jobs:
           symposium_js = Path("assets/js/symposium.js").read_text(encoding="utf-8")
           author_js = Path("assets/js/author.js").read_text(encoding="utf-8")
           reviewer_js = Path("assets/js/reviewer.js").read_text(encoding="utf-8")
+          admin_js = Path("assets/js/admin.js").read_text(encoding="utf-8")
+          portal_js = Path("assets/js/portal.js").read_text(encoding="utf-8")
           image_credits = Path("image-credits/index.html").read_text(encoding="utf-8")
           image_credits_js = Path("assets/js/image-credits.js").read_text(encoding="utf-8")
           for marker in ("AEGIS 2026 — refreshed journal interface", ".field-error", ".form-error-summary", ".portal-grid"):
@@ -192,6 +194,12 @@ jobs:
               raise SystemExit("Image licensing page is missing its browser-side image attribution list.")
           if "image-credits/index.html" not in image_credits:
               raise SystemExit("Image licensing page is not self-identifying.")
+          if "author-password-confirm" not in portal or "invite-password-confirm" not in portal_js:
+              raise SystemExit("Account creation and reviewer activation must confirm passwords.")
+          if "labeledField" not in admin_js or "publication-path-" not in admin_js or "reviewer-primary-" not in admin_js:
+              raise SystemExit("Administrator controls must use labelled fields and validated publication details.")
+          if "image-credits/" not in sitemap:
+              raise SystemExit("Sitemap is missing the image licensing information page.")
 
           portal = Path("portal/index.html").read_text(encoding="utf-8")
           if "https://formsubmit.co/siteracademynorge@gmail.com" not in portal:
