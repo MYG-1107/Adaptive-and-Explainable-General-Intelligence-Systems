@@ -30,3 +30,7 @@
 .s-hero .s-background-credit{bottom:10px}.s-page-hero .s-background-credit{bottom:10px}.s-final-cta .s-background-credit{bottom:10px}
 .s-theme-card img,.s-keynote-card img,.s-panel-art img,.s-image-feature img{background:linear-gradient(135deg,#eaf0f5,#cbd8e2);object-fit:cover}
 @media(max-width:760px){.s-background-credit{max-width:90%;font-size:7px}.s-final-cta{padding-bottom:62px}}
+
+.s-keynote-card>.s-image-credit{padding:0 22px 16px;color:#cbd8e1}
+.s-theme-card>.s-image-credit{padding:0 17px 14px}
+.s-panel-art>.s-image-credit{position:relative;z-index:1}
