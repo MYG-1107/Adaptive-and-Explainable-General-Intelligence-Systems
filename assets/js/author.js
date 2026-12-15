@@ -1,0 +1,124 @@
+import { supabase } from "./config.js";
+
+const message = (text, kind = "") => {
+  const node = document.getElementById("author-message");
+  if (node) { node.textContent = text; node.className = `status-message ${kind}`.trim(); }
+};
+const node = (tag, className, text) => {
+  const item = document.createElement(tag);
+  if (className) item.className = className;
+  if (text !== undefined) item.textContent = text;
+  return item;
+};
+
+async function uploadVersion({ user, manuscriptId, file, versionNumber }) {
+  if (!file || file.type !== "application/pdf" || !file.name.toLowerCase().endsWith(".pdf")) {
+    throw new Error("Choose a PDF manuscript file.");
+  }
+  if (file.size > 15 * 1024 * 1024) throw new Error("PDF files must be 15 MB or smaller.");
+  const versionId = crypto.randomUUID();
+  const path = `${user.id}/${manuscriptId}/${versionId}.pdf`;
+  const { error: uploadError } = await supabase.storage.from("manuscripts").upload(path, file, {
+    contentType: "application/pdf", upsert: false
+  });
+  if (uploadError) throw uploadError;
+  const { error: rowError } = await supabase.from("manuscript_versions").insert({
+    manuscript_id: manuscriptId, version_number: versionNumber, storage_path: path,
+    uploaded_by: user.id, is_current: true
+  });
+  if (rowError) {
+    await supabase.storage.from("manuscripts").remove([path]);
+    throw rowError;
+  }
+}
+
+async function refreshAuthorData(user) {
+  const submissionsTarget = document.getElementById("author-submissions");
+  const feedbackTarget = document.getElementById("author-feedback");
+  const { data: submissions, error } = await supabase.from("manuscripts")
+    .select("id,title,status,submitted_at,updated_at")
+    .order("submitted_at", { ascending: false });
+  if (error) throw error;
+  submissionsTarget.replaceChildren();
+  if (!submissions?.length) submissionsTarget.append(node("p", "muted", "You have not submitted a manuscript yet."));
+  for (const manuscript of submissions) {
+    const card = node("article", "data-card");
+    card.append(node("h3", "", manuscript.title));
+    card.append(node("p", "", `Status: ${manuscript.status} · Submitted ${new Date(manuscript.submitted_at).toLocaleDateString()}`));
+    if (manuscript.status === "Revisions Required") {
+      const upload = node("input");
+      upload.type = "file"; upload.accept = "application/pdf,.pdf"; upload.className = "field";
+      upload.setAttribute("aria-label", "Select revised anonymised PDF");
+      const button = node("button", "button button-secondary button-small", "Upload revised manuscript");
+      button.type = "button";
+      button.addEventListener("click", async () => {
+        try {
+          if (!upload.files?.[0]) throw new Error("Select a revised PDF first.");
+          const { data: previous, error: listError } = await supabase.from("manuscript_versions")
+            .select("version_number").eq("manuscript_id", manuscript.id).order("version_number", { ascending: false }).limit(1);
+          if (listError) throw listError;
+          await uploadVersion({ user, manuscriptId: manuscript.id, file: upload.files[0], versionNumber: (previous?.[0]?.version_number || 0) + 1 });
+          message("Your revised manuscript has been uploaded.", "success");
+          await refreshAuthorData(user);
+        } catch (err) { message(err.message || "Revision upload failed.", "error"); }
+      });
+      const revisionBox = node("div", "form-stack");
+      revisionBox.append(upload, button);
+      card.append(revisionBox);
+    }
+    submissionsTarget.append(card);
+  }
+
+  feedbackTarget.replaceChildren();
+  const [{ data: reviews, error: reviewError }, { data: decisions, error: decisionError }] = await Promise.all([
+    supabase.from("author_review_feedback").select("manuscript_id,recommendation,author_comments,submitted_at").order("submitted_at", { ascending: false }),
+    supabase.from("author_decisions").select("manuscript_id,decision,author_message,created_at").order("created_at", { ascending: false })
+  ]);
+  if (reviewError) throw reviewError;
+  if (decisionError) throw decisionError;
+  const titleById = new Map((submissions || []).map((item) => [item.id, item.title]));
+  if (!reviews?.length && !decisions?.length) feedbackTarget.append(node("p", "muted", "No feedback or editorial decision has been released yet."));
+  (decisions || []).forEach((decision) => {
+    const card = node("article", "data-card");
+    card.append(node("h3", "", titleById.get(decision.manuscript_id) || "Editorial decision"));
+    card.append(node("p", "", `Decision: ${decision.decision}`));
+    card.append(node("p", "", decision.author_message));
+    feedbackTarget.append(card);
+  });
+  (reviews || []).forEach((review) => {
+    const card = node("article", "data-card");
+    card.append(node("h3", "", `Reviewer recommendation: ${review.recommendation}`));
+    card.append(node("p", "", review.author_comments));
+    feedbackTarget.append(card);
+  });
+}
+
+export function initAuthorDashboard({ user, profile }) {
+  const form = document.getElementById("manuscript-form");
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = form.querySelector("button[type=submit]");
+    button.disabled = true;
+    message("Submitting manuscript…");
+    try {
+      const keywords = document.getElementById("manuscript-keywords").value.split(",").map((word) => word.trim()).filter(Boolean);
+      const { data: manuscriptId, error: createError } = await supabase.rpc("submit_manuscript", {
+        p_title: document.getElementById("manuscript-title").value.trim(),
+        p_abstract: document.getElementById("manuscript-abstract").value.trim(),
+        p_keywords: keywords,
+        p_coauthors: document.getElementById("manuscript-coauthors").value.trim(),
+        p_author_orcid: document.getElementById("manuscript-orcid").value.trim(),
+        p_author_affiliation: profile?.affiliation || ""
+      });
+      if (createError) throw createError;
+      const file = document.getElementById("manuscript-pdf").files?.[0];
+      await uploadVersion({ user, manuscriptId, file, versionNumber: 1 });
+      form.reset();
+      message("Submission received. Your manuscript is now marked Submitted.", "success");
+      await refreshAuthorData(user);
+    } catch (error) {
+      message(`Submission could not be completed: ${error.message}. If a manuscript record was created, contact the editorial office before retrying.`, "error");
+    } finally { button.disabled = false; }
+  });
+  refreshAuthorData(user).catch((error) => message(error.message || "Unable to load your submissions.", "error"));
+}
