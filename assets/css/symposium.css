@@ -39,7 +39,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .s-header{position:sticky;top:0;z-index:100;background:rgba(246,243,235,.97);border-bottom:1px solid var(--line);box-shadow:none;backdrop-filter:blur(12px)}
 .s-head-inner{min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:22px}
 .s-brand{display:flex;align-items:center;gap:11px;min-width:0;color:var(--ink);text-decoration:none}
-.s-brand img{width:58px;height:58px;object-fit:contain;background:transparent}
+.s-brand img{display:block;width:172px;max-width:22vw;height:auto;max-height:58px;object-fit:contain;object-position:left center;background:transparent;flex:0 1 auto}
 .s-brand span{display:block;min-width:0}
 .s-brand strong{display:block;color:var(--forest);font-size:13px;font-weight:900;letter-spacing:.09em}
 .s-brand small{display:block;max-width:350px;margin-top:3px;color:var(--muted);font-size:9px;line-height:1.4}
@@ -220,7 +220,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .s-footer{padding:48px 0 17px;background:var(--forest-deep);color:var(--surface)}
 .s-footer-top{max-width:none;padding-bottom:21px;border-bottom:1px solid rgba(255,254,250,.2)}
 .s-footer-identity{display:flex;align-items:center;gap:13px}
-.s-footer-identity img{width:66px;height:66px;object-fit:contain;background:var(--surface)}
+.s-footer-identity img{display:block;width:185px;max-width:38vw;height:auto;max-height:62px;object-fit:contain;object-position:left center;background:var(--surface);padding:5px 8px;flex:0 1 auto}
 .s-footer-identity strong,.s-footer-identity span{display:block}
 .s-footer-identity strong{color:var(--surface);font-size:13px;letter-spacing:.08em}
 .s-footer-identity span{max-width:490px;margin-top:3px;color:rgba(255,254,250,.67);font-size:9px}
@@ -261,7 +261,7 @@ img.s-image-unavailable{display:none}
  .s-draft-banner .s-wrap{align-items:flex-start;flex-direction:column;gap:3px;padding-block:7px}
  .s-head-inner{min-height:70px}
  .s-brand{max-width:calc(100% - 58px);gap:8px}
- .s-brand img{width:46px;height:46px}
+ .s-brand img{width:118px;max-width:35vw;height:auto;max-height:40px}
  .s-brand strong{font-size:12px}
  .s-brand small{max-width:215px;font-size:8px}
  .s-hero{min-height:0;padding:52px 0 60px}
