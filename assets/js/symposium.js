@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded",()=>{
       prop:"imageinfo",iiprop:"url|extmetadata",iiurlwidth:"1600",iiextmetadatafilter:"Artist|LicenseShortName|LicenseUrl",format:"json",origin:"*",maxlag:"5"
     });
     const promise=(async()=>{
-      const response=await fetch("https://commons.wikimedia.org/w/api.php?"+params.toString(),{headers:{Accept:"application/json","Api-User-Agent":"IS-AEGIS-Symposium/1.1 (https://aegis.siteracademynorge.no/; siteracademynorge@gmail.com)"}});
+      const response=await fetch("https://commons.wikimedia.org/w/api.php?"+params.toString(),{headers:{Accept:"application/json","Api-User-Agent":"IS-AEGIS-Symposium/1.1 (https://aegis.siteracademynorge.no/; service@siteracademynorge.no)"}});
       if(!response.ok)throw new Error("Commons image search returned "+response.status);
       const data=await response.json(),pages=Object.values(data.query?.pages||{});
       const result=pages.map(page=>{
