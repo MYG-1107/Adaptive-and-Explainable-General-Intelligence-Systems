@@ -48,12 +48,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Keep the current public section visible to assistive technology.
-  const currentPath = window.location.pathname.replace(/index\.html$/, "").replace(/\\/$/, "") || "/";
+  // Mark the current navigation destination for screen readers.
+  const normalizePath = (path) => path.replace(/index\.html$/, "").replace(/\/$/, "") || "/";
+  const currentPath = normalizePath(window.location.pathname);
   document.querySelectorAll("#primary-nav a[href]").forEach((link) => {
     try {
       const url = new URL(link.href, window.location.origin);
-      const linkPath = url.pathname.replace(/index\.html$/, "").replace(/\\/$/, "") || "/";
+      const linkPath = normalizePath(url.pathname);
       if (url.origin === window.location.origin && linkPath === currentPath) {
         link.setAttribute("aria-current", "page");
       } else if (link.getAttribute("aria-current") === "page") {
