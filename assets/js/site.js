@@ -5,11 +5,62 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const toggle = document.querySelector(".nav-toggle");
   const nav = document.querySelector("#primary-nav");
+  const mobileQuery = window.matchMedia("(max-width: 900px)");
+
+  const setMenuOpen = (open) => {
+    if (!toggle || !nav) return;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    nav.classList.toggle("is-open", open);
+  };
+
   if (toggle && nav) {
+    toggle.setAttribute("aria-label", "Open navigation menu");
+
     toggle.addEventListener("click", () => {
-      const expanded = toggle.getAttribute("aria-expanded") === "true";
-      toggle.setAttribute("aria-expanded", String(!expanded));
-      nav.classList.toggle("is-open", !expanded);
+      const isOpen = toggle.getAttribute("aria-expanded") === "true";
+      setMenuOpen(!isOpen);
     });
+
+    nav.addEventListener("click", (event) => {
+      if (event.target.closest("a") && mobileQuery.matches) setMenuOpen(false);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+        setMenuOpen(false);
+        toggle.focus();
+      }
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (!mobileQuery.matches || toggle.getAttribute("aria-expanded") !== "true") return;
+      if (!nav.contains(event.target) && !toggle.contains(event.target)) setMenuOpen(false);
+    });
+
+    const resetAtDesktop = () => {
+      if (!mobileQuery.matches) setMenuOpen(false);
+    };
+    if (mobileQuery.addEventListener) {
+      mobileQuery.addEventListener("change", resetAtDesktop);
+    } else {
+      window.addEventListener("resize", resetAtDesktop, { passive: true });
+    }
   }
+
+  // Keep the current public section visible to assistive technology.
+  const currentPath = window.location.pathname.replace(/index\\.html$/, "").replace(/\\/$/, "") || "/";
+  document.querySelectorAll("#primary-nav a[href]").forEach((link) => {
+    try {
+      const url = new URL(link.href, window.location.origin);
+      const linkPath = url.pathname.replace(/index\\.html$/, "").replace(/\\/$/, "") || "/";
+      if (url.origin === window.location.origin && linkPath === currentPath) {
+        link.setAttribute("aria-current", "page");
+      } else if (link.getAttribute("aria-current") === "page") {
+        link.removeAttribute("aria-current");
+      }
+    } catch {
+      // Ignore malformed navigation links without interrupting the page.
+    }
+  });
 });
