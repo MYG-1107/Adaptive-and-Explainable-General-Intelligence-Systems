@@ -18,4 +18,15 @@
   <url><loc>https://aegis.siteracademynorge.no/publication-workflow/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://aegis.siteracademynorge.no/notifications/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://aegis.siteracademynorge.no/system-capabilities/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/first-symposium-2027/</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/first-symposium-2027/call-for-papers/</loc><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/first-symposium-2027/important-dates/</loc><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/first-symposium-2027/tracks/</loc><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/first-symposium-2027/submission/</loc><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/first-symposium-2027/review/</loc><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/first-symposium-2027/presentation/</loc><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/first-symposium-2027/publication/</loc><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/first-symposium-2027/committee/</loc><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/first-symposium-2027/institutions/</loc><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/first-symposium-2027/contact/</loc><changefreq>monthly</changefreq><priority>0.65</priority></url>
 </urlset>
