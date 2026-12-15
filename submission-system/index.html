@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="/Aegis-logo-for-title.png">
+  <meta name="description" content="Explore the AEGIS journal, paper submission, peer-review, conference management, and scholarly publication workflows.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://aegis.siteracademynorge.no/submission-system/">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <title>Submission & Conference Management System | AEGIS</title>
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand brand-image" href="/" aria-label="Journal of Adaptive and Explainable General Intelligence Systems home"><img class="brand-logo" src="/AEGIS-LOGO.png" alt="Journal of Adaptive and Explainable General Intelligence Systems"></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav id="primary-nav" class="primary-nav" aria-label="Primary navigation">
+        <a href="/aims-scope/">Aims &amp; Scope</a>
+        <a href="/editorial-board/">Editorial Board</a>
+        <a href="/guidelines/">For Authors</a>
+        <a href="/archives/">Archives</a>
+        <a href="/submission-system/">Submission System</a>
+        <a class="nav-portal" href="/portal/">Editorial Portal</a>
+        <a href="/contact/">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-hero">
+      <div class="container narrow">
+        <p class="eyebrow">Research submission and publication</p>
+        <h1>Submission & Conference Management System</h1>
+        <p class="hero-lead">A connected set of editorial and event workflows for researchers, reviewers, editors, institutions, and scholarly publishers.</p>
+      </div>
+    </section>
+    <section class="section container prose">
+
+      <p class="lead-copy">The AEGIS website brings together journal information and a documented management workflow for manuscript submission, peer review, conference activity, and publication. The journal publishing area and conference-management area are presented separately so that each can use its own editorial rules, deadlines, and publication settings.</p>
+      <div class="workflow-callout"><strong>Important distinction</strong><p>The existing AEGIS Editorial Portal is designed for the journal workflow. Conference-specific forms, event records, institution permissions, and separate review queues require their own backend configuration and end-to-end testing before they can be treated as operational.</p></div>
+      <h2>Three major areas</h2>
+      <div class="system-card-grid">
+        <article class="system-card"><span class="card-kicker">01 · Journal information</span><h3>Static journal content</h3><p>About the journal, aims and scope, editorial board, author guidance, peer-review policy, publication ethics, open-access terms, archives, and publisher information.</p><a href="/aims-scope/">Explore the journal</a></article>
+        <article class="system-card"><span class="card-kicker">02 · Submission and review</span><h3>Research submission area</h3><p>Author registration, paper submission, reviewer assignment, blind review, revision rounds, editor decisions, author feedback, and submission history.</p><a href="/submission-process/">View author workflow</a></article>
+        <article class="system-card"><span class="card-kicker">03 · Publication</span><h3>Scholarly publication area</h3><p>Camera-ready files, copyright documentation, final checks, publication metadata, PDF access, HTML article pages, and stable article URLs.</p><a href="/publication-workflow/">View publication workflow</a></article>
+      </div>
+      <h2>Workspaces and responsibilities</h2>
+      <div class="system-card-grid">
+        <article class="system-card"><h3>Authors</h3><p>Create one account, submit multiple papers, follow each paper ID, respond to feedback, upload revisions, and complete final publication documents.</p><a href="/submission-process/">Author submission process</a></article>
+        <article class="system-card"><h3>Reviewers</h3><p>Access assigned anonymised papers, assess research independently, complete structured feedback, and review revised versions where required.</p><a href="/peer-review/">Reviewer process</a></article>
+        <article class="system-card"><h3>Editors</h3><p>Coordinate reviewer assignments, consider review reports, make editorial decisions, and manage the camera-ready approval stage.</p><a href="/editorial-workflow/">Editorial workflow</a></article>
+        <article class="system-card"><h3>Administrators and institutions</h3><p>Manage users, reviewers, journal or event content, and institution-level conference activity subject to approved permissions.</p><a href="/institution-registration/">Institution information</a></article>
+      </div>
+      <h2>Separate journal and conference tracks</h2>
+      <div class="system-card-grid">
+        <article class="system-card"><span class="card-kicker">AEGIS journal</span><h3>Journal editorial workflow</h3><p>Journal submissions are handled through the AEGIS Editorial Portal. Its current author form accepts an anonymised PDF manuscript, with a 15 MB file limit. Journal publication follows the journal's own editorial and issue process.</p><a href="/portal/">Open Editorial Portal</a></article>
+        <article class="system-card"><span class="card-kicker">Conference and event workflow</span><h3>Event-specific paper management</h3><p>The supplied workflow describes conference submissions using Word documents, multiple revision rounds, event registration, camera-ready submission, and post-event final publication. These requirements are separate from the journal's PDF submission path.</p><a href="/conference-management/">Explore conference management</a></article>
+      </div>
+      <h2>Capabilities and implementation status</h2>
+      <p>The following status descriptions reproduce the planning documents' distinctions; they are not a live system health report.</p>
+      <div class="status-table-wrap"><table class="status-table"><thead><tr><th>Capability</th><th>Documented status</th><th>Implementation note</th></tr></thead><tbody>
+        <tr><td>Registration and role-based login</td><td><span class="status-label status-done">Listed as done</span></td><td>Journal portal code exists. Reviewer creation is administrator-provisioned in the current AEGIS design.</td></tr>
+        <tr><td>Initial paper submission and reviewer assignment</td><td><span class="status-label status-done">Listed as done</span></td><td>Core workflow is present in the plan; live backend testing remains necessary.</td></tr>
+        <tr><td>Double-blind review and review submission</td><td><span class="status-label status-done">Listed as done</span></td><td>Reviewer isolation and anonymisation must be verified with separate test accounts.</td></tr>
+        <tr><td>Revision and reassignment workflow</td><td><span class="status-label status-working">In progress</span></td><td>Resubmission status, reviewer reassignment, related tables, and regression tests are still called out for checking.</td></tr>
+        <tr><td>Camera-ready paper and copyright upload</td><td><span class="status-label status-working">Working</span></td><td>Upload, validation, and approval are noted as implemented; acknowledgement notifications still need testing.</td></tr>
+        <tr><td>Contact inquiry handling and scheduled reminders</td><td><span class="status-label status-pending">Pending</span></td><td>Automatic responses, reviewer reminders, and overdue notices require implementation and verification.</td></tr>
+        <tr><td>Multi-event workflows and event-specific calls for papers</td><td><span class="status-label status-pending">Pending / verify</span></td><td>Multiple-event support is listed, while individual event submission/review workflows remain pending in the plan.</td></tr>
+        <tr><td>Institution management, analytics, reviewer CV download</td><td><span class="status-label status-working">Verify</span></td><td>Some items are marked done in the updates and next-steps sections but pending elsewhere. Confirm the live implementation before launch.</td></tr>
+      </tbody></table></div>
+      <div class="section-cta"><h2>Access the journal workspace</h2><p>Use the AEGIS Editorial Portal for the journal's current author, reviewer, editorial applicant, and administrator workflow. Conference-specific workspace features must be enabled and tested separately.</p><a class="button button-primary" href="/portal/">Open Editorial Portal</a></div>
+
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="footer-brand" href="/" aria-label="AEGIS journal home"><img class="footer-logo" src="/AEGIS-LOGO.png" alt="Journal of Adaptive and Explainable General Intelligence Systems"></a>
+        <p>Journal of Adaptive and Explainable General Intelligence Systems.</p>
+        <p>Published by SITER Academy, Norway.</p>
+        <p>Langenesvegen 25, 5258 Blomsterdalen, Bergen, Norway.</p>
+        <p><a href="mailto:siteracademynorge@gmail.com">siteracademynorge@gmail.com</a></p>
+      </div>
+      <div>
+        <h2>Publication standards</h2>
+        <p>Open Access · Creative Commons Attribution 4.0 International (CC BY 4.0).</p>
+        <p>Double-blind peer review and COPE-aligned publication ethics.</p>
+        <p>Planned publication frequency: Quarterly.</p>
+      </div>
+      <div>
+        <h2>Journal</h2>
+        <a href="/aims-scope/">Aims &amp; Scope</a>
+        <a href="/editorial-board/">Editorial Board</a>
+        <a href="/guidelines/">Author Guidelines</a>
+        <a href="/archives/">Archives</a>
+        <a href="/publication-ethics/">Publication Ethics</a>
+        <a href="/open-access/">Open Access &amp; Licensing</a>
+      </div>
+      <div>
+        <h2>Submission system</h2>
+        <a href="/submission-system/">System overview</a>
+        <a href="/submission-process/">Author workflow</a>
+        <a href="/peer-review/">Peer review</a>
+        <a href="/editorial-workflow/">Editorial workflow</a>
+        <a href="/conference-management/">Conference management</a>
+        <a href="/calls-for-papers/">Calls for Papers</a>
+        <a href="/publication-workflow/">Publication workflow</a>
+        <a href="/notifications/">Notifications</a>
+        <a href="/institution-registration/">Institutions</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span data-year></span> SITER Academy. All rights reserved.</span>
+      <span>AEGIS · Norway</span>
+    </div>
+  </footer>
+  <script src="/assets/js/site.js" defer></script>
+</body>
+</html>
