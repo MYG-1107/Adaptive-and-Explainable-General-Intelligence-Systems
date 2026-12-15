@@ -6,6 +6,15 @@ const node = (tag, className, text) => {
   if (text !== undefined) item.textContent = text;
   return item;
 };
+const labeledField = (labelText, control, helpText = "") => {
+  if (!control.id) control.id = `admin-field-${Math.random().toString(36).slice(2,9)}`;
+  const wrapper = node("div", "field");
+  const label = node("label", "", labelText);
+  label.htmlFor = control.id;
+  wrapper.append(label, control);
+  if (helpText) wrapper.append(node("span", "field-help", helpText));
+  return wrapper;
+};
 const status = (id, text, kind = "") => {
   const target = document.getElementById(id);
   if (target) { target.textContent = text; target.className = `status-message ${kind}`.trim(); }
@@ -79,15 +88,19 @@ async function loadManuscripts() {
 
     const assignmentForm = node("form", "form-stack");
     const select = node("select");
-    select.name = "reviewer_id"; select.required = true;
+    select.name = "reviewer_id"; select.required = true; select.id = `reviewer-primary-${paper.id}`;
     select.append(new Option("Select reviewer", ""));
     reviewers.forEach((reviewer) => select.append(new Option(`${reviewer.full_name} — ${reviewer.expertise_keywords || reviewer.email}`, reviewer.id)));
-    const second = node("select"); second.name = "reviewer_id_2";
+    const second = node("select"); second.name = "reviewer_id_2"; second.id = `reviewer-secondary-${paper.id}`;
     second.append(new Option("Optional second reviewer", ""));
     reviewers.forEach((reviewer) => second.append(new Option(`${reviewer.full_name} — ${reviewer.expertise_keywords || reviewer.email}`, reviewer.id)));
     const assign = node("button", "button button-secondary button-small", "Assign reviewer(s)");
     assign.type = "submit";
-    assignmentForm.append(node("label", "field-help", "Reviewer assignment"),select,second,assign);
+    assignmentForm.append(
+      labeledField("Primary reviewer", select, "Choose the reviewer whose expertise best matches this manuscript."),
+      labeledField("Second reviewer (optional)", second, "Select a different reviewer when a second independent review is required."),
+      assign
+    );
     assignmentForm.addEventListener("submit", async (event) => {
       event.preventDefault(); assign.disabled = true;
       try {
@@ -104,10 +117,16 @@ async function loadManuscripts() {
     const decision = node("select"); decision.required = true;
     decision.append(new Option("Select final editorial decision", ""));
     ["Accepted","Revisions Required","Rejected"].forEach((value) => decision.append(new Option(value,value)));
-    const authorMessage = node("textarea"); authorMessage.required = true; authorMessage.placeholder = "Decision letter for the author";
-    const internalNotes = node("textarea"); internalNotes.placeholder = "Confidential internal notes (not sent to the author)";
+    decision.required = true; decision.id = `decision-${paper.id}`;
+    const authorMessage = node("textarea"); authorMessage.id = `decision-message-${paper.id}`; authorMessage.required = true; authorMessage.minLength = 30; authorMessage.maxLength = 10000; authorMessage.placeholder = "Explain the decision and next steps for the author.";
+    const internalNotes = node("textarea"); internalNotes.id = `decision-notes-${paper.id}`; internalNotes.maxLength = 10000; internalNotes.placeholder = "Confidential internal notes (not sent to the author).";
     const sendDecision = node("button", "button button-primary button-small", "Save decision and notify author"); sendDecision.type = "submit";
-    decisionForm.append(node("label","field-help","Final editorial decision"),decision,authorMessage,internalNotes,sendDecision);
+    decisionForm.append(
+      labeledField("Final editorial decision", decision),
+      labeledField("Message to the author", authorMessage, "Minimum 30 characters. This message is included in the decision notification."),
+      labeledField("Confidential editorial notes (optional)", internalNotes, "Visible to authorised editors only; not included in the author message."),
+      sendDecision
+    );
     decisionForm.addEventListener("submit", async (event) => {
       event.preventDefault(); sendDecision.disabled = true;
       try {
@@ -123,11 +142,18 @@ async function loadManuscripts() {
       const publishForm = node("form", "form-stack");
       const issueSelect = node("select"); issueSelect.required = true; issueSelect.append(new Option("Select volume / issue", ""));
       (issues || []).forEach((issue) => issueSelect.append(new Option(`Vol. ${issue.volumes?.volume_number || "?"} · Issue ${issue.issue_number} — ${issue.issue_title || ""}`, issue.id)));
-      const authors = node("input"); authors.required = true; authors.placeholder = "Author names as they should appear in the published article";
-      const pages = node("input"); pages.placeholder = "Page range, e.g. 1–14";
-      const landing = node("input"); landing.required = true; landing.placeholder = "volumes/v1i1/article-slug/";
+      issueSelect.id = `publication-issue-${paper.id}`;
+      const authors = node("input"); authors.id = `publication-authors-${paper.id}`; authors.required = true; authors.maxLength = 1000; authors.placeholder = "Author names as they should appear in the published article";
+      const pages = node("input"); pages.id = `publication-pages-${paper.id}`; pages.inputMode = "numeric"; pages.pattern = "\\d+(?:[–-]\\d+)?"; pages.title = "Enter a page number or range, for example 1 or 1–14."; pages.maxLength = 20; pages.placeholder = "Page range, e.g. 1–14";
+      const landing = node("input"); landing.id = `publication-path-${paper.id}`; landing.required = true; landing.pattern = "volumes/[A-Za-z0-9/_-]+/?"; landing.title = "Use a relative article path under volumes/, without a domain or file extension."; landing.placeholder = "volumes/v1i1/article-slug/";
       const publish = node("button", "button button-primary button-small", "Publish accepted manuscript"); publish.type = "submit";
-      publishForm.append(node("label","field-help","Publication details"),issueSelect,authors,pages,landing,publish);
+      publishForm.append(
+        labeledField("Volume / issue", issueSelect),
+        labeledField("Published author names", authors),
+        labeledField("Page range (optional)", pages, "Use a page number or range, for example 1–14."),
+        labeledField("Article landing-page path", landing, "Enter a clean relative path under volumes/. Do not include the website domain."),
+        publish
+      );
       publishForm.addEventListener("submit", async (event) => {
         event.preventDefault(); publish.disabled = true;
         try {
@@ -159,7 +185,19 @@ async function loadManuscripts() {
   const issueTitle = node("input"); issueTitle.placeholder="Issue title (optional)";
   const date = node("input"); date.type="date";
   const create = node("button","button button-secondary button-small","Create volume / issue"); create.type="submit";
-  setupForm.append(vol,volTitle,issueNumber,issueTitle,date,create);
+  vol.id = "new-volume-number"; vol.min = "1"; vol.step = "1";
+  volTitle.id = "new-volume-title";
+  issueNumber.id = "new-issue-number"; issueNumber.min = "1"; issueNumber.step = "1";
+  issueTitle.id = "new-issue-title";
+  date.id = "new-publication-date";
+  setupForm.append(
+    labeledField("Volume number", vol),
+    labeledField("Volume title (optional)", volTitle),
+    labeledField("Issue number", issueNumber),
+    labeledField("Issue title (optional)", issueTitle),
+    labeledField("Publication date (optional)", date),
+    create
+  );
   setupForm.addEventListener("submit",async(event)=>{
     event.preventDefault();create.disabled=true;
     try{

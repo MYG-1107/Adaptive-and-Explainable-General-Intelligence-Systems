@@ -42,6 +42,7 @@ jobs:
               "calls-for-papers/index.html", "publication-workflow/index.html",
               "notifications/index.html", "system-capabilities/index.html",
               "assets/images/aegis-research.svg",
+              "image-credits/index.html", "assets/js/image-credits.js",
               "assets/css/style.css", "assets/js/config.js",
               "assets/js/auth.js", "assets/js/public-data.js",
               "assets/js/author.js", "assets/js/reviewer.js",
@@ -80,14 +81,16 @@ jobs:
                         "publication-ethics", "open-access", "contact",
                         "submission-system", "submission-process", "peer-review",
                         "editorial-workflow", "conference-management", "institution-registration",
-                        "calls-for-papers", "publication-workflow", "notifications", "system-capabilities", "first-symposium-2027/programme"):
+                        "calls-for-papers", "publication-workflow", "notifications", "system-capabilities",
+                        "image-credits", "first-symposium-2027/programme"):
               if f"https://aegis.siteracademynorge.no/{route}/" not in sitemap:
                   raise SystemExit("Sitemap is missing clean route: " + route)
 
           css = Path("assets/css/style.css").read_text(encoding="utf-8")
           colours = set(re.findall(r"#[0-9a-fA-F]{6}", css))
           allowed = {
-              "#FFFFFF", "#f8f9fa", "#111827", "#e5e7eb", "#0f2942"
+              "#FFFFFF", "#f8f9fa", "#111827", "#e5e7eb", "#0f2942",
+              "#173b57", "#dce2e9", "#f1f4f7", "#0a2034"
           }
           if not colours.issubset(allowed):
               raise SystemExit("Unexpected UI colours: " + ", ".join(sorted(colours - allowed)))
@@ -155,6 +158,48 @@ jobs:
               raise SystemExit("IS-AEGIS Call for Papers is not sufficiently aligned with the AEGIS journal scope.")
           if "Journal of Adaptive and Explainable General Intelligence Systems (AEGIS)" not in homepage:
               raise SystemExit("IS-AEGIS homepage must explicitly identify its relationship to the journal.")
+
+          # Full-site UI refresh, image attribution UX and end-user validation checks.
+          journal_css = Path("assets/css/style.css").read_text(encoding="utf-8")
+          symposium_css = Path("assets/css/symposium.css").read_text(encoding="utf-8")
+          site_js = Path("assets/js/site.js").read_text(encoding="utf-8")
+          symposium_js = Path("assets/js/symposium.js").read_text(encoding="utf-8")
+          author_js = Path("assets/js/author.js").read_text(encoding="utf-8")
+          reviewer_js = Path("assets/js/reviewer.js").read_text(encoding="utf-8")
+          admin_js = Path("assets/js/admin.js").read_text(encoding="utf-8")
+          portal_js = Path("assets/js/portal.js").read_text(encoding="utf-8")
+          image_credits = Path("image-credits/index.html").read_text(encoding="utf-8")
+          image_credits_js = Path("assets/js/image-credits.js").read_text(encoding="utf-8")
+          for marker in ("AEGIS 2026 — refreshed journal interface", ".field-error", ".form-error-summary", ".portal-grid"):
+              if marker not in journal_css:
+                  raise SystemExit("Journal UI refresh is missing: " + marker)
+          for marker in ("complete symposium interface refresh", ".s-theme-card", ".s-agenda-list", ".s-footer-grid"):
+              if marker not in symposium_css:
+                  raise SystemExit("Symposium UI refresh is missing: " + marker)
+          for marker in ("showFieldError", "This field cannot contain only spaces.", "Image licensing"):
+              if marker not in site_js:
+                  raise SystemExit("Shared site UX logic is missing: " + marker)
+          if "aegisImageCreditsV1" not in symposium_js or "rememberImageLicence" not in symposium_js:
+              raise SystemExit("Symposium image licence metadata must be retained for the separate credits page.")
+          if "creditNode" in symposium_js or "addBackgroundCredit" in symposium_js or "append(credit)" in symposium_js:
+              raise SystemExit("Image source captions must not be injected into the symposium interface.")
+          if "validateManuscriptPdf(file)" not in author_js:
+              raise SystemExit("Manuscript PDF must be validated before creating a submission record.")
+          if 'minlength="30"' not in reviewer_js or 'for="' not in reviewer_js:
+              raise SystemExit("Reviewer form must require substantive comments and have associated labels.")
+          portal = Path("portal/index.html").read_text(encoding="utf-8")
+          if 'pattern="[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]"' not in portal:
+              raise SystemExit("ORCID fields must validate the standard hyphenated format.")
+          if "/assets/js/image-credits.js" not in image_credits or "aegisImageCreditsV1" not in image_credits_js:
+              raise SystemExit("Image licensing page is missing its browser-side image attribution list.")
+          if "Image Licensing | AEGIS" not in image_credits or "https://aegis.siteracademynorge.no/image-credits/" not in image_credits:
+              raise SystemExit("Image licensing page is not self-identifying.")
+          if "author-password-confirm" not in portal or "invite-password-confirm" not in portal_js:
+              raise SystemExit("Account creation and reviewer activation must confirm passwords.")
+          if "labeledField" not in admin_js or "publication-path-" not in admin_js or "reviewer-primary-" not in admin_js:
+              raise SystemExit("Administrator controls must use labelled fields and validated publication details.")
+          if "image-credits/" not in sitemap:
+              raise SystemExit("Sitemap is missing the image licensing information page.")
 
           portal = Path("portal/index.html").read_text(encoding="utf-8")
           if "https://formsubmit.co/siteracademynorge@gmail.com" not in portal:

@@ -11,11 +11,16 @@ const node = (tag, className, text) => {
   return item;
 };
 
-async function uploadVersion({ user, manuscriptId, file, versionNumber }) {
-  if (!file || file.type !== "application/pdf" || !file.name.toLowerCase().endsWith(".pdf")) {
-    throw new Error("Choose a PDF manuscript file.");
+function validateManuscriptPdf(file) {
+  if (!file) throw new Error("Choose your anonymised manuscript PDF before submitting.");
+  if (file.type !== "application/pdf" || !file.name.toLowerCase().endsWith(".pdf")) {
+    throw new Error("The manuscript must be a PDF file. Export your document as PDF and try again.");
   }
-  if (file.size > 15 * 1024 * 1024) throw new Error("PDF files must be 15 MB or smaller.");
+  if (file.size === 0) throw new Error("The selected PDF is empty. Choose a valid manuscript file.");
+  if (file.size > 15 * 1024 * 1024) throw new Error("The PDF is larger than 15 MB. Compress it and try again.");
+}
+async function uploadVersion({ user, manuscriptId, file, versionNumber }) {
+  validateManuscriptPdf(file);
   const versionId = crypto.randomUUID();
   const path = `${user.id}/${manuscriptId}/${versionId}.pdf`;
   const { error: uploadError } = await supabase.storage.from("manuscripts").upload(path, file, {
@@ -95,12 +100,27 @@ async function refreshAuthorData(user) {
 
 export function initAuthorDashboard({ user, profile }) {
   const form = document.getElementById("manuscript-form");
+  const pdfInput = document.getElementById("manuscript-pdf");
+  pdfInput?.addEventListener("change", () => {
+    const selected = pdfInput.files?.[0];
+    if (!selected) return;
+    try {
+      validateManuscriptPdf(selected);
+      message("PDF selected and ready for upload.", "success");
+    } catch (error) {
+      message(error.message, "error");
+      pdfInput.value = "";
+    }
+  });
   form?.addEventListener("submit", async (event) => {
     event.preventDefault();
     const button = form.querySelector("button[type=submit]");
     button.disabled = true;
-    message("Submitting manuscript…");
+    message("Checking your manuscript file…");
     try {
+      // Validate before creating the database record to avoid avoidable empty submissions.
+      const file = document.getElementById("manuscript-pdf").files?.[0];
+      validateManuscriptPdf(file);
       const keywords = document.getElementById("manuscript-keywords").value.split(",").map((word) => word.trim()).filter(Boolean);
       const { data: manuscriptId, error: createError } = await supabase.rpc("submit_manuscript", {
         p_title: document.getElementById("manuscript-title").value.trim(),
@@ -111,7 +131,6 @@ export function initAuthorDashboard({ user, profile }) {
         p_author_affiliation: profile?.affiliation || ""
       });
       if (createError) throw createError;
-      const file = document.getElementById("manuscript-pdf").files?.[0];
       await uploadVersion({ user, manuscriptId, file, versionNumber: 1 });
       form.reset();
       message("Submission received. Your manuscript is now marked Submitted.", "success");

@@ -50,14 +50,15 @@ async function renderAssigned(user) {
       card.append(downloadButton);
     }
     const reviewForm = node("form", "form-stack");
+    const reviewPrefix = `review-${assignment.id}`;
     reviewForm.innerHTML = `
-      <div class="field"><label>Recommendation</label><select name="recommendation" required><option value="">Select a recommendation</option><option>Accept</option><option>Minor Revisions</option><option>Major Revisions</option><option>Reject</option></select></div>
-      <div class="field"><label>Confidential comments to the editor</label><textarea name="confidential_comments" required></textarea></div>
-      <div class="field"><label>Constructive comments to the author</label><textarea name="author_comments" required></textarea></div>
-      <div class="field"><label>Originality (1–5)</label><select name="score_originality"><option value="">Not scored</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-      <div class="field"><label>Methodology (1–5)</label><select name="score_methodology"><option value="">Not scored</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-      <div class="field"><label>Clarity (1–5)</label><select name="score_clarity"><option value="">Not scored</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-      <div class="field"><label>Significance (1–5)</label><select name="score_significance"><option value="">Not scored</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div class="field"><label for="${reviewPrefix}-recommendation">Recommendation</label><select id="${reviewPrefix}-recommendation" name="recommendation" required><option value="">Select a recommendation</option><option>Accept</option><option>Minor Revisions</option><option>Major Revisions</option><option>Reject</option></select></div>
+      <div class="field"><label for="${reviewPrefix}-confidential">Confidential comments to the editor</label><textarea id="${reviewPrefix}-confidential" name="confidential_comments" required minlength="30" maxlength="10000" placeholder="Explain the key strengths, limitations and reasons for your recommendation."></textarea><span class="field-help">Provide specific reasoning to support the editorial recommendation.</span></div>
+      <div class="field"><label for="${reviewPrefix}-author">Constructive comments to the author</label><textarea id="${reviewPrefix}-author" name="author_comments" required minlength="30" maxlength="10000" placeholder="Provide actionable feedback to help the authors improve the work."></textarea><span class="field-help">Do not include confidential comments intended only for the editor in this field.</span></div>
+      <div class="field"><label for="${reviewPrefix}-originality">Originality (1–5)</label><select id="${reviewPrefix}-originality" name="score_originality"><option value="">Not scored</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div class="field"><label for="${reviewPrefix}-methodology">Methodology (1–5)</label><select id="${reviewPrefix}-methodology" name="score_methodology"><option value="">Not scored</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div class="field"><label for="${reviewPrefix}-clarity">Clarity (1–5)</label><select id="${reviewPrefix}-clarity" name="score_clarity"><option value="">Not scored</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div class="field"><label for="${reviewPrefix}-significance">Significance (1–5)</label><select id="${reviewPrefix}-significance" name="score_significance"><option value="">Not scored</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
       <button class="button button-primary" type="submit">Submit peer review</button>`;
     reviewForm.addEventListener("submit", async (event) => {
       event.preventDefault();
