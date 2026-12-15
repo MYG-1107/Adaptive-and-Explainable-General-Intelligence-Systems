@@ -88,4 +88,123 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Accessible field-level validation for both static and dynamically-created forms.
+  const getControlMessage = (control) => {
+    const validity = control.validity;
+    if (!validity) return "Check this field and try again.";
+    if (validity.valueMissing) return control.type === "checkbox" ? "Please confirm this before continuing." : "This field is required.";
+    if (validity.typeMismatch && control.type === "email") return "Enter a valid email address, for example name@institution.org.";
+    if (validity.typeMismatch && control.type === "url") return "Enter a complete website address, including https://.";
+    if (validity.tooShort) return `Enter at least ${control.minLength} characters.`;
+    if (validity.tooLong) return `Use no more than ${control.maxLength} characters.`;
+    if (validity.patternMismatch) return control.title || "Use the requested format.";
+    if (validity.badInput) return "Enter a valid value.";
+    return "Check this field and try again.";
+  };
+  const errorHost = (control) => control.closest(".field,.field-check") || control.parentElement || control;
+  const showFieldError = (control, text) => {
+    if (!control || !control.setAttribute) return;
+    if (!control.id) control.id = `aegis-field-${Math.random().toString(36).slice(2,9)}`;
+    const host = errorHost(control);
+    let error = [...host.querySelectorAll("[data-error-for]")].find((item) => item.dataset.errorFor === control.id);
+    if (!error) {
+      error = document.createElement("span");
+      error.className = "field-error";
+      error.dataset.errorFor = control.id;
+      error.id = `${control.id}-error`;
+      error.setAttribute("role", "alert");
+      host.append(error);
+    }
+    error.textContent = text;
+    control.setAttribute("aria-invalid", "true");
+    const describedBy = new Set((control.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));
+    describedBy.add(error.id);
+    control.setAttribute("aria-describedby", [...describedBy].join(" "));
+  };
+  const clearFieldError = (control) => {
+    if (!control?.id) return;
+    const host = errorHost(control);
+    [...host.querySelectorAll("[data-error-for]")].find((item) => item.dataset.errorFor === control.id)?.remove();
+    control.removeAttribute("aria-invalid");
+    const describedBy = (control.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean)
+      .filter((id) => id !== `${control.id}-error`);
+    if (describedBy.length) control.setAttribute("aria-describedby", describedBy.join(" "));
+    else control.removeAttribute("aria-describedby");
+  };
+  const isTextLike = (control) => control && !["hidden","submit","button","reset","checkbox","radio","file","password"].includes(control.type);
+  const addFormSummary = (form, text) => {
+    let summary = form.querySelector(":scope > .form-error-summary");
+    if (!summary) {
+      summary = document.createElement("div");
+      summary.className = "form-error-summary";
+      summary.setAttribute("role", "alert");
+      summary.setAttribute("tabindex", "-1");
+      form.prepend(summary);
+    }
+    summary.textContent = text;
+  };
+  document.addEventListener("invalid", (event) => {
+    const control = event.target;
+    if (!(control instanceof HTMLElement) || !("validity" in control)) return;
+    showFieldError(control, getControlMessage(control));
+    if (control.form) addFormSummary(control.form, "Please review the highlighted fields before continuing.");
+  }, true);
+  document.addEventListener("focusout", (event) => {
+    const control = event.target;
+    if (!(control instanceof HTMLElement) || !control.matches("input,textarea,select")) return;
+    control.dataset.validationTouched = "true";
+    const blankRequired = control.required && isTextLike(control) && !control.value.trim();
+    if (!control.checkValidity() || blankRequired) showFieldError(control, blankRequired ? "This field cannot contain only spaces." : getControlMessage(control));
+    else clearFieldError(control);
+  });
+  document.addEventListener("input", (event) => {
+    const control = event.target;
+    if (!(control instanceof HTMLElement) || !control.matches("input,textarea,select")) return;
+    if (control.dataset.validationTouched === "true" || control.getAttribute("aria-invalid") === "true") {
+      const blankRequired = control.required && isTextLike(control) && !control.value.trim();
+      if (!control.checkValidity() || blankRequired) showFieldError(control, blankRequired ? "This field cannot contain only spaces." : getControlMessage(control));
+      else clearFieldError(control);
+    }
+    const form = control.form;
+    if (form && form.querySelectorAll("[aria-invalid=true]").length === 0) form.querySelector(":scope > .form-error-summary")?.remove();
+  });
+  document.addEventListener("change", (event) => {
+    const control = event.target;
+    if (!(control instanceof HTMLElement) || !control.matches("input,textarea,select")) return;
+    if (control.dataset.validationTouched === "true" || control.getAttribute("aria-invalid") === "true") {
+      if (control.checkValidity()) clearFieldError(control);
+      else showFieldError(control, getControlMessage(control));
+    }
+  });
+  document.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    const whitespaceOnly = [...form.querySelectorAll("input[required],textarea[required]")].find((control) =>
+      isTextLike(control) && !control.value.trim()
+    );
+    if (whitespaceOnly) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      whitespaceOnly.dataset.validationTouched = "true";
+      showFieldError(whitespaceOnly, "This field cannot contain only spaces.");
+      addFormSummary(form, "Please complete the required information. Empty spaces are not accepted.");
+      whitespaceOnly.focus();
+      return;
+    }
+    form.querySelector(":scope > .form-error-summary")?.remove();
+    if (form.id === "editorial-signup-form") {
+      const button = form.querySelector('button[type="submit"]');
+      if (button) { button.disabled = true; button.textContent = "Submitting application…"; }
+    }
+  }, true);
+
+  // Image licence details are kept in a separate page, not displayed beneath images.
+  const journalFooter = document.querySelector(".site-footer .footer-grid > div:last-child");
+  if (journalFooter && !journalFooter.querySelector('a[href="/image-credits/"]')) {
+    const creditsLink = document.createElement("a");
+    creditsLink.href = "/image-credits/";
+    creditsLink.textContent = "Image licensing";
+    journalFooter.append(creditsLink);
+  }
+
 });
