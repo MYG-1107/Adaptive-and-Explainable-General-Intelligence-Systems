@@ -93,7 +93,7 @@ async function refreshAuthorData(user) {
   });
 }
 
-export function initAuthorDashboard({ user }) {
+export function initAuthorDashboard({ user, profile }) {
   const form = document.getElementById("manuscript-form");
   form?.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -108,7 +108,7 @@ export function initAuthorDashboard({ user }) {
         p_keywords: keywords,
         p_coauthors: document.getElementById("manuscript-coauthors").value.trim(),
         p_author_orcid: document.getElementById("manuscript-orcid").value.trim(),
-        p_author_affiliation: ""
+        p_author_affiliation: profile?.affiliation || ""
       });
       if (createError) throw createError;
       const file = document.getElementById("manuscript-pdf").files?.[0];

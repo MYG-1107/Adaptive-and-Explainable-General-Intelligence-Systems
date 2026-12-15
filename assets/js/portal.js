@@ -150,6 +150,10 @@ async function boot() {
   });
 
   if (params.get("mode") === "set-password") {
+    if (!isSupabaseConfigured) {
+      message(byId("portal-message"), "Supabase is not configured. Complete the project setup before using an invitation link.", "error");
+      return;
+    }
     show(byId("auth-area"), false);
     const panel = document.createElement("section");
     panel.className = "panel";

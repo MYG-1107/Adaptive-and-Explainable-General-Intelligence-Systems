@@ -294,7 +294,7 @@ using (reviewer_id=auth.uid() or public.is_admin());
 create policy "reviews_insert_assigned_reviewer" on public.reviews for insert to authenticated
 with check (
   reviewer_id=auth.uid()
-  and public.has_assignment(manuscript_id)
+  and exists(select 1 from public.reviewer_assignments a where a.manuscript_id=reviews.manuscript_id and a.reviewer_id=auth.uid() and a.round_number=reviews.round_number)
   and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='reviewer')
 );
 create policy "reviews_admin_update" on public.reviews for update to authenticated
