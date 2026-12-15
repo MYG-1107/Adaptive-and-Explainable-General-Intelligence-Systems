@@ -37,6 +37,15 @@
       <p>The publisher is finalising the journal's Article Processing Charge (APC), submission-fee, and waiver policy. No final fee policy has been announced. Authors should request written confirmation from the editorial office before submitting or agreeing to publication. Do not assume that a fee applies or that publication is free until the formal policy is published.</p>
       <h2>Submissions and portal availability</h2>
       <p>The online editorial portal is being prepared for launch. The portal will accept manuscript submissions after the journal's Supabase authentication and editorial-management services have been configured and tested. Please contact the editorial office for launch updates. Do not email an unsolicited manuscript unless the editorial office specifically requests it.</p>
+      <h2>Author inquiry</h2>
+      <p>Use this form for a question about an existing submission or the journal process. Include your paper ID where available.</p>
+      <form id="author-inquiry-form" class="contact-form">
+        <div class="field"><label for="inquiry-author-id">Author / Paper ID <span class="subtle">(optional)</span></label><input id="inquiry-author-id" name="authorId" autocomplete="off" placeholder="Enter your author or paper ID"></div>
+        <div class="field"><label for="inquiry-author-name">Author name</label><input id="inquiry-author-name" name="authorName" autocomplete="name" required maxlength="180"></div>
+        <div class="field"><label for="inquiry-question">Your question</label><textarea id="inquiry-question" name="question" required minlength="10" maxlength="5000" placeholder="Describe your question or issue"></textarea></div>
+        <button class="button button-primary" type="submit">Prepare email enquiry</button>
+        <p id="inquiry-form-status" class="form-note" role="status" aria-live="polite">Submitting opens your email application. This static form does not store enquiries on the website.</p>
+      </form>
       <div class="section-cta"><h2>Write to the editorial office</h2><p>For official enquiries, use the publisher's current journal contact email.</p><a class="button button-primary" href="mailto:siteracademynorge@gmail.com?subject=AEGIS%20Journal%20Enquiry">Email the AEGIS Editorial Office</a></div>
     </section>
   </main>
