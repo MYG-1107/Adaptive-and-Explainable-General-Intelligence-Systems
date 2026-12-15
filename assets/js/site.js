@@ -81,7 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "",
         "Question:",
         question
-      ].join("\\n");
+      ].join("\n");
       const status = document.getElementById("inquiry-form-status");
       if (status) status.textContent = "Opening your email application with the enquiry details. The enquiry is not submitted or stored until you send the email.";
       window.location.href = `mailto:siteracademynorge@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
