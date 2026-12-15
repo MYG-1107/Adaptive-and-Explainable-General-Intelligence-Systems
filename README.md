@@ -12,6 +12,23 @@ The website is build-tool-free. GitHub Pages serves the files directly. Only the
 
 Public pages use clean directory URLs such as `/aims-scope/` and `/portal/`; legacy `.html` page URLs redirect to their clean routes. Published article landing pages should likewise be deployed as a directory containing `index.html`.
 
+## Confirmed journal particulars
+
+The publisher has confirmed the following information for the public journal website:
+
+- Publisher: SITER Academy, Norway
+- Publisher address: Langenesvegen 25, 5258 Blomsterdalen, Bergen, Norway
+- Editorial contact: siteracademynorge@gmail.com
+- Editor-in-Chief: Dr. Saju Mohanan
+- Planned publication frequency: Quarterly
+- ISSN: not yet assigned
+- DOI registration: not yet established
+- APC / submission-fee policy: under consideration; do not advertise a fee or claim that publication is free until the publisher approves and publishes the policy
+- Editorial Board: recruitment and appointments are in progress
+- Supabase: project not yet created; the portal is not operational until the database, Auth, Storage, SMTP, and Edge Functions are configured and tested
+
+The public Contact page is available at `/contact/`. The Editor-in-Chief is identified on the Editorial Board page. Do not invent an ISSN, DOI prefix, fee waiver, publication history, index listing, or board appointment.
+
 ## 1. Repository layout
 
 ~~~text
@@ -24,6 +41,7 @@ Public pages use clean directory URLs such as `/aims-scope/` and `/portal/`; leg
 ├── archives/index.html
 ├── publication-ethics/index.html
 ├── open-access/index.html
+├── contact/index.html
 ├── portal/index.html
 ├── assets/css/style.css
 ├── assets/js/{config,site,auth,portal,public-data,author,reviewer,admin}.js
@@ -150,7 +168,7 @@ Open http://localhost:5500. Static pages render without Supabase, but the portal
 
 ## 7. Security and launch checklist
 
-- [ ] Replace the Supabase URL and anon key in assets/js/config.js.
+- [ ] Create the Supabase project, then replace the Supabase URL and anon key in assets/js/config.js.
 - [ ] Run supabase/schema.sql and inspect the RLS policies in the Supabase dashboard.
 - [ ] Deploy all three Edge Functions and set Resend / sender / app URL secrets.
 - [ ] Configure and test custom SMTP for confirmation, invite, and password-reset messages.
