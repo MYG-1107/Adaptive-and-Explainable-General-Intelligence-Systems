@@ -93,11 +93,17 @@ async function boot() {
     button.disabled = true;
     message(byId("registration-message"), "Creating your account…");
     try {
+      const password = byId("author-password").value;
+      const confirmation = byId("author-password-confirm").value;
+      if (password !== confirmation) {
+        byId("author-password-confirm").focus();
+        throw new Error("The passwords do not match. Enter the same password in both fields.");
+      }
       await signUpAuthor({
         fullName: byId("author-name").value.trim(),
         affiliation: byId("author-affiliation").value.trim(),
         email: byId("author-email").value.trim(),
-        password: byId("author-password").value
+        password
       });
       form.reset();
       message(byId("registration-message"), "Account created. Check your email and verify your address before signing in.", "success");
@@ -151,12 +157,24 @@ async function boot() {
     input.minLength = 10;
     input.required = true;
     input.autocomplete = "new-password";
+    const confirmField = document.createElement("div");
+    confirmField.className = "field";
+    const confirmLabel = document.createElement("label");
+    confirmLabel.htmlFor = "invite-password-confirm";
+    confirmLabel.textContent = "Confirm new password";
+    const confirmInput = document.createElement("input");
+    confirmInput.id = "invite-password-confirm";
+    confirmInput.type = "password";
+    confirmInput.minLength = 10;
+    confirmInput.required = true;
+    confirmInput.autocomplete = "new-password";
     const button = document.createElement("button");
     button.className = "button button-primary";
     button.type = "submit";
     button.textContent = "Set password and continue";
     field.append(label, input);
-    form.append(field, button);
+    confirmField.append(confirmLabel, confirmInput);
+    form.append(field, confirmField, button);
     panel.append(heading, intro, form);
     byId("dashboard-area").before(panel);
     const { data: sessionData } = await supabase.auth.getSession();
@@ -169,6 +187,10 @@ async function boot() {
       event.preventDefault();
       button.disabled = true;
       try {
+        if (input.value !== confirmInput.value) {
+          confirmInput.focus();
+          throw new Error("The passwords do not match. Enter the same password in both fields.");
+        }
         const { error } = await supabase.auth.updateUser({ password: input.value });
         if (error) throw error;
         const result = await getCurrentProfile();
