@@ -1,0 +1,70 @@
+name: Validate AEGIS portal
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check browser JavaScript module syntax
+        run: |
+          set -eu
+          for file in assets/js/*.js; do
+            echo "Checking $file"
+            node --input-type=module --check < "$file"
+          done
+      - name: Validate HTML and required project files
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import re
+
+          required = [
+              "index.html", "aims-scope.html", "editorial-board.html",
+              "guidelines.html", "archives.html", "portal.html",
+              "assets/css/style.css", "assets/js/config.js",
+              "assets/js/auth.js", "assets/js/public-data.js",
+              "assets/js/author.js", "assets/js/reviewer.js",
+              "assets/js/admin.js", "supabase/schema.sql",
+              "volumes/v1i1/article-template.html", "CNAME", "sitemap.xml"
+          ]
+          missing = [name for name in required if not Path(name).is_file()]
+          if missing:
+              raise SystemExit("Missing required files: " + ", ".join(missing))
+
+          class Parser(HTMLParser):
+              pass
+
+          for path in Path(".").rglob("*.html"):
+              parser = Parser()
+              parser.feed(path.read_text(encoding="utf-8"))
+              parser.close()
+
+          css = Path("assets/css/style.css").read_text(encoding="utf-8")
+          colours = set(re.findall(r"#[0-9a-fA-F]{6}", css))
+          allowed = {"#FFFFFF", "#f8f9fa", "#111827", "#e5e7eb", "#0f2942"}
+          if not colours.issubset(allowed):
+              raise SystemExit("Unexpected UI colours: " + ", ".join(sorted(colours - allowed)))
+
+          schema = Path("supabase/schema.sql").read_text(encoding="utf-8").lower()
+          for marker in ("enable row level security", "reviewer_assignments", "manuscript_private_details", "published-papers"):
+              if marker not in schema:
+                  raise SystemExit("Schema is missing required security/workflow marker: " + marker)
+
+          cname = Path("CNAME").read_text(encoding="utf-8").strip()
+          if cname != "aegis.siteracademynorge.no":
+              raise SystemExit("Unexpected CNAME: " + cname)
+
+          print("AEGIS static files and basic HTML/CSS/schema checks passed.")
+          PY
