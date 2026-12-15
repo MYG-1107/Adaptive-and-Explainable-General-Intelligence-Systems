@@ -573,3 +573,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   html{scroll-behavior:auto}
   *,*:before,*:after{transition:none!important;animation:none!important}
 }
+
+
+/* Dedicated licensing page */
+.image-credits-list{display:grid;gap:14px;margin:24px 0}
+.image-credit-card{padding:23px 25px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#FFFFFF,#f8f9fa);box-shadow:var(--shadow-soft)}
+.image-credit-card h3{margin:0 0 8px;font:600 18px/1.35 var(--sans);letter-spacing:-.02em}
+.image-credit-card p{margin:6px 0;font-size:13px;line-height:1.65}
+.image-credit-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:13px}
+.image-credit-links a{font-size:12px;font-weight:800}
