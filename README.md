@@ -1,0 +1,171 @@
+# AEGIS — Adaptive and Explainable General Intelligence Systems
+
+Static academic journal website and editorial workflow for **AEGIS**, published by **SITER Academy, Norway**.
+
+- Public site: https://aegis.siteracademynorge.no
+- Frontend: HTML5, CSS3, ES modules, vanilla JavaScript
+- Hosting: GitHub Pages
+- Backend: Supabase PostgreSQL, Auth, Row-Level Security, private/public Storage, Edge Functions
+- Email: Supabase Auth custom SMTP for verification and invitations; Resend API for editorial-decision notifications
+
+The website is build-tool-free. GitHub Pages serves the files directly. Only the Supabase project URL and public anon key belong in browser code. Never expose a Supabase service_role key, Resend API key, SMTP password, or database password in this repository.
+
+## 1. Repository layout
+
+~~~text
+.
+├── CNAME
+├── index.html
+├── aims-scope.html
+├── editorial-board.html
+├── guidelines.html
+├── archives.html
+├── portal.html
+├── assets/css/style.css
+├── assets/js/{config,site,auth,portal,public-data,author,reviewer,admin}.js
+├── templates/README.txt
+├── volumes/v1i1/article-template.html
+├── supabase/schema.sql
+├── supabase/config.toml
+├── supabase/functions/{admin-create-reviewer,admin-manage,editorial-decision}/index.ts
+├── sitemap.xml
+└── robots.txt
+~~~
+
+## 2. Create and configure Supabase
+
+1. Create a Supabase project and select a region appropriate for the journal's data-governance requirements.
+2. In the Supabase SQL Editor, run the complete supabase/schema.sql file once. It creates role and workflow enums, profile triggers, manuscript and review tables, publication tables, RLS policies, safe public/author views, and Storage buckets.
+3. In Project Settings → API, copy the Project URL and the anon / publishable key. Edit assets/js/config.js:
+
+~~~js
+export const SUPABASE_URL = "https://YOUR-REAL-PROJECT-REF.supabase.co";
+export const SUPABASE_ANON_KEY = "YOUR_REAL_ANON_OR_PUBLISHABLE_KEY";
+~~~
+
+The anon key is designed for browser use only when RLS is enabled and correctly configured. Do not use the service_role key here.
+
+4. In Authentication → URL Configuration, set the Site URL to https://aegis.siteracademynorge.no and add these Redirect URLs:
+   - https://aegis.siteracademynorge.no/portal.html
+   - https://aegis.siteracademynorge.no/portal.html?verified=1
+   - https://aegis.siteracademynorge.no/portal.html?mode=set-password
+   - Your local development URL, for example http://localhost:5500/portal.html
+
+5. Enable email confirmations in Authentication → Providers → Email. Require strong passwords and consider enabling MFA for editorial administrators.
+6. Configure a custom SMTP provider in Authentication → SMTP Settings. Use a verified sender/domain from Resend, Brevo, or another transactional email service. Set SMTP host, port, username, password, sender email, and sender name. Configure SPF, DKIM, and DMARC records with the provider. Test signup confirmation, password reset, and reviewer invitation emails before launch.
+7. Configure Auth email templates, especially Confirm signup, Invite user, and Reset password, so the links return to the AEGIS portal. The reviewer invitation is a one-time secure link; reviewers set their own password rather than receiving a shared or plaintext password.
+
+### Configure Edge Function secrets and deploy
+
+Install the Supabase CLI, authenticate, and link this repository to the project:
+
+~~~bash
+supabase login
+supabase link --project-ref YOUR_PROJECT_REF
+~~~
+
+Set server-side secrets (replace values locally; do not commit them):
+
+~~~bash
+supabase secrets set RESEND_API_KEY=re_xxxxxxxxx EMAIL_FROM="AEGIS Editorial Office <editorial@your-verified-domain>" APP_URL=https://aegis.siteracademynorge.no
+~~~
+
+Supabase provides SUPABASE_URL, SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY to deployed Edge Functions. Never copy the service key into website JavaScript or GitHub Pages.
+
+Deploy the privileged functions:
+
+~~~bash
+supabase functions deploy admin-create-reviewer
+supabase functions deploy admin-manage
+supabase functions deploy editorial-decision
+~~~
+
+The functions validate the caller's access token and confirm the caller has the admin profile role before using the service-role client. They are not intended to be called anonymously.
+
+## 3. Create the first administrator
+
+1. Register your own account through portal.html as an author and verify the email.
+2. In Supabase SQL Editor, replace the email below and run the bootstrap statements. Run this only from the trusted SQL console:
+
+~~~sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+where id = (select id from auth.users where email = 'YOUR_ADMIN_EMAIL' limit 1);
+
+update public.profiles
+set role = 'admin', approval_status = 'approved'
+where id = (select id from auth.users where email = 'YOUR_ADMIN_EMAIL' limit 1);
+~~~
+
+3. Sign out and sign in again so the session refreshes. Confirm the Admin Dashboard is shown.
+4. Do not grant admin access through editable user metadata or a browser-side update. The role is stored in Supabase app metadata/profile and is not a self-service field.
+
+## 4. Editorial workflow
+
+### Editorial Board applicants
+
+Applicants use portal.html?mode=editorial-apply, verify their email, and enter the pending queue. An administrator approves or rejects applications. Approval moves the profile to editorial_board; only approved profiles with public_profile=true appear on editorial-board.html.
+
+### Authors
+
+Authors register and verify email, then submit a title, abstract, keywords, co-author details, and an anonymised PDF (maximum 15 MB). A server-side RPC creates the manuscript and separates personally identifying author details from reviewer-facing manuscript content. The PDF is stored in the private manuscripts bucket. Authors can see their own submission states, released decision letters, and author-facing reviewer comments. New PDF versions are available for manuscripts marked Revisions Required.
+
+### Reviewers
+
+There is no public reviewer registration. An administrator creates an account from the Admin Dashboard. Supabase Auth sends a secure invitation using the configured SMTP provider. Reviewers can access only explicitly assigned manuscripts. Reviewer access to the PDF is mediated by Storage RLS and the frontend creates a five-minute signed URL. Reviews contain separate confidential editor comments and constructive author comments. Authors receive only the author-facing comments through a separate view after an editorial decision is recorded.
+
+### Editors and publication
+
+The administrator assigns one or two provisioned reviewers, records the final decision, and the Edge Function attempts a Resend notification. The decision is retained in the portal even if email delivery fails; check function logs and retry notification if necessary.
+
+Before publishing, create the relevant volume and issue in the Admin Dashboard. For an accepted paper, choose the final manuscript PDF, issue, display author names, pages, and the article landing-page path. The backend copies the PDF from private storage to the public published-papers bucket and records the publication.
+
+**Important static-site publication step:** the Edge Function cannot write files into this GitHub repository. For each article, create a dedicated static landing page from volumes/v1i1/article-template.html, replace every placeholder (including all Google Scholar Highwire Press citation metadata and the public PDF URL), and commit that page through a pull request. Confirm the landing page and PDF URL work before making an announcement. The publication record becomes visible in the archives once its issue and volume are marked published.
+
+## 5. GitHub Pages and custom domain
+
+1. Merge the website files into the repository's main branch.
+2. In Repository → Settings → Pages, select GitHub Actions as the build and deployment source. The workflow at .github/workflows/pages.yml publishes the repository root on pushes to main.
+3. The root CNAME file contains aegis.siteracademynorge.no. At the DNS provider for siteracademynorge.no, create a CNAME record:
+   - Name / Host: aegis
+   - Target: MYG-1107.github.io
+4. Wait for DNS propagation, then verify the custom domain in GitHub Pages settings and enable Enforce HTTPS when the certificate is available.
+5. Check the public home page, /robots.txt, and /sitemap.xml. Add the sitemap in Google Search Console after the domain is verified.
+
+If the organisation's DNS is managed elsewhere, coordinate the record with its domain administrator. Do not create conflicting A/AAAA and CNAME records for the same hostname.
+
+## 6. Local preview
+
+Because the site uses ES modules, preview it through a local HTTP server rather than opening HTML files directly:
+
+~~~bash
+python -m http.server 5500
+~~~
+
+Open http://localhost:5500. Static pages render without Supabase, but the portal and database-driven sections require a configured Supabase project and the local URL must be allowed in Auth Redirect URLs.
+
+## 7. Security and launch checklist
+
+- [ ] Replace the Supabase URL and anon key in assets/js/config.js.
+- [ ] Run supabase/schema.sql and inspect the RLS policies in the Supabase dashboard.
+- [ ] Deploy all three Edge Functions and set Resend / sender / app URL secrets.
+- [ ] Configure and test custom SMTP for confirmation, invite, and password-reset messages.
+- [ ] Bootstrap the first admin using the trusted SQL console.
+- [ ] Test with separate author, reviewer, editorial applicant, editorial board, and admin accounts.
+- [ ] Verify an author cannot read another author's private profile or manuscripts.
+- [ ] Verify a reviewer cannot list unassigned manuscripts, read author identity details, or retrieve confidential notes from another review.
+- [ ] Verify the public site cannot read private PDFs or draft manuscripts.
+- [ ] Test signed PDF URLs expire and the published bucket contains only approved final files.
+- [ ] Confirm anonymisation of submitted PDFs manually. The portal does not currently run automated PDF metadata or identity detection.
+- [ ] Establish backup, retention, incident-response, correction, retraction, complaints, and conflict-of-interest procedures.
+- [ ] Review legal/privacy notices, data retention, data residency, accessibility, and journal governance with the publisher before accepting real submissions.
+
+The database schema is a production-oriented starting point, not a certification of compliance with every legal or indexing requirement. Scopus, DOAJ, and Google Scholar inclusion is determined by those services; AEGIS must not claim indexing until an application is accepted. Use accurate publication history, editorial policies, stable metadata, and transparent peer-review practices.
+
+## 8. Maintenance notes
+
+- Keep the public anon key in the frontend, and keep the service role key and Resend key exclusively in Edge Function secrets.
+- Review Supabase Auth logs, Edge Function logs, Storage usage, and database backups regularly.
+- Update the Supabase JS CDN version intentionally after testing.
+- Keep issue/volume publication states accurate and create a dedicated static article landing page for each publication.
+- Update sitemap.xml when article pages are added. Do not submit the template page with unresolved metadata placeholders to indexing services.
