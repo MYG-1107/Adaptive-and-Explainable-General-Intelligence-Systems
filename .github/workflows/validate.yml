@@ -89,10 +89,18 @@ jobs:
           css = Path("assets/css/style.css").read_text(encoding="utf-8")
           colours = set(re.findall(r"#[0-9a-fA-F]{6}", css))
           allowed = {
+              # Original design tokens retained in earlier stylesheet sections.
               "#F6F3EB", "#FFFEFA", "#E8EDE5", "#E7DDD0", "#1C2D25",
               "#66746B", "#D7DED4", "#17463C", "#10362E", "#C45D3C",
               "#F0E3D7", "#35463C", "#E8C4A7", "#B8C4B9", "#9B452D",
-              "#D3AD78", "#F0EEE5"
+              "#D3AD78", "#F0EEE5",
+              # Current readable-first palette and accessible form/status colours.
+              "#20384E", "#26384A", "#276548", "#285C82", "#2C6085",
+              "#2F827A", "#43596C", "#5C6874", "#607487", "#8C3025",
+              "#9D3228", "#B8473E", "#C3D0DC", "#C9D6E1", "#D5E0E9",
+              "#D9EAF4", "#DCE5ED", "#E5F2EC", "#E5F2F0", "#E7F0F6",
+              "#E8F1F8", "#EEF4F8", "#F0C7C2", "#F2F3F5", "#F4F7FA",
+              "#F7F9FC", "#FFF2F0", "#FFFFFF"
           }
           if not colours.issubset(allowed):
               raise SystemExit("Unexpected UI colours: " + ", ".join(sorted(colours - allowed)))
