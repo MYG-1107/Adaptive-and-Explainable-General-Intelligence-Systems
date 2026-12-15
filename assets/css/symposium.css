@@ -506,3 +506,13 @@ a:hover{color:var(--clay)}
   html{scroll-behavior:auto}
   *,*:before,*:after{transition:none!important;animation:none!important}
 }
+
+
+/* Dark section variants now use the same calm, readable text contrast. */
+.s-section-dark{background:var(--surface-alt);color:var(--ink)}
+.s-section-dark h2,.s-section-dark h3,.s-section-dark h4{color:var(--ink)}
+.s-section-dark p,.s-section-dark li,.s-section-dark .s-section-heading>p{color:var(--muted)}
+.s-section-dark .s-kicker,.s-section-dark .s-text-link{color:var(--forest)}
+.s-section-dark .s-card-label{color:var(--forest)}
+.s-section-dark .s-keynote-card h3{color:var(--ink)}
+.s-section-dark .s-keynote-card p{color:var(--muted)}
