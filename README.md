@@ -18,7 +18,7 @@ The publisher has confirmed the following information for the public journal web
 
 - Publisher: SITER Academy, Norway
 - Publisher address: Langenesvegen 25, 5258 Blomsterdalen, Bergen, Norway
-- Editorial contact: siteracademynorge@gmail.com
+- Editorial contact: service@siteracademynorge.no
 - Editor-in-Chief: Dr. Saju Mohanan
 - Planned publication frequency: Quarterly
 - ISSN: not yet assigned
@@ -218,7 +218,7 @@ Implementation status labels on the pages are transcribed carefully from the sup
 
 ## 10. Editorial Board application email form
 
-The Editorial Board application on `/portal/?mode=editorial-apply` is an application form, not an account-registration workflow. It sends the applicant's academic profile to `siteracademynorge@gmail.com` through FormSubmit.co. Applicants do not create a password or Supabase profile through this form. Author account registration and sign-in continue to use Supabase Auth.
+The Editorial Board application on `/portal/?mode=editorial-apply` is an application form, not an account-registration workflow. It sends the applicant's academic profile to `service@siteracademynorge.no` through FormSubmit.co. Applicants do not create a password or Supabase profile through this form. Author account registration and sign-in continue to use Supabase Auth.
 
 **One-time activation required:** FormSubmit sends an activation request to the recipient mailbox when the form is first used. The mailbox owner must open that email and confirm the form before normal submissions are forwarded. After activation, test the form from the live website. Keep FormSubmit's CAPTCHA enabled. The form includes a honeypot field and redirects to `/editorial-application-received/`.
 
