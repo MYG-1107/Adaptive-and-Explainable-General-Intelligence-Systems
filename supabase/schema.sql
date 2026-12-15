@@ -323,6 +323,10 @@ revoke update on public.profiles from authenticated;
 grant update(full_name,academic_title,affiliation,country,orcid,research_specialization,expertise_keywords) on public.profiles to authenticated;
 grant select,insert on public.manuscript_versions to authenticated;
 grant select on public.manuscripts,public.manuscript_private_details,public.reviewer_assignments,public.reviews to authenticated;
+-- INSERT privileges are paired with the RLS policies above: reviewers may insert only their assigned review,
+-- while volume and issue creation is available only to profiles with the admin role.
+grant insert on public.reviews to authenticated;
+grant insert on public.volumes,public.issues to authenticated;
 grant execute on function public.submit_manuscript(text,text,text[],text,text,text) to authenticated;
 grant execute on function public.is_admin() to anon,authenticated;
 grant execute on function public.owns_manuscript(uuid) to authenticated;

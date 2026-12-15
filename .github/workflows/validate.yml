@@ -74,7 +74,7 @@ jobs:
               raise SystemExit("Unexpected UI colours: " + ", ".join(sorted(colours - allowed)))
 
           schema = Path("supabase/schema.sql").read_text(encoding="utf-8").lower()
-          for marker in ("enable row level security", "reviewer_assignments", "manuscript_private_details", "published-papers"):
+          for marker in ("enable row level security", "reviewer_assignments", "manuscript_private_details", "published-papers", "grant insert on public.reviews", "grant insert on public.volumes,public.issues"):
               if marker not in schema:
                   raise SystemExit("Schema is missing required security/workflow marker: " + marker)
 
