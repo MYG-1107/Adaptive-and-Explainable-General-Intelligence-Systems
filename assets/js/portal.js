@@ -1,5 +1,5 @@
 import { supabase, isSupabaseConfigured } from "./config.js";
-import { signIn, signOut, signUpAuthor, signUpEditorialApplicant, requestPasswordReset, getCurrentProfile } from "./auth.js";
+import { signIn, signOut, signUpAuthor, requestPasswordReset, getCurrentProfile } from "./auth.js";
 import { initAuthorDashboard } from "./author.js";
 import { initReviewerDashboard } from "./reviewer.js";
 import { initAdminDashboard } from "./admin.js";
@@ -103,32 +103,6 @@ async function boot() {
       message(byId("registration-message"), "Account created. Check your email and verify your address before signing in.", "success");
     } catch (error) {
       message(byId("registration-message"), error.message || "Registration failed.", "error");
-    } finally {
-      button.disabled = false;
-    }
-  });
-
-  byId("editorial-signup-form")?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const button = form.querySelector("button[type=submit]");
-    button.disabled = true;
-    message(byId("registration-message"), "Submitting your application…");
-    try {
-      await signUpEditorialApplicant({
-        fullName: byId("editor-name").value.trim(),
-        academicTitle: byId("editor-title").value.trim(),
-        affiliation: byId("editor-affiliation").value.trim(),
-        country: byId("editor-country").value.trim(),
-        orcid: byId("editor-orcid").value.trim(),
-        specialization: byId("editor-specialization").value.trim(),
-        email: byId("editor-email").value.trim(),
-        password: byId("editor-password").value
-      });
-      form.reset();
-      message(byId("registration-message"), "Application submitted. Verify your institutional email. Your profile will be reviewed by the Editor-in-Chief before appointment.", "success");
-    } catch (error) {
-      message(byId("registration-message"), error.message || "Application failed.", "error");
     } finally {
       button.disabled = false;
     }

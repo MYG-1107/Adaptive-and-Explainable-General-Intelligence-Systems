@@ -360,3 +360,9 @@ button:disabled{cursor:not-allowed;opacity:.58}
   .process-steps li:before{left:14px}
   .contact-form{padding:19px}
 }
+
+/* FormSubmit-backed editorial application form */
+.field-check{display:flex;align-items:flex-start;gap:11px;padding:15px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);font-size:13px;line-height:1.6;color:var(--ink)}
+.field-check input{width:18px;height:18px;flex:0 0 auto;margin:2px 0 0;accent-color:var(--navy)}
+#editorial-signup-form .field-help{line-height:1.65}
+#editorial-signup-form select{width:100%;min-height:46px;padding:11px 13px;border:1px solid #e5e7eb;border-radius:var(--radius-sm);background:var(--white);color:var(--ink)}
