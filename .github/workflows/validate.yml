@@ -148,5 +148,9 @@ jobs:
               raise SystemExit("Unreliable LoremFlickr image URLs must not be used.")
           if "commons.wikimedia.org/w/api.php" not in symposium_js or "extmetadata" not in symposium_js:
               raise SystemExit("Symposium images must load from Wikimedia Commons API with licence metadata.")
+          if "Api-User-Agent" not in symposium_js:
+              raise SystemExit("Wikimedia browser requests must identify the IS-AEGIS client with Api-User-Agent.")
+          if "filetype:bitmap" in symposium_js:
+              raise SystemExit("Do not over-restrict Commons search to bitmap-only file results.")
           print("AEGIS static files and basic HTML/CSS/schema checks passed.")
           PY
