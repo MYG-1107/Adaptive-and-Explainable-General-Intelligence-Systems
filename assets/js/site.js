@@ -49,11 +49,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Keep the current public section visible to assistive technology.
-  const currentPath = window.location.pathname.replace(/index\\.html$/, "").replace(/\\/$/, "") || "/";
+  const currentPath = window.location.pathname.replace(/index\.html$/, "").replace(/\\/$/, "") || "/";
   document.querySelectorAll("#primary-nav a[href]").forEach((link) => {
     try {
       const url = new URL(link.href, window.location.origin);
-      const linkPath = url.pathname.replace(/index\\.html$/, "").replace(/\\/$/, "") || "/";
+      const linkPath = url.pathname.replace(/index\.html$/, "").replace(/\\/$/, "") || "/";
       if (url.origin === window.location.origin && linkPath === currentPath) {
         link.setAttribute("aria-current", "page");
       } else if (link.getAttribute("aria-current") === "page") {
