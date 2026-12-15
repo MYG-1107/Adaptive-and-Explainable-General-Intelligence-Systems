@@ -24,7 +24,7 @@ async function loadBoard() {
   }
   target.replaceChildren();
   if (!data?.length) {
-    target.append(el("p", "muted", "Editorial board profiles will be published after appointments are approved."));
+    target.append(el("p", "muted", "No additional board members have been appointed yet. New members will appear here after editorial approval and consent."));
     return;
   }
   data.forEach((member) => {
