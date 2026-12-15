@@ -603,3 +603,12 @@ blockquote{color:var(--muted)}
 .page-hero:before{display:none}
 .page-hero .eyebrow{color:var(--forest)}
 .page-hero .hero-lead{color:var(--muted)}
+
+
+/* Larger AEGIS branding on desktop header and footer. Mobile sizing remains unchanged. */
+@media(min-width:1101px){
+  .header-inner{min-height:96px}
+  .brand-logo{height:84px;max-height:84px;max-width:min(480px,42vw)}
+  .footer-brand{padding:10px 12px}
+  .footer-logo{height:78px;max-height:78px;max-width:min(450px,100%)}
+}
