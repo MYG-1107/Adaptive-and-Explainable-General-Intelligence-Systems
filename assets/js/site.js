@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const toggle = document.querySelector(".nav-toggle");
   const nav = document.querySelector("#primary-nav");
-  const mobileQuery = window.matchMedia("(max-width: 900px)");
+  const mobileQuery = window.matchMedia("(max-width: 960px)");
 
   const setMenuOpen = (open) => {
     if (!toggle || !nav) return;
