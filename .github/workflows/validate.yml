@@ -172,16 +172,28 @@ jobs:
           portal_js = Path("assets/js/portal.js").read_text(encoding="utf-8")
           image_credits = Path("image-credits/index.html").read_text(encoding="utf-8")
           image_credits_js = Path("assets/js/image-credits.js").read_text(encoding="utf-8")
-          for marker in ("AEGIS — editorial research journal design system, second direction",
-                        "--paper:#F6F3EB", "--forest:#17463C", "--clay:#C45D3C",
-                        ".field-error", ".form-error-summary", ".portal-grid", ".article-metadata"):
+          for marker in ("AEGIS readable-first design system — clean, calm and built for long-form reading.",
+                        "--paper:#F7F9FC", "--forest:#2C6085", "--clay:#2F827A",
+                        "font-family:var(--sans)!important", "font-size:16px;line-height:1.8",
+                        ".prose", ".field-error", ".form-error-summary", ".portal-grid", ".article-metadata"):
               if marker not in journal_css:
-                  raise SystemExit("Journal editorial design system is missing: " + marker)
-          for marker in ("IS-AEGIS — scholarly conference identity aligned with the AEGIS journal",
-                        "--paper:#F6F3EB", "--forest:#17463C", "--clay:#C45D3C",
-                        ".s-theme-card", ".s-agenda-list", ".s-footer-grid"):
+                  raise SystemExit("Journal readable-first design system is missing: " + marker)
+          for marker in ("IS-AEGIS readable-first design system — aligned with the AEGIS journal.",
+                        "--paper:#F7F9FC", "--forest:#2C6085", "--clay:#2F827A",
+                        "font-family:var(--sans)!important", "font-size:16px;line-height:1.8",
+                        ".s-prose", ".s-theme-card", ".s-agenda-list", ".s-footer-grid"):
               if marker not in symposium_css:
-                  raise SystemExit("Symposium editorial design system is missing: " + marker)
+                  raise SystemExit("Symposium readable-first design system is missing: " + marker)
+          if not Path("assets/images/aegis-title-emblem.png").is_file() or not Path("assets/images/aegis-journal-wordmark.png").is_file():
+              raise SystemExit("The transparent AEGIS title and wordmark assets must be present.")
+          html_files = list(Path(".").rglob("*.html"))
+          legacy_logo_refs = [str(path) for path in html_files
+                              if "AEGIS-LOGO.png" in path.read_text(encoding="utf-8")
+                              or "Aegis-logo-for-title.png" in path.read_text(encoding="utf-8")]
+          if legacy_logo_refs:
+              raise SystemExit("Old AEGIS logo references remain: " + ", ".join(legacy_logo_refs))
+          if "aegis-title-emblem.png" not in homepage or "aegis-journal-wordmark.png" not in homepage:
+              raise SystemExit("Journal homepage must use the new transparent favicon and wordmark.")
           for marker in ("showFieldError", "This field cannot contain only spaces.", "Image licensing"):
               if marker not in site_js:
                   raise SystemExit("Shared site UX logic is missing: " + marker)
