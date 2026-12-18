@@ -88,7 +88,8 @@ jobs:
                   raise SystemExit("Sitemap is missing clean route: " + route)
 
           css = Path("assets/css/style.css").read_text(encoding="utf-8")
-          colours = set(re.findall(r"#[0-9a-fA-F]{6}", css))
+          symposium_palette_css = Path("assets/css/symposium.css").read_text(encoding="utf-8")
+          colours = set(re.findall(r"#[0-9a-fA-F]{6}", css + symposium_palette_css))
           allowed = {
               # Original design tokens retained in earlier stylesheet sections.
               "#F6F3EB", "#FFFEFA", "#E8EDE5", "#E7DDD0", "#1C2D25",
@@ -126,7 +127,12 @@ jobs:
               "#BDCEDA", "#BFCEDB", "#D39B4B", "#D5E0EA", "#D8C79F",
               "#D9EEEA", "#DCEAF1", "#E0EAF2", "#E1F2EF", "#E2F2EF",
               "#E6EFF5", "#EAF1F7", "#EFF8F6", "#F4F7FB", "#F5F0E7",
-              "#F8FAFC", "#FBF7ED", "#805B24", "#8B5A18", "#F7FAFC"
+              "#F8FAFC", "#FBF7ED", "#805B24", "#8B5A18", "#F7FAFC",
+              # Public-information palette: warm neutrals, restrained wine/red accents, blue interactions and semantic feedback.
+              "#4A1F35", "#6D2F4A", "#B83B4B", "#F8E9EF", "#FCECEE",
+              "#005B9A", "#003E66", "#EAF3F8", "#FBEAEC", "#FAF0E8",
+              # Existing symposium neutrals now included in the shared palette check.
+              "#D7E6F0", "#E8F1F7", "#41596E", "#C9DBE7", "#F0F6F9"
           }
           if not colours.issubset(allowed):
               raise SystemExit("Unexpected UI colours: " + ", ".join(sorted(colours - allowed)))
@@ -212,12 +218,22 @@ jobs:
                         ".prose", ".field-error", ".form-error-summary", ".portal-grid", ".article-metadata"):
               if marker not in journal_css:
                   raise SystemExit("Journal readable-first design system is missing: " + marker)
+          for marker in ("AEGIS public-information design system — NAV and UDI inspired, adapted for",
+                        "--paper:#F8FAFC", "--brand-deep:#4A1F35", "--interaction:#005B9A",
+                        ".start-here-grid", ".start-here-card", ".portal-grid", ".status-message.success"):
+              if marker not in journal_css:
+                  raise SystemExit("Journal public-information design system is missing: " + marker)
           for marker in ("IS-AEGIS readable-first design system — aligned with the AEGIS journal.",
                         "--paper:#F7F9FC", "--forest:#2C6085", "--clay:#2F827A",
                         "font-family:var(--sans)!important", "font-size:16px;line-height:1.8",
                         ".s-prose", ".s-theme-card", ".s-agenda-list", ".s-footer-grid"):
               if marker not in symposium_css:
                   raise SystemExit("Symposium readable-first design system is missing: " + marker)
+          for marker in ("IS-AEGIS public-information design system aligned with the AEGIS journal.",
+                        "--forest:#4A1F35", "--interaction:#005B9A",
+                        ".s-hero-panel", ".s-page-hero", ".s-agenda-list", ".s-footer-grid"):
+              if marker not in symposium_css:
+                  raise SystemExit("Symposium public-information design system is missing: " + marker)
           if not Path("assets/images/aegis-title-emblem.png").is_file() or not Path("assets/images/aegis-journal-wordmark.png").is_file():
               raise SystemExit("The transparent AEGIS title and wordmark assets must be present.")
           html_files = list(Path(".").rglob("*.html"))
