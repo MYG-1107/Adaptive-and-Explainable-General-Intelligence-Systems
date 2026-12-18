@@ -184,14 +184,14 @@ def activate_article(destination: Path, staged_html: str) -> str:
 
     result = staged_html.replace('content="noindex,nofollow"', 'content="index,follow"', 1)
     result, pending_count = re.subn(
-        r'<main\\b[^>]*id="article-pending"[^>]*>.*?</main>', "", result, count=1, flags=re.I | re.S
+        r'<main\b[^>]*id="article-pending"[^>]*>.*?</main>', "", result, count=1, flags=re.I | re.S
     )
     result, main_count = re.subn(
-        r'(<main\\b[^>]*id="main"[^>]*)\\s+hidden(?=[\\s>])', r'\\1', result, count=1, flags=re.I
+        r'(<main\b[^>]*id="main"[^>]*)\s+hidden(?=[\s>])', r'\1', result, count=1, flags=re.I
     )
     result, link_count = re.subn(
-        r'(<a\\b[^>]*data-aegis-public-pdf-link\\b[^>]*)\\s+hidden(?=[\\s>])',
-        r'\\1', result, count=1, flags=re.I
+        r'(<a\b[^>]*data-aegis-public-pdf-link\b[^>]*)\s+hidden(?=[\s>])',
+        r'\1', result, count=1, flags=re.I
     )
     if (pending_count, main_count, link_count) != (1, 1, 1):
         raise ValueError("Could not safely reveal the article content and PDF link.")
