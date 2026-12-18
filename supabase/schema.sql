@@ -93,6 +93,12 @@ create table if not exists public.manuscript_private_details (
   author_orcid text,
   author_affiliation text,
   corresponding_email text,
+  funding_statement text not null,
+  competing_interests text not null,
+  ethics_statement text not null,
+  data_availability text not null,
+  ai_use_statement text not null,
+  author_contributions text not null,
   created_at timestamptz not null default now()
 );
 create index if not exists manuscript_private_author_idx on public.manuscript_private_details(author_id);
@@ -210,25 +216,51 @@ select exists(
 $function$;
 
 create or replace function public.submit_manuscript(
-  p_title text, p_abstract text, p_keywords text[], p_coauthors text default null,
-  p_author_orcid text default null, p_author_affiliation text default null
+  p_title text,
+  p_abstract text,
+  p_keywords text[],
+  p_coauthors text default null,
+  p_author_orcid text default null,
+  p_author_affiliation text default null,
+  p_declarations jsonb default '{}'::jsonb
 ) returns uuid language plpgsql security definer set search_path = public
-as $$
+as $
 declare new_id uuid;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
   if length(trim(coalesce(p_title,''))) < 8 then raise exception 'Please provide a descriptive manuscript title'; end if;
   if length(trim(coalesce(p_abstract,''))) < 80 then raise exception 'Abstract must contain at least 80 characters'; end if;
+  if jsonb_typeof(coalesce(p_declarations,'{}'::jsonb)) <> 'object' then
+    raise exception 'Editorial declarations must be supplied as an object';
+  end if;
+  if length(trim(coalesce(p_declarations->>'funding_statement',''))) < 5
+     or length(trim(coalesce(p_declarations->>'competing_interests',''))) < 5
+     or length(trim(coalesce(p_declarations->>'ethics_statement',''))) < 5
+     or length(trim(coalesce(p_declarations->>'data_availability',''))) < 5
+     or length(trim(coalesce(p_declarations->>'ai_use_statement',''))) < 5
+     or length(trim(coalesce(p_declarations->>'author_contributions',''))) < 5 then
+    raise exception 'Complete every funding, conflict, ethics, data, AI-use and author-contribution declaration';
+  end if;
   if not exists(select 1 from public.profiles where id=auth.uid() and role='author') then
     raise exception 'Only author accounts can submit manuscripts';
   end if;
   insert into public.manuscripts(title,abstract,keywords,status)
   values(trim(p_title),trim(p_abstract),coalesce(p_keywords,'{}'),'Submitted') returning id into new_id;
-  insert into public.manuscript_private_details(manuscript_id,author_id,coauthors,author_orcid,author_affiliation,corresponding_email)
-  select new_id, auth.uid(), p_coauthors, p_author_orcid, p_author_affiliation, email from public.profiles where id=auth.uid();
+  insert into public.manuscript_private_details(
+    manuscript_id,author_id,coauthors,author_orcid,author_affiliation,corresponding_email,
+    funding_statement,competing_interests,ethics_statement,data_availability,ai_use_statement,author_contributions
+  )
+  select new_id,auth.uid(),p_coauthors,p_author_orcid,p_author_affiliation,email,
+    trim(p_declarations->>'funding_statement'),
+    trim(p_declarations->>'competing_interests'),
+    trim(p_declarations->>'ethics_statement'),
+    trim(p_declarations->>'data_availability'),
+    trim(p_declarations->>'ai_use_statement'),
+    trim(p_declarations->>'author_contributions')
+  from public.profiles where id=auth.uid();
   return new_id;
 end;
-$$;
+$;
 
 create or replace function public.assign_reviewers_as_admin(
   p_admin_id uuid, p_manuscript_id uuid, p_reviewer_ids uuid[]
@@ -626,7 +658,7 @@ grant select on public.manuscripts,public.manuscript_private_details,public.revi
 -- while volume and issue creation is available only to profiles with the admin role.
 grant insert on public.reviews to authenticated;
 grant insert on public.volumes,public.issues to authenticated;
-grant execute on function public.submit_manuscript(text,text,text[],text,text,text) to authenticated;
+grant execute on function public.submit_manuscript(text,text,text[],text,text,text,jsonb) to authenticated;
 grant execute on function public.is_admin() to anon,authenticated;
 grant execute on function public.owns_manuscript(uuid) to authenticated;
 grant execute on function public.has_assignment(uuid) to authenticated;
