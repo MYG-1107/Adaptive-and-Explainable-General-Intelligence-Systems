@@ -33,7 +33,7 @@ create or replace function public.submit_manuscript(
   p_author_affiliation text default null,
   p_declarations jsonb default '{}'::jsonb
 ) returns uuid language plpgsql security definer set search_path = public
-as $
+as $function$
 declare new_id uuid;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
@@ -69,7 +69,7 @@ begin
   from public.profiles where id=auth.uid();
   return new_id;
 end;
-$;
+$function$;
 revoke all on function public.submit_manuscript(text,text,text[],text,text,text,jsonb) from public,anon;
 grant execute on function public.submit_manuscript(text,text,text[],text,text,text,jsonb) to authenticated;
 
