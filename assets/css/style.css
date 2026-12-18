@@ -1168,3 +1168,37 @@ h1,h2,h3,h4{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+/* Confidential author declarations shown only in the administrator workspace. */
+.editorial-disclosures{
+  margin-top:12px;
+  padding:13px 15px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--surface-alt);
+}
+.editorial-disclosures summary{
+  color:var(--forest);
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+}
+.editorial-disclosure-item{
+  padding:12px 0;
+  border-top:1px solid var(--line);
+}
+.editorial-disclosure-item:first-of-type{margin-top:10px}
+.editorial-disclosure-item h4{
+  margin:0 0 4px;
+  color:var(--ink);
+  font-size:12px;
+}
+.editorial-disclosure-item p{
+  margin:0;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.65;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
