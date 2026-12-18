@@ -148,6 +148,8 @@ There is no public reviewer registration. An administrator creates an account fr
 
 ### Editors and publication
 
+The author submission must include funding, conflict-of-interest, ethics/consent, data availability, AI-use and author-contribution declarations. The portal stores these in the private editorial record and does not expose them to reviewers during double-blind assessment.
+
 The administrator must assign exactly two different approved reviewers for each research article. The assignment and manuscript status transition are performed by a database RPC in one transaction. A final decision is committed by a second transactional RPC only after both reviewers in the active round have submitted reports with an explicit conflict-free confirmation. The decision remains available in the portal if Resend delivery fails; the response reports that email was not confirmed and the function logs should be reviewed. Reviewer assignments are retained by review round for an audit trail. The database access helper grants manuscript and private-file access only to reviewers assigned in the latest round, so a reviewer replaced in a later round does not retain access to the current private manuscript files. The review-insert policy independently requires the latest round and an `Under Review` manuscript state, preventing a stale reviewer from bypassing the interface and inserting a report directly.
 
 Before publishing, create the relevant volume and issue in the Admin Dashboard. For an accepted paper, choose the final manuscript PDF, issue, display author names, pages, and the article landing-page path. The backend copies the PDF from private storage to the public published-papers bucket and records the publication.
@@ -189,6 +191,7 @@ Open http://localhost:5500. Static pages render without Supabase, but the portal
 - [ ] Verify an author cannot read another author's private profile or manuscripts.
 - [ ] Verify a reviewer cannot list unassigned manuscripts, read author identity details, or retrieve confidential notes from another review.
 - [ ] Verify the public site cannot read private PDFs or draft manuscripts.
+- [ ] Verify assigned reviewers cannot read `manuscript_private_details` or author declarations, and authorised administrators can review them.
 - [ ] Test signed PDF URLs expire and the published bucket contains only approved final files.
 - [ ] Confirm anonymisation of submitted PDFs and inspect metadata. Client-side file checks are not malware scanning; implement server-side PDF validation, quarantine and malware scanning before handling real submissions.
 - [ ] Establish and test backups, recovery, retention, incident response, correction/retraction, complaints/appeals, and conflict-of-interest procedures.
