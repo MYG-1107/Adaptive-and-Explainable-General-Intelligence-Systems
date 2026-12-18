@@ -12,7 +12,7 @@ import json
 import re
 import sys
 import xml.etree.ElementTree as ET
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -82,7 +82,7 @@ def build_deposit(data: dict) -> bytes:
     if not isinstance(authors, list) or not authors:
         raise ValueError("At least one structured author (given_name and surname) is required.")
 
-    timestamp = publication_date.strftime("%Y%m%d") + "120000"
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     root = ET.Element(
         f"{{{CROSSREF_NS}}}doi_batch",
         {
@@ -105,7 +105,6 @@ def build_deposit(data: dict) -> bytes:
     add(journal_metadata, "full_title", journal_title)
     issn_node = add(journal_metadata, "issn", issn)
     issn_node.set("media_type", "electronic")
-    add(journal_metadata, "publisher", registrant)
 
     journal_issue = add(journal, "journal_issue", None)
     volume_node = add(journal_issue, "journal_volume", None)
