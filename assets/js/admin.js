@@ -75,8 +75,8 @@ async function loadManuscripts() {
   if (reviewerError) throw reviewerError;
   if (issueError) throw issueError;
   target.replaceChildren();
-  if (!manuscripts?.length) { target.append(node("p", "muted", "There are no manuscripts yet.")); return; }
-  manuscripts.forEach((paper) => {
+  if (!manuscripts?.length) target.append(node("p", "muted", "There are no manuscripts yet."));
+  (manuscripts || []).forEach((paper) => {
     const card = node("article", "data-card");
     card.append(node("h3", "", paper.title));
     card.append(node("p", "", `Status: ${paper.status} · Submitted: ${new Date(paper.submitted_at).toLocaleDateString()}`));
@@ -86,6 +86,7 @@ async function loadManuscripts() {
     supabase.from("manuscript_private_details").select("author_id,coauthors,author_affiliation,author_orcid").eq("manuscript_id", paper.id).single()
       .then(({data}) => { if (data) privateInfo.textContent = `Author profile: ${data.author_id} · ${data.author_affiliation || "Affiliation not provided"}`; });
 
+    if (["Submitted", "Revisions Required"].includes(paper.status)) {
     const assignmentForm = node("form", "form-stack");
     const select = node("select");
     select.name = "reviewer_id"; select.required = true; select.id = `reviewer-primary-${paper.id}`;
@@ -112,7 +113,9 @@ async function loadManuscripts() {
       finally { assign.disabled = false; }
     });
     card.append(assignmentForm);
+    }
 
+    if (paper.status === "Under Review") {
     const decisionForm = node("form", "form-stack");
     const decision = node("select"); decision.required = true;
     decision.append(new Option("Select final editorial decision", ""));
@@ -137,6 +140,7 @@ async function loadManuscripts() {
       finally { sendDecision.disabled = false; }
     });
     card.append(decisionForm);
+    }
 
     if (paper.status === "Accepted") {
       const publishForm = node("form", "form-stack");
@@ -233,5 +237,5 @@ export function initAdminDashboard() {
     } catch (err) { status("admin-reviewer-message",err.message,"error"); }
     finally { button.disabled = false; }
   });
-  Promise.all([loadEditorialApplications(),loadManuscripts()]).catch((error)=>status("portal-message",error.message||"Admin data could not be loaded.","error"));
+  loadManuscripts().catch((error)=>status("portal-message",error.message||"Admin data could not be loaded.","error"));
 }
