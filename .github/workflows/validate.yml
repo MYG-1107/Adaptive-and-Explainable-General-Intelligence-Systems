@@ -113,7 +113,7 @@ jobs:
               "#BDCEDA", "#BFCEDB", "#D39B4B", "#D5E0EA", "#D8C79F",
               "#D9EEEA", "#DCEAF1", "#E0EAF2", "#E1F2EF", "#E2F2EF",
               "#E6EFF5", "#EAF1F7", "#EFF8F6", "#F4F7FB", "#F5F0E7",
-              "#F8FAFC", "#FBF7ED"
+              "#F8FAFC", "#FBF7ED", "#805B24", "#8B5A18", "#F7FAFC"
           }
           if not colours.issubset(allowed):
               raise SystemExit("Unexpected UI colours: " + ", ".join(sorted(colours - allowed)))
