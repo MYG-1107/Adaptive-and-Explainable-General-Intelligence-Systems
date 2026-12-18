@@ -114,6 +114,7 @@ create table if not exists public.manuscript_versions (
   unique(manuscript_id,version_number)
 );
 create index if not exists manuscript_versions_manuscript_idx on public.manuscript_versions(manuscript_id,version_number desc);
+create unique index if not exists manuscript_versions_one_current_idx on public.manuscript_versions(manuscript_id) where is_current = true;
 
 create table if not exists public.reviewer_assignments (
   id uuid primary key default gen_random_uuid(),
