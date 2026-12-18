@@ -114,7 +114,19 @@ jobs:
               "#E9DDFB", "#EAE4F4", "#EFF9F3", "#F0C6DC", "#F1EEF7",
               "#F2EFF8", "#F3ECFC", "#F3EFFB", "#F5F1FA", "#F5F4F7",
               "#F6EEFF", "#F7F6FA", "#F8F7FA", "#FAF8FD", "#FBE8F3",
-              "#FFF2F7"
+              "#FFF2F7",
+              # New AEGIS research-journal identity palette and semantic status colours.
+              "#102B43", "#102E49", "#102F49", "#112F49", "#14857F",
+              "#153D5C", "#172B43", "#174768", "#176947", "#185F5A",
+              "#1B5B69", "#1B756F", "#1D6470", "#245B80", "#395C5B",
+              "#3C5871", "#435B73", "#546A80", "#564728", "#7890A4",
+              "#8296A8", "#82D4C5", "#84D4C6", "#8FDFD0", "#93DED1",
+              "#9ABFBC", "#9AE0D4", "#A1E4D8", "#A52B2B", "#A7C8C6",
+              "#A9E1D8", "#AAC0D0", "#B8863B", "#B8C9D8", "#B9DCD6",
+              "#BDCEDA", "#BFCEDB", "#D39B4B", "#D5E0EA", "#D8C79F",
+              "#D9EEEA", "#DCEAF1", "#E0EAF2", "#E1F2EF", "#E2F2EF",
+              "#E6EFF5", "#EAF1F7", "#EFF8F6", "#F4F7FB", "#F5F0E7",
+              "#F8FAFC", "#FBF7ED", "#805B24", "#8B5A18", "#F7FAFC"
           }
           if not colours.issubset(allowed):
               raise SystemExit("Unexpected UI colours: " + ", ".join(sorted(colours - allowed)))

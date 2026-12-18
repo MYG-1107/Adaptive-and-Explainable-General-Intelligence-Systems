@@ -24,17 +24,17 @@
     </section>
     <section class="section container prose">
 
-      <h2>Core capabilities recorded as completed</h2>
+      <h2>Capabilities present in source code (not live-service confirmation)</h2>
       <ul class="feature-list">
-        <li>Author and reviewer registration and login, with role-based editor, author, and reviewer access described in the plan.</li>
-        <li>Initial paper submission, reviewer assignment, double-blind review, and reviewer report submission.</li>
-        <li>Editor submission management, paper decisions, and reviewer assignment.</li>
+        <li>Frontend author/reviewer registration and role-based dashboard code is present. Live authentication is unavailable until Supabase is configured and tested.</li>
+        <li>Submission, reviewer assignment and review-report source code is present. The production workflow is not operational; server-side two-reviewer enforcement and conflict declarations require migration deployment and live testing.</li>
+        <li>Administrative UI and Edge Function source code is present; no live editorial operation should be assumed before backend activation.</li>
         <li>Author submission-status view and camera-ready paper submission.</li>
         <li>Reviewer assigned-paper view and review report submission.</li>
         <li>Reviewer availability and waiting-list concepts, paper download, conference creation, and conference-paper records.</li>
-        <li>Camera-ready paper and copyright form upload, validation, and approval are reported as working or implemented in the updates.</li>
+        <li>A publication record and PDF workflow are present in source code. A static article landing page still has to be reviewed and deployed, and the production data services are not configured.</li>
       </ul>
-      <h2>Work in progress and verification items</h2>
+      <h2>Backend activation and verification requirements</h2>
       <ul class="feature-list">
         <li>Author resubmission status, reviewer reassignment verification, additional review-side tables, and full regression testing.</li>
         <li>Receipt and decision notifications for camera-ready and copyright submissions.</li>
@@ -43,7 +43,7 @@
         <li>Institution registration: listed as pending in the main functionality list, while the next-steps checklist says the page is done. Full institution-level event management still needs confirmation.</li>
         <li>Analytics dashboard: listed as pending in one section and done in the next-steps checklist. Confirm what metrics are available and whether figures are based on live data.</li>
       </ul>
-      <h2>Pending enhancements</h2>
+      <h2>Additional enhancements</h2>
       <ul class="feature-list">
         <li>Search and filtering across papers, authors, and events.</li>
         <li>Scheduled reminders for reviewers and authors, including two-day and overdue review notices.</li>
@@ -52,8 +52,8 @@
         <li>Contact-form inquiry handling and automatic response.</li>
         <li>Separating journal publishing administration from conference/review-system administration.</li>
       </ul>
-      <h2>How to read these statuses</h2>
-      <p>The uploaded documents are planning and update records, not a production test report. “Done” means an item was recorded as done in a document; it does not establish that it is deployed, secure, connected to a live database, or successfully tested on the current public website.</p>
+      <h2>Current production blocker</h2><div class="policy-note"><strong>The editorial portal is not open for real submissions.</strong><p>The repository still contains placeholder Supabase URL and public-key values. Authentication, manuscript database, private storage, Edge Functions and email delivery must be configured and tested before any author or reviewer uses the portal.</p></div><h2>How to read these statuses</h2>
+      <p>The uploaded documents are planning and update records, not a production test report. A feature listed in source code or an earlier plan is not proof that it is deployed, secure, connected to a live database, or successfully tested in production. Only tested functionality in the configured environment should be described as operational.</p>
       <div class="section-cta"><h2>Continue to the workflow descriptions</h2><p>See the user-facing explanation of submissions, peer review, editorial decisions, conference events, publications, and notifications.</p><a class="button button-primary" href="/submission-system/">Submission system overview</a></div>
 
     </section>

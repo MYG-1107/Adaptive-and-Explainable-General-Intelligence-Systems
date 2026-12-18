@@ -42,6 +42,9 @@ The public Contact page is available at `/contact/`. The Editor-in-Chief is iden
 ├── publication-ethics/index.html
 ├── open-access/index.html
 ├── privacy/index.html
+├── journal-policies/ (APC, archiving, complaints, COI, corrections, originality, AI, data, rights, metrics, governance)
+├── accessibility/index.html
+├── terms/index.html
 ├── contact/index.html
 ├── portal/index.html
 ├── assets/css/style.css
@@ -49,6 +52,7 @@ The public Contact page is available at `/contact/`. The Editor-in-Chief is iden
 ├── templates/README.txt
 ├── volumes/v1i1/article-template.html
 ├── supabase/schema.sql
+├── supabase/migrations/20261218_01_editorial_workflow_hardening.sql
 ├── supabase/config.toml
 ├── supabase/functions/{admin-create-reviewer,admin-manage,editorial-decision}/index.ts
 ├── sitemap.xml
@@ -58,7 +62,7 @@ The public Contact page is available at `/contact/`. The Editor-in-Chief is iden
 ## 2. Create and configure Supabase
 
 1. Create a Supabase project and select a region appropriate for the journal's data-governance requirements.
-2. In the Supabase SQL Editor, run the complete supabase/schema.sql file once. It creates role and workflow enums, profile triggers, manuscript and review tables, publication tables, RLS policies, safe public/author views, and Storage buckets.
+2. In the Supabase SQL Editor, run the complete supabase/schema.sql file for a fresh project. It creates role and workflow enums, profile triggers, manuscript and review tables, transactional editorial RPCs, RLS policies, safe public/author views, and Storage buckets. For an existing project that already has the earlier schema, apply each file in `supabase/migrations/` in filename order; back up the database first and verify the migration result before deploying the matching frontend/Edge Function code.
 3. In Project Settings → API, copy the Project URL and the anon / publishable key. Edit assets/js/config.js:
 
 ~~~js
@@ -91,7 +95,7 @@ supabase link --project-ref YOUR_PROJECT_REF
 Set server-side secrets (replace values locally; do not commit them):
 
 ~~~bash
-supabase secrets set RESEND_API_KEY=re_xxxxxxxxx EMAIL_FROM="AEGIS Editorial Office <editorial@your-verified-domain>" APP_URL=https://aegis.siteracademynorge.no
+supabase secrets set RESEND_API_KEY=re_xxxxxxxxx EMAIL_FROM="AEGIS Editorial Office <editorial@your-verified-domain>" APP_URL=https://aegis.siteracademynorge.no ALLOWED_ORIGIN=https://aegis.siteracademynorge.no
 ~~~
 
 Supabase provides SUPABASE_URL, SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY to deployed Edge Functions. Never copy the service key into website JavaScript or GitHub Pages.
@@ -104,7 +108,7 @@ supabase functions deploy admin-manage
 supabase functions deploy editorial-decision
 ~~~
 
-The functions validate the caller's access token and confirm the caller has the admin profile role before using the service-role client. They are not intended to be called anonymously.
+The functions validate the caller's access token and confirm the caller has the admin profile role before using the service-role client. Their CORS origin is restricted to `ALLOWED_ORIGIN`; set that secret to the exact production origin (and a separate approved origin for a controlled preview environment if required). They are not intended to be called anonymously.
 
 ## 3. Create the first administrator
 
@@ -144,7 +148,9 @@ There is no public reviewer registration. An administrator creates an account fr
 
 ### Editors and publication
 
-The administrator assigns one or two provisioned reviewers, records the final decision, and the Edge Function attempts a Resend notification. The decision is retained in the portal even if email delivery fails; check function logs and retry notification if necessary. Reviewer assignments are retained by review round for an audit trail. The database access helper grants manuscript and private-file access only to reviewers assigned in the latest round, so a reviewer replaced in a later round does not retain access to the current private manuscript files. The review-insert policy independently requires the latest round and an `Under Review` manuscript state, preventing a stale reviewer from bypassing the interface and inserting a report directly.
+The author submission must include funding, conflict-of-interest, ethics/consent, data availability, AI-use and author-contribution declarations. The portal stores these in the private editorial record and does not expose them to reviewers during double-blind assessment.
+
+The administrator must assign exactly two different approved reviewers for each research article. The assignment and manuscript status transition are performed by a database RPC in one transaction. A final decision is committed by a second transactional RPC only after both reviewers in the active round have submitted reports with an explicit conflict-free confirmation. The decision remains available in the portal if Resend delivery fails; the response reports that email was not confirmed and the function logs should be reviewed. Reviewer assignments are retained by review round for an audit trail. The database access helper grants manuscript and private-file access only to reviewers assigned in the latest round, so a reviewer replaced in a later round does not retain access to the current private manuscript files. Manuscript versions are normalised during migration and a partial unique index ensures that only one version per manuscript can be marked current; publication RPCs accept only that current version. Authors can remove an orphaned upload if its version registration fails, but cannot delete a PDF after it has been registered in the manuscript history. The review-insert policy independently requires the latest round and an `Under Review` manuscript state, preventing a stale reviewer from bypassing the interface and inserting a report directly.
 
 Before publishing, create the relevant volume and issue in the Admin Dashboard. For an accepted paper, choose the final manuscript PDF, issue, display author names, pages, and the article landing-page path. The backend copies the PDF from private storage to the public published-papers bucket and records the publication.
 
@@ -175,20 +181,24 @@ Open http://localhost:5500. Static pages render without Supabase, but the portal
 ## 7. Security and launch checklist
 
 - [ ] Create the Supabase project, then replace the Supabase URL and anon key in assets/js/config.js.
-- [ ] Run supabase/schema.sql and inspect the RLS policies in the Supabase dashboard.
-- [ ] Deploy all three Edge Functions and set Resend / sender / app URL secrets.
+- [ ] Run supabase/schema.sql for a fresh project, or apply all pending supabase/migrations/ files in filename order for an existing project; back up first.
+- [ ] Verify the two-reviewer assignment RPC and decision RPC using two separate reviewer accounts; verify direct API calls cannot bypass the minimum.
+- [ ] Verify each reviewer must explicitly declare that no disqualifying conflict exists before submitting a report.
+- [ ] Deploy all three Edge Functions and set Resend / sender / app URL / ALLOWED_ORIGIN secrets.
 - [ ] Configure and test custom SMTP for confirmation, invite, and password-reset messages.
 - [ ] Bootstrap the first admin using the trusted SQL console.
 - [ ] Test with separate author, reviewer, editorial applicant, editorial board, and admin accounts.
 - [ ] Verify an author cannot read another author's private profile or manuscripts.
 - [ ] Verify a reviewer cannot list unassigned manuscripts, read author identity details, or retrieve confidential notes from another review.
 - [ ] Verify the public site cannot read private PDFs or draft manuscripts.
+- [ ] Verify assigned reviewers cannot read `manuscript_private_details` or author declarations, and authorised administrators can review them.
 - [ ] Test signed PDF URLs expire and the published bucket contains only approved final files.
-- [ ] Confirm anonymisation of submitted PDFs manually. The portal does not currently run automated PDF metadata or identity detection.
-- [ ] Establish backup, retention, incident-response, correction, retraction, complaints, and conflict-of-interest procedures.
+- [ ] Confirm anonymisation of submitted PDFs and inspect metadata. Client-side file checks are not malware scanning; implement server-side PDF validation, quarantine and malware scanning before handling real submissions.
+- [ ] Establish and test backups, recovery, retention, incident response, correction/retraction, complaints/appeals, and conflict-of-interest procedures.
+- [ ] Confirm the final APC/waiver policy, long-term preservation arrangement, publication agreement, privacy/legal basis and data retention before submissions open.
 - [ ] Review legal/privacy notices, data retention, data residency, accessibility, and journal governance with the publisher before accepting real submissions.
 
-The database schema is a production-oriented starting point, not a certification of compliance with every legal or indexing requirement. Scopus, DOAJ, and Google Scholar inclusion is determined by those services; AEGIS must not claim indexing until an application is accepted. Use accurate publication history, editorial policies, stable metadata, and transparent peer-review practices.
+The database schema and repository checks are implementation safeguards, not a certification of compliance with every legal, IEEE, DOAJ or indexing requirement. AEGIS is an independent journal; it is not an IEEE publication or IEEE Xplore partner. Indexing and ranking are determined by the relevant services; AEGIS must not claim inclusion, a metric or a ranking until formally confirmed. Never manipulate citations or ask authors to add irrelevant references to improve metrics.
 
 ## 8. Maintenance notes
 

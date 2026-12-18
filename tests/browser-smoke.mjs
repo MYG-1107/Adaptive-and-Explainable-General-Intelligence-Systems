@@ -19,7 +19,13 @@ const routes = [
   "/guidelines/", "/image-credits/", "/institution-registration/", "/notifications/",
   "/open-access/", "/peer-review/", "/portal/", "/publication-ethics/",
   "/publication-workflow/", "/submission-process/", "/submission-system/",
-  "/system-capabilities/", "/404.html"
+  "/system-capabilities/", "/journal-policies/", "/journal-policies/apc-and-fees/",
+  "/journal-policies/archiving-and-preservation/", "/journal-policies/complaints-and-appeals/",
+  "/journal-policies/conflicts-of-interest/", "/journal-policies/corrections-and-retractions/",
+  "/journal-policies/plagiarism-and-research-integrity/", "/journal-policies/ai-use-and-disclosure/",
+  "/journal-policies/research-data-and-reproducibility/", "/journal-policies/copyright-and-licensing/",
+  "/journal-policies/indexing-and-metrics/", "/journal-policies/editorial-independence/",
+  "/accessibility/", "/terms/", "/404.html"
 ];
 
 const failures = [];
@@ -210,6 +216,18 @@ async function run() {
         const applicationRecipient = await page.locator("#editorial-signup-form").getAttribute("action");
         if (applicationRecipient !== "https://formsubmit.co/service@siteracademynorge.no") {
           failures.push("editorial application form recipient is not the configured SITER Academy address");
+        }
+        const declarations = [
+          "#manuscript-funding", "#manuscript-conflicts", "#manuscript-ethics",
+          "#manuscript-data", "#manuscript-ai", "#manuscript-contributions"
+        ];
+        for (const selector of declarations) {
+          if (await page.locator(selector).count() !== 1) {
+            failures.push(`portal: missing or duplicate author declaration field ${selector}`);
+          }
+        }
+        if (await page.locator('#manuscript-form a[href="/privacy/"]').count() !== 1) {
+          failures.push("portal: manuscript submission is missing its privacy notice link");
         }
       }
 

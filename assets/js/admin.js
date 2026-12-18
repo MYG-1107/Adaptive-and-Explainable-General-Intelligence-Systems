@@ -26,11 +26,77 @@ async function callFunction(name, body) {
   return data;
 }
 
+async function renderCurrentRoundReviews(paper) {
+  const panel = node("section", "editorial-review-reports");
+  const heading = node("h4", "", "Current-round reviewer reports");
+  panel.append(heading);
+  try {
+    const { data: assignments, error: assignmentError } = await supabase.from("reviewer_assignments")
+      .select("reviewer_id,round_number,assigned_at,due_at")
+      .eq("manuscript_id", paper.id)
+      .order("round_number", { ascending: false });
+    if (assignmentError) throw assignmentError;
+    const currentRound = Math.max(0, ...(assignments || []).map((item) => item.round_number));
+    if (!currentRound) {
+      panel.append(node("p", "muted", "No reviewer round has been assigned."));
+      return panel;
+    }
+    const currentAssignments = (assignments || []).filter((item) => item.round_number === currentRound);
+    const reviewerIds = currentAssignments.map((item) => item.reviewer_id);
+    const [{ data: profiles, error: profileError }, { data: reports, error: reportError }] = await Promise.all([
+      supabase.from("profiles").select("id,full_name").in("id", reviewerIds),
+      supabase.from("reviews")
+        .select("reviewer_id,round_number,recommendation,confidential_comments,author_comments,score_originality,score_methodology,score_clarity,score_significance,submitted_at")
+        .eq("manuscript_id", paper.id).eq("round_number", currentRound)
+    ]);
+    if (profileError) throw profileError;
+    if (reportError) throw reportError;
+    const nameById = new Map((profiles || []).map((profile) => [profile.id, profile.full_name || "Assigned reviewer"]));
+    const reportByReviewer = new Map((reports || []).map((report) => [report.reviewer_id, report]));
+    const received = currentAssignments.filter((assignment) => reportByReviewer.has(assignment.reviewer_id)).length;
+    panel.append(node("p", "editorial-review-progress", `Review round ${currentRound} · ${received} of ${currentAssignments.length} reports submitted`));
+    currentAssignments.forEach((assignment, index) => {
+      const reviewerName = nameById.get(assignment.reviewer_id) || `Reviewer ${index + 1}`;
+      const report = reportByReviewer.get(assignment.reviewer_id);
+      const item = node("article", "editorial-review-report");
+      const title = node("h5", "", reviewerName);
+      item.append(title);
+      if (!report) {
+        item.append(node("p", "editorial-review-pending", "Awaiting review submission."));
+        if (assignment.due_at) item.append(node("p", "muted", `Due ${new Date(assignment.due_at).toLocaleDateString()}`));
+        panel.append(item);
+        return;
+      }
+      item.append(node("p", "editorial-review-recommendation", `Recommendation: ${report.recommendation}`));
+      item.append(node("p", "muted", `Submitted ${new Date(report.submitted_at).toLocaleString()}`));
+      const scores = [
+        ["Originality", report.score_originality],
+        ["Methodology", report.score_methodology],
+        ["Clarity", report.score_clarity],
+        ["Significance", report.score_significance]
+      ].filter(([, score]) => score !== null && score !== undefined);
+      if (scores.length) item.append(node("p", "editorial-review-scores", `Scores · ${scores.map(([label, score]) => `${label}: ${score}/5`).join(" · ")}`));
+      const confidential = node("div", "editorial-review-comment editorial-review-confidential");
+      confidential.append(node("h6", "", "Confidential comments to the editor"));
+      confidential.append(node("p", "", report.confidential_comments || "No confidential comments supplied."));
+      item.append(confidential);
+      const author = node("div", "editorial-review-comment");
+      author.append(node("h6", "", "Constructive comments to the author"));
+      author.append(node("p", "", report.author_comments || "No author-facing comments supplied."));
+      item.append(author);
+      panel.append(item);
+    });
+  } catch (error) {
+    panel.append(node("p", "status-message error", error.message || "Current-round reviewer reports could not be loaded."));
+  }
+  return panel;
+}
+
 async function loadManuscripts() {
   const target = document.getElementById("admin-manuscripts");
   const [{ data: manuscripts, error }, { data: reviewers, error: reviewerError }, { data: issues, error: issueError }] = await Promise.all([
     supabase.from("manuscripts").select("id,title,status,submitted_at,keywords").order("submitted_at", { ascending: false }),
-    supabase.from("profiles").select("id,full_name,email,expertise_keywords").eq("role", "reviewer").order("full_name"),
+    supabase.from("profiles").select("id,full_name,email,expertise_keywords").eq("role", "reviewer").eq("approval_status", "approved").order("full_name"),
     supabase.from("issues").select("id,issue_number,issue_title,volume_id,volumes(volume_number,volume_title)").order("issue_number")
   ]);
   if (error) throw error;
@@ -38,15 +104,41 @@ async function loadManuscripts() {
   if (issueError) throw issueError;
   target.replaceChildren();
   if (!manuscripts?.length) target.append(node("p", "muted", "There are no manuscripts yet."));
-  (manuscripts || []).forEach((paper) => {
+  for (const paper of (manuscripts || [])) {
     const card = node("article", "data-card");
     card.append(node("h3", "", paper.title));
     card.append(node("p", "", `Status: ${paper.status} · Submitted: ${new Date(paper.submitted_at).toLocaleDateString()}`));
     const privateInfo = document.createElement("p");
     privateInfo.className = "subtle";
     card.append(privateInfo);
-    supabase.from("manuscript_private_details").select("author_id,coauthors,author_affiliation,author_orcid").eq("manuscript_id", paper.id).single()
-      .then(({data}) => { if (data) privateInfo.textContent = `Author profile: ${data.author_id} · ${data.author_affiliation || "Affiliation not provided"}`; });
+    supabase.from("manuscript_private_details")
+      .select("author_id,coauthors,author_affiliation,author_orcid,funding_statement,competing_interests,ethics_statement,data_availability,ai_use_statement,author_contributions")
+      .eq("manuscript_id", paper.id).single()
+      .then(({data, error: privateError}) => {
+        if (privateError) {
+          privateInfo.textContent = "Private author details could not be loaded.";
+          return;
+        }
+        if (!data) return;
+        privateInfo.textContent = `Author profile: ${data.author_id} · ${data.author_affiliation || "Affiliation not provided"}`;
+        const disclosureBox = node("details", "editorial-disclosures");
+        disclosureBox.append(node("summary", "", "View confidential author declarations"));
+        const items = [
+          ["Funding and support", data.funding_statement],
+          ["Competing interests", data.competing_interests],
+          ["Research ethics and consent", data.ethics_statement],
+          ["Data and code availability", data.data_availability],
+          ["Generative AI use", data.ai_use_statement],
+          ["Author contributions", data.author_contributions]
+        ];
+        items.forEach(([label, value]) => {
+          const section = node("section", "editorial-disclosure-item");
+          section.append(node("h4", "", label));
+          section.append(node("p", "", value || "Not supplied"));
+          disclosureBox.append(section);
+        });
+        card.append(disclosureBox);
+      });
 
     if (["Submitted", "Revisions Required"].includes(paper.status)) {
     const assignmentForm = node("form", "form-stack");
@@ -55,22 +147,23 @@ async function loadManuscripts() {
     select.append(new Option("Select reviewer", ""));
     reviewers.forEach((reviewer) => select.append(new Option(`${reviewer.full_name} — ${reviewer.expertise_keywords || reviewer.email}`, reviewer.id)));
     const second = node("select"); second.name = "reviewer_id_2"; second.id = `reviewer-secondary-${paper.id}`;
-    second.append(new Option("Optional second reviewer", ""));
+    second.required = true;
+    second.append(new Option("Select second reviewer", ""));
     reviewers.forEach((reviewer) => second.append(new Option(`${reviewer.full_name} — ${reviewer.expertise_keywords || reviewer.email}`, reviewer.id)));
     const assign = node("button", "button button-secondary button-small", "Assign reviewer(s)");
     assign.type = "submit";
     assignmentForm.append(
       labeledField("Primary reviewer", select, "Choose the reviewer whose expertise best matches this manuscript."),
-      labeledField("Second reviewer (optional)", second, "Select a different reviewer when a second independent review is required."),
+      labeledField("Second reviewer (required)", second, "The journal requires two independent reviewers for each research article."),
       assign
     );
     assignmentForm.addEventListener("submit", async (event) => {
       event.preventDefault(); assign.disabled = true;
       try {
         const ids = [select.value,second.value].filter(Boolean);
-        if (!ids.length || new Set(ids).size !== ids.length) throw new Error("Select one or two different reviewers.");
+        if (ids.length !== 2 || new Set(ids).size !== 2) throw new Error("Select exactly two different independent reviewers.");
         await callFunction("admin-manage", { action: "assign_reviewers", manuscriptId: paper.id, reviewerIds: ids });
-        status("portal-message", "Reviewer assignment saved.", "success");
+        status("portal-message", "Two independent reviewers assigned. The new review round is now active.", "success");
       } catch (err) { status("portal-message", err.message, "error"); }
       finally { assign.disabled = false; }
     });
@@ -78,6 +171,7 @@ async function loadManuscripts() {
     }
 
     if (paper.status === "Under Review") {
+    card.append(await renderCurrentRoundReviews(paper));
     const decisionForm = node("form", "form-stack");
     const decision = node("select"); decision.required = true;
     decision.append(new Option("Select final editorial decision", ""));
@@ -133,7 +227,7 @@ async function loadManuscripts() {
       publishForm.addEventListener("submit", async (event) => {
         event.preventDefault(); publish.disabled = true;
         try {
-          const { data: versions, error: versionError } = await supabase.from("manuscript_versions").select("id").eq("manuscript_id",paper.id).order("version_number",{ascending:false}).limit(1);
+          const { data: versions, error: versionError } = await supabase.from("manuscript_versions").select("id").eq("manuscript_id",paper.id).eq("is_current",true).limit(1);
           if (versionError) throw versionError;
           if (!versions?.[0]) throw new Error("No uploaded manuscript PDF was found.");
           const [firstPage,lastPage] = pages.value.split(/[–-]/).map((s)=>s.trim());
@@ -150,7 +244,7 @@ async function loadManuscripts() {
       card.append(publishForm);
     }
     target.append(card);
-  });
+  }
 
   const setup = node("section","data-card");
   setup.append(node("h3","","Create a volume and issue"));
