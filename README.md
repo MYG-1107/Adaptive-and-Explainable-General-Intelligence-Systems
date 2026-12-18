@@ -41,6 +41,7 @@ The public Contact page is available at `/contact/`. The Editor-in-Chief is iden
 ├── archives/index.html
 ├── publication-ethics/index.html
 ├── open-access/index.html
+├── privacy/index.html
 ├── contact/index.html
 ├── portal/index.html
 ├── assets/css/style.css
@@ -71,6 +72,7 @@ The anon key is designed for browser use only when RLS is enabled and correctly 
    - https://aegis.siteracademynorge.no/portal/
    - https://aegis.siteracademynorge.no/portal/?verified=1
    - https://aegis.siteracademynorge.no/portal/?mode=set-password
+   - https://aegis.siteracademynorge.no/portal/?mode=reset-password
    - Your local development URL, for example http://localhost:5500/portal/
 
 5. Enable email confirmations in Authentication → Providers → Email. Require strong passwords and consider enabling MFA for editorial administrators.
@@ -126,7 +128,9 @@ where id = (select id from auth.users where email = 'YOUR_ADMIN_EMAIL' limit 1);
 
 ### Editorial Board applicants
 
-Applicants use /portal/?mode=editorial-apply, verify their email, and enter the pending queue. An administrator approves or rejects applications. Approval moves the profile to editorial_board; only approved profiles with public_profile=true appear on /editorial-board/.
+Applicants use /portal/?mode=editorial-apply and submit the academic profile form. The form sends the application to service@siteracademynorge.no through FormSubmit.co. It is an email-based application only: it does not create a Supabase profile or enter a pending queue in the Editorial Portal. The editorial office reviews applications from its mailbox. FormSubmit states that submissions are retained for 30 days; review its [help information](https://formsubmit.co/help) and [documentation](https://formsubmit.co/documentation). The applicant-facing form links to the website's [Privacy & Data Protection notice](/privacy/).
+
+This differs from the planned Supabase applicant approval flow represented in the database schema and admin Edge Function. That database-driven application flow is not connected to the current public form and should not be described as active unless a future implementation replaces the email route and is tested end to end.
 
 ### Authors
 
