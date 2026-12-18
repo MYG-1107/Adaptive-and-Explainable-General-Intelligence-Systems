@@ -63,11 +63,13 @@ Deno.serve(async (request) => {
       const { data: manuscript, error: manuscriptError } = await admin.from("manuscripts")
         .select("id,status").eq("id", manuscriptId).single();
       if (manuscriptError || !manuscript) return reply({ error: "Manuscript not found." }, 404);
+      if (!["Submitted", "Revisions Required"].includes(manuscript.status)) {
+        return reply({ error: "Reviewers can be assigned only to newly submitted manuscripts or manuscripts returned for revision." }, 409);
+      }
       const { data: previousAssignment } = await admin.from("reviewer_assignments").select("round_number")
         .eq("manuscript_id", manuscriptId).order("round_number", { ascending: false }).limit(1).maybeSingle();
       const nextRound = (previousAssignment?.round_number || 0) + 1;
-      const { error: deleteError } = await admin.from("reviewer_assignments").delete().eq("manuscript_id", manuscriptId);
-      if (deleteError) return reply({ error: deleteError.message }, 400);
+      // Keep earlier rounds intact for the journal's audit trail; each reassignment is a new round.
       const { error: insertError } = await admin.from("reviewer_assignments").insert(
         reviewerIds.map((reviewerId) => ({ manuscript_id: manuscriptId, reviewer_id: reviewerId, assigned_by: userId, round_number: nextRound }))
       );
