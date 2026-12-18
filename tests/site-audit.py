@@ -367,9 +367,69 @@ def main():
     decision_function = ROOT / "supabase/functions/editorial-decision/index.ts"
     if decision_function.is_file():
         decision_content = decision_function.read_text(encoding="utf-8")
-        for marker in ("Under Review", "submittedReviewerIds", "currentAssignments.some", "Email provider request failed."):
+        for marker in ("record_editorial_decision_as_admin", "authorEmail", "Email provider request failed."):
             if marker not in decision_content:
-                failures.append(f"editorial-decision: missing review-completion/email-failure safeguard: {marker}")
+                failures.append(f"editorial-decision: missing transactional decision/email safeguard: {marker}")
+
+    # Editorial workflow must enforce the two-reviewer minimum in both the UI
+    # and privileged server/database paths. UI checks alone are not sufficient.
+    admin_ui = ROOT / "assets/js/admin.js"
+    admin_edge = ROOT / "supabase/functions/admin-manage/index.ts"
+    migration = ROOT / "supabase/migrations/20261218_01_editorial_workflow_hardening.sql"
+    if admin_ui.is_file() and "ids.length !== 2" not in admin_ui.read_text(encoding="utf-8"):
+        failures.append("admin.js: reviewer assignment UI does not require exactly two reviewers")
+    if admin_edge.is_file():
+        edge_content = admin_edge.read_text(encoding="utf-8")
+        if "reviewerIds.length !== 2" not in edge_content or "assign_reviewers_as_admin" not in edge_content:
+            failures.append("admin-manage: privileged assignment endpoint does not enforce the two-reviewer RPC")
+    if migration.is_file():
+        migration_content = migration.read_text(encoding="utf-8")
+        for marker in ("assign_reviewers_as_admin", "record_editorial_decision_as_admin",
+                       "reviewer_total < 2", "conflict_free_confirmed is true",
+                       "finalize_published_article_as_admin", "register_manuscript_version_as_author"):
+            if marker not in migration_content:
+                failures.append(f"editorial migration: missing hardening rule: {marker}")
+    else:
+        failures.append("supabase/migrations: missing transactional editorial workflow migration")
+    reviewer_script = ROOT / "assets/js/reviewer.js"
+    if reviewer_script.is_file() and "conflict_free_confirmed" not in reviewer_script.read_text(encoding="utf-8"):
+        failures.append("reviewer.js: review submission does not capture a conflict-of-interest confirmation")
+    if schema_file.is_file():
+        schema_for_workflow = schema_file.read_text(encoding="utf-8")
+        if "assign_reviewers_as_admin" not in schema_for_workflow or "reviewer_total < 2" not in schema_for_workflow:
+            failures.append("supabase/schema.sql: fresh-install schema does not contain the same two-reviewer enforcement")
+
+    # Public policy pages must be discoverable, complete and explicit about
+    # independent status, indexing claims and unconfigured publisher services.
+    policy_pages = (
+        "journal-policies/index.html",
+        "journal-policies/apc-and-fees/index.html",
+        "journal-policies/archiving-and-preservation/index.html",
+        "journal-policies/complaints-and-appeals/index.html",
+        "journal-policies/conflicts-of-interest/index.html",
+        "journal-policies/corrections-and-retractions/index.html",
+        "journal-policies/plagiarism-and-research-integrity/index.html",
+        "journal-policies/ai-use-and-disclosure/index.html",
+        "journal-policies/research-data-and-reproducibility/index.html",
+        "journal-policies/copyright-and-licensing/index.html",
+        "journal-policies/indexing-and-metrics/index.html",
+        "journal-policies/editorial-independence/index.html",
+        "accessibility/index.html",
+        "terms/index.html"
+    )
+    for relative in policy_pages:
+        policy = ROOT / relative
+        if not policy.is_file():
+            failures.append(f"{relative}: required public policy page is missing")
+    indexing_policy = ROOT / "journal-policies/indexing-and-metrics/index.html"
+    if indexing_policy.is_file():
+        indexing_content = indexing_policy.read_text(encoding="utf-8").lower()
+        for marker in ("no indexing or ranking is claimed", "not an ieee publication", "citation manipulation"):
+            if marker not in indexing_content:
+                failures.append(f"indexing policy: missing transparency statement: {marker}")
+    scope_page = ROOT / "aims-scope/index.html"
+    if scope_page.is_file() and "not an IEEE publication" not in scope_page.read_text(encoding="utf-8"):
+        failures.append("aims-scope: must clarify that IEEE topic overlap is not IEEE affiliation or endorsement")
 
     if not (ROOT / "404.html").is_file():
         failures.append("404.html: missing custom not-found page")
