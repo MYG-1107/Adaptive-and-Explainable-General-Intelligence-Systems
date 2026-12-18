@@ -3270,3 +3270,39 @@ button:disabled{cursor:not-allowed;opacity:.58}
   .section,.page-hero{padding:18px 0;background:#fff;border:0}
   .panel,.research-card,.start-here-card{box-shadow:none;break-inside:avoid}
 }
+
+
+/* Final specificity pass for older homepage and masthead button variants. */
+.home-hero .button-primary{
+  border-color:var(--brand-deep);
+  background:var(--brand-deep);
+  color:#fff;
+  box-shadow:none;
+}
+.home-hero .button-primary:hover{
+  border-color:var(--brand);
+  background:var(--brand);
+  color:#fff;
+}
+.home-hero .button-secondary{
+  border-color:var(--interaction);
+  background:#fff;
+  color:var(--interaction);
+}
+.home-hero .button-secondary:hover{
+  border-color:var(--interaction-hover);
+  background:var(--interaction-soft);
+  color:var(--interaction-hover);
+}
+.page-hero .button-secondary{
+  border-color:var(--interaction);
+  background:#fff;
+  color:var(--interaction);
+}
+.page-hero .button-secondary:hover{
+  border-color:var(--interaction-hover);
+  background:var(--interaction-soft);
+  color:var(--interaction-hover);
+}
+.policy-callout strong{color:#174768}
+.policy-callout p{color:#41596E}
