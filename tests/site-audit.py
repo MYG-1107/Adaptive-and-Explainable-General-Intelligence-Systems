@@ -291,6 +291,32 @@ def main():
     pages_workflow = ROOT / ".github/workflows/pages.yml"
     if pages_workflow.is_file() and "needs: validate" not in pages_workflow.read_text(encoding="utf-8"):
         failures.append(".github/workflows/pages.yml: Pages deployment is not gated by the full validation workflow")
+    validate_workflow = ROOT / ".github/workflows/validate.yml"
+    if validate_workflow.is_file() and "workflow_call:" not in validate_workflow.read_text(encoding="utf-8"):
+        failures.append(".github/workflows/validate.yml: validation workflow is not reusable by the deployment workflow")
+
+    portal_script = ROOT / "assets/js/portal.js"
+    if portal_script.is_file() and 'params.get("mode") === "reset-password"' not in portal_script.read_text(encoding="utf-8"):
+        failures.append("assets/js/portal.js: password-reset redirect has no password-update handler")
+    reviewer_script = ROOT / "assets/js/reviewer.js"
+    if reviewer_script.is_file():
+        reviewer_content = reviewer_script.read_text(encoding="utf-8")
+        for marker in ("latestRoundByManuscript", ".maybeSingle()", "Review round"):
+            if marker not in reviewer_content:
+                failures.append(f"assets/js/reviewer.js: missing reviewer-round protection: {marker}")
+    admin_function = ROOT / "supabase/functions/admin-manage/index.ts"
+    if admin_function.is_file():
+        admin_function_content = admin_function.read_text(encoding="utf-8")
+        if '.from("reviewer_assignments").delete()' in admin_function_content:
+            failures.append("admin-manage: reviewer reassignment deletes previous round history")
+        if "public_profile: false" not in admin_function_content:
+            failures.append("admin-manage: editorial approval must not automatically make a profile public")
+    decision_function = ROOT / "supabase/functions/editorial-decision/index.ts"
+    if decision_function.is_file():
+        decision_content = decision_function.read_text(encoding="utf-8")
+        for marker in ("manuscript.status !== \"Under Review\"", "submittedReviewerIds", "currentAssignments.some"):
+            if marker not in decision_content:
+                failures.append(f"editorial-decision: missing review-completion safeguard: {marker}")
 
     if not (ROOT / "404.html").is_file():
         failures.append("404.html: missing custom not-found page")
