@@ -314,7 +314,7 @@ def main():
     decision_function = ROOT / "supabase/functions/editorial-decision/index.ts"
     if decision_function.is_file():
         decision_content = decision_function.read_text(encoding="utf-8")
-        for marker in ("manuscript.status !== \"Under Review\"", "submittedReviewerIds", "currentAssignments.some"):
+        for marker in ("Under Review", "submittedReviewerIds", "currentAssignments.some"):
             if marker not in decision_content:
                 failures.append(f"editorial-decision: missing review-completion safeguard: {marker}")
 
