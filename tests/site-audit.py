@@ -416,6 +416,10 @@ def main():
                        "data_availability", "ai_use_statement", "author_contributions"):
             if marker not in admin_content:
                 failures.append(f"admin.js: admin disclosure viewer is missing {marker}")
+        for marker in ("renderCurrentRoundReviews", "confidential_comments", "author_comments",
+                       "Current-round reviewer reports", "Review round"):
+            if marker not in admin_content:
+                failures.append(f"admin.js: editorial decision view is missing current-round reviewer content: {marker}")
     if schema_file.is_file():
         schema_private = schema_file.read_text(encoding="utf-8")
         for marker in ("funding_statement text not null", "competing_interests text not null",
