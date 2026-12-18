@@ -109,6 +109,12 @@ def build_article(manifest: dict, template: str, supabase_url: str, *, allow_exi
         count=1
     )
 
+    description = (title + " — " + abstract).strip()
+    description = description[:290].rstrip()
+    result = result.replace(
+        'content="Article landing page template for AEGIS. Replace every placeholder before publication."',
+        f'content="{html.escape(description, quote=True)}"'
+    )
     replacements = {
         "REPLACE_WITH_ARTICLE_TITLE": html.escape(title, quote=True),
         "REPLACE_WITH_AUTHOR_LIST_AND_AFFILIATIONS": html.escape(
