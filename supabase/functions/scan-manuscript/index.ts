@@ -42,6 +42,16 @@ Deno.serve(async (request) => {
   if (profileError || profile?.role !== "author") return json(request, { error: "Only author accounts can upload manuscripts." }, 403);
 
   const manuscriptId = pathMatch[2];
+  if (body.action === "cleanup") {
+    const { data: registeredVersion } = await admin.from("manuscript_versions")
+      .select("id").eq("storage_path", storagePath).maybeSingle();
+    if (registeredVersion) return json(request, { error: "A registered manuscript version cannot be removed through upload cleanup." }, 409);
+    const { error: removeError } = await admin.storage.from("manuscripts").remove([storagePath]);
+    if (removeError) return json(request, { error: "Temporary upload cleanup failed: " + removeError.message }, 500);
+    await admin.from("manuscript_file_scans").delete().eq("storage_path", storagePath).eq("uploaded_by", userData.user.id);
+    return json(request, { success: true, removed: true });
+  }
+
   const { data: privateDetails } = await admin.from("manuscript_private_details")
     .select("author_id").eq("manuscript_id", manuscriptId).maybeSingle();
   if (privateDetails && privateDetails.author_id !== userData.user.id) {
