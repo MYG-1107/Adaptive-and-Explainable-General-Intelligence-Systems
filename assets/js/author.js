@@ -135,13 +135,26 @@ export function initAuthorDashboard({ user, profile }) {
       if (!keywords.length) throw new Error("Enter at least one non-empty keyword, separated by commas.");
       if (keywords.some((word) => word.length > 60)) throw new Error("Each keyword must be 60 characters or fewer.");
       if (keywords.length !== rawKeywords.length) message("Repeated keywords will be saved only once.", "");
+      const declarations = {
+        funding_statement: document.getElementById("manuscript-funding").value.trim(),
+        competing_interests: document.getElementById("manuscript-conflicts").value.trim(),
+        ethics_statement: document.getElementById("manuscript-ethics").value.trim(),
+        data_availability: document.getElementById("manuscript-data").value.trim(),
+        ai_use_statement: document.getElementById("manuscript-ai").value.trim(),
+        author_contributions: document.getElementById("manuscript-contributions").value.trim()
+      };
+      for (const [name, value] of Object.entries(declarations)) {
+        if (value.length < 5) throw new Error("Complete each funding, conflict, ethics, data, AI-use and contribution declaration. Use “None” or “Not applicable” where appropriate.");
+        if (value.length > 3000) throw new Error("Each editorial declaration must be 3,000 characters or fewer.");
+      }
       const { data: manuscriptId, error: createError } = await supabase.rpc("submit_manuscript", {
         p_title: title,
         p_abstract: abstract,
         p_keywords: keywords,
         p_coauthors: document.getElementById("manuscript-coauthors").value.trim(),
         p_author_orcid: document.getElementById("manuscript-orcid").value.trim(),
-        p_author_affiliation: profile?.affiliation || ""
+        p_author_affiliation: profile?.affiliation || "",
+        p_declarations: declarations
       });
       if (createError) throw createError;
       createdManuscriptId = manuscriptId;
