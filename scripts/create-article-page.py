@@ -12,6 +12,7 @@ import json
 import os
 import re
 import sys
+import xml.etree.ElementTree as ET
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlparse
@@ -34,7 +35,7 @@ def safe_slug(value: str, field: str) -> str:
     return value
 
 
-def build_article(manifest: dict, template: str, supabase_url: str) -> tuple[Path, str]:
+def build_article(manifest: dict, template: str, supabase_url: str, *, allow_existing: bool = False) -> tuple[Path, str]:
     manuscript_id = required_string(manifest, "manuscript_id")
     version_id = required_string(manifest, "version_id")
     try:
@@ -126,7 +127,6 @@ def build_article(manifest: dict, template: str, supabase_url: str) -> tuple[Pat
     for token, value in replacements.items():
         result = result.replace(token, value)
 
-    result = result.replace("content=\"noindex,nofollow\"", "content=\"index,follow\"")
     result = result.replace(
         'content="https://YOUR_PROJECT.supabase.co/storage/v1/object/public/published-papers/REPLACE_WITH_PDF.pdf"',
         f'content="{html.escape(pdf_url, quote=True)}"'
@@ -157,14 +157,66 @@ def build_article(manifest: dict, template: str, supabase_url: str) -> tuple[Pat
         raise ValueError("Article page still contains unresolved publication placeholders: " + ", ".join(leftovers))
     if f'data-aegis-manuscript-id="{manuscript_id}"' not in result:
         raise ValueError("The article page is missing its verifiable manuscript marker.")
+    if f'data-aegis-pdf-url="{pdf_url}"' not in result:
+        raise ValueError("The article page is missing its verifiable PDF URL marker.")
     if f'href="{pdf_url}"' not in result or f'href="{landing_url}"' not in result:
         raise ValueError("The article page does not contain the required canonical and PDF URLs.")
+    if 'content="noindex,nofollow"' not in result or 'id="article-pending"' not in result or 'id="main"' not in result:
+        raise ValueError("The generated article must remain hidden and noindex until publication succeeds.")
 
     destination = ROOT / landing_path / "index.html"
     destination.parent.mkdir(parents=True, exist_ok=True)
-    if destination.exists():
+    if destination.exists() and not allow_existing:
         raise FileExistsError(f"Refusing to overwrite existing article page: {destination.relative_to(ROOT)}")
     return destination, result
+
+
+def activate_article(destination: Path, staged_html: str) -> str:
+    manuscript_match = re.search(r'data-aegis-manuscript-id="([^"]+)"', staged_html)
+    pdf_match = re.search(r'data-aegis-pdf-url="([^"]+)"', staged_html)
+    canonical_match = re.search(r'<link rel="canonical" href="([^"]+)"', staged_html)
+    if not manuscript_match or not pdf_match or not canonical_match:
+        raise ValueError("Staged article is missing its manuscript, PDF or canonical URL markers.")
+    if 'content="noindex,nofollow"' not in staged_html:
+        raise ValueError("Article is not in the expected hidden noindex state.")
+    if 'id="article-pending"' not in staged_html or 'id="main"' not in staged_html:
+        raise ValueError("Article draft does not contain the expected pending and final sections.")
+
+    result = staged_html.replace('content="noindex,nofollow"', 'content="index,follow"', 1)
+    result, pending_count = re.subn(
+        r'<main\\b[^>]*id="article-pending"[^>]*>.*?</main>', "", result, count=1, flags=re.I | re.S
+    )
+    result, main_count = re.subn(
+        r'(<main\\b[^>]*id="main"[^>]*)\\s+hidden(?=[\\s>])', r'\\1', result, count=1, flags=re.I
+    )
+    result, link_count = re.subn(
+        r'(<a\\b[^>]*data-aegis-public-pdf-link\\b[^>]*)\\s+hidden(?=[\\s>])',
+        r'\\1', result, count=1, flags=re.I
+    )
+    if (pending_count, main_count, link_count) != (1, 1, 1):
+        raise ValueError("Could not safely reveal the article content and PDF link.")
+    if 'content="noindex,nofollow"' in result or 'content="index,follow"' not in result:
+        raise ValueError("Final search indexing metadata could not be verified.")
+
+    sitemap_path = ROOT / "sitemap.xml"
+    tree = ET.parse(sitemap_path)
+    root = tree.getroot()
+    namespace = root.tag.partition("}")[0].lstrip("{")
+    prefix = f"{{{namespace}}}" if namespace else ""
+    landing_url = canonical_match.group(1)
+    known = {(item.text or "").strip() for item in root.findall(f".//{prefix}loc")}
+    if landing_url not in known:
+        url_node = ET.SubElement(root, f"{prefix}url")
+        ET.SubElement(url_node, f"{prefix}loc").text = landing_url
+        ET.SubElement(url_node, f"{prefix}lastmod").text = date.today().isoformat()
+        ET.SubElement(url_node, f"{prefix}changefreq").text = "yearly"
+        ET.SubElement(url_node, f"{prefix}priority").text = "0.5"
+    if namespace:
+        ET.register_namespace("", namespace)
+    ET.indent(tree, space="  ")
+    tree.write(sitemap_path, encoding="utf-8", xml_declaration=True)
+    destination.write_text(result, encoding="utf-8")
+    return landing_url
 
 
 def main() -> int:
@@ -172,17 +224,28 @@ def main() -> int:
     parser.add_argument("manifest", type=Path, help="JSON publication metadata manifest approved by the editorial office.")
     parser.add_argument("--supabase-url", default=os.environ.get("SUPABASE_URL", ""))
     parser.add_argument("--template", type=Path, default=TEMPLATE)
+    parser.add_argument("--activate", action="store_true",
+                        help="Reveal the staged article and add it to sitemap.xml after the publication transaction succeeds.")
     args = parser.parse_args()
     try:
         manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
         template = args.template.read_text(encoding="utf-8")
-        destination, html_page = build_article(manifest, template, args.supabase_url)
-        destination.write_text(html_page, encoding="utf-8")
-        print(f"Created {destination.relative_to(ROOT)}")
-        print("Commit this new page through a pull request. After Pages deploys, use the Admin Dashboard publication action to verify and release its PDF and database record.")
+        destination, html_page = build_article(
+            manifest, template, args.supabase_url, allow_existing=args.activate
+        )
+        if args.activate:
+            staged_html = destination.read_text(encoding="utf-8")
+            landing_url = activate_article(destination, staged_html)
+            print(f"Activated {landing_url} and added it to sitemap.xml.")
+            print("Commit the activated article page and sitemap update through a pull request.")
+        else:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(html_page, encoding="utf-8")
+            print(f"Created hidden draft {destination.relative_to(ROOT)}")
+            print("Commit and deploy this draft before running the admin publication action. After the immutable PDF and database record are published, rerun with --activate.")
         return 0
-    except (OSError, json.JSONDecodeError, ValueError, FileExistsError) as error:
-        print(f"Article page not created: {error}", file=sys.stderr)
+    except (OSError, json.JSONDecodeError, ValueError, FileExistsError, ET.ParseError) as error:
+        print(f"Article page operation failed: {error}", file=sys.stderr)
         return 1
 
 
