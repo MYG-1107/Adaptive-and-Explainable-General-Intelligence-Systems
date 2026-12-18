@@ -198,7 +198,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }, true);
 
-  // Footer links are part of the shared static markup so they remain visible
-  // without JavaScript and are identical across every journal page.
+  // Add a direct route to the policy hub on legacy pages whose footer predates it.
+  // The homepage and new policy pages already include this link in static markup.
+  const standardsColumn = document.querySelector(".footer-standards-column");
+  if (standardsColumn && !standardsColumn.querySelector('a[href="/journal-policies/"]')) {
+    const policyLink = document.createElement("a");
+    policyLink.href = "/journal-policies/";
+    policyLink.textContent = "Journal policies & governance";
+    standardsColumn.append(policyLink);
+  }
+  if (standardsColumn && !standardsColumn.querySelector('a[href="/accessibility/"]')) {
+    const accessibilityLink = document.createElement("a");
+    accessibilityLink.href = "/accessibility/";
+    accessibilityLink.textContent = "Accessibility";
+    standardsColumn.append(accessibilityLink);
+  }
 
 });
