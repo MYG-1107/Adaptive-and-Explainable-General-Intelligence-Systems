@@ -32,4 +32,18 @@
   <url><loc>https://aegis.siteracademynorge.no/first-symposium-2027/institutions/</loc><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://aegis.siteracademynorge.no/first-symposium-2027/contact/</loc><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://aegis.siteracademynorge.no/first-symposium-2027/programme/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/journal-policies/</loc><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/journal-policies/apc-and-fees/</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/journal-policies/archiving-and-preservation/</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/journal-policies/complaints-and-appeals/</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/journal-policies/conflicts-of-interest/</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/journal-policies/corrections-and-retractions/</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/journal-policies/plagiarism-and-research-integrity/</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/journal-policies/ai-use-and-disclosure/</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/journal-policies/research-data-and-reproducibility/</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/journal-policies/copyright-and-licensing/</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/journal-policies/indexing-and-metrics/</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/journal-policies/editorial-independence/</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/accessibility/</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/terms/</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
 </urlset>
