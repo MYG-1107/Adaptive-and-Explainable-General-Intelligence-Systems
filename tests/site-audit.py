@@ -394,6 +394,44 @@ def main():
     reviewer_script = ROOT / "assets/js/reviewer.js"
     if reviewer_script.is_file() and "conflict_free_confirmed" not in reviewer_script.read_text(encoding="utf-8"):
         failures.append("reviewer.js: review submission does not capture a conflict-of-interest confirmation")
+
+    # Author declarations must be collected and kept outside reviewer-facing records.
+    portal_file = ROOT / "portal/index.html"
+    author_file = ROOT / "assets/js/author.js"
+    admin_file = ROOT / "assets/js/admin.js"
+    if portal_file.is_file():
+        portal_content = portal_file.read_text(encoding="utf-8")
+        for marker in ("manuscript-funding", "manuscript-conflicts", "manuscript-ethics",
+                       "manuscript-data", "manuscript-ai", "manuscript-contributions"):
+            if marker not in portal_content:
+                failures.append(f"portal: missing required author declaration field: {marker}")
+    if author_file.is_file():
+        author_content = author_file.read_text(encoding="utf-8")
+        if "p_declarations: declarations" not in author_content:
+            failures.append("author.js: private author declarations are not sent through the submission RPC")
+    if admin_file.is_file():
+        admin_content = admin_file.read_text(encoding="utf-8")
+        for marker in ("funding_statement", "competing_interests", "ethics_statement",
+                       "data_availability", "ai_use_statement", "author_contributions"):
+            if marker not in admin_content:
+                failures.append(f"admin.js: admin disclosure viewer is missing {marker}")
+    if schema_file.is_file():
+        schema_private = schema_file.read_text(encoding="utf-8")
+        for marker in ("funding_statement text not null", "competing_interests text not null",
+                       "ethics_statement text not null", "data_availability text not null",
+                       "ai_use_statement text not null", "author_contributions text not null",
+                       "p_declarations jsonb", "public.submit_manuscript(text,text,text[],text,text,text,jsonb)"):
+            if marker not in schema_private:
+                failures.append(f"supabase/schema.sql: missing private author declaration field or RPC: {marker}")
+        reviewer_table = schema_private[schema_private.find("create table if not exists public.reviews"):schema_private.find("create table if not exists public.editorial_decisions")]
+        if any(field in reviewer_table for field in ("funding_statement", "competing_interests", "ethics_statement", "data_availability", "ai_use_statement", "author_contributions")):
+            failures.append("supabase/schema.sql: author declarations must not be stored in reviewer-facing review records")
+    if migration.is_file():
+        migration_declarations = migration.read_text(encoding="utf-8")
+        for marker in ("drop function if exists public.submit_manuscript", "p_declarations jsonb",
+                       "published_issues_public", "published_articles"):
+            if marker not in migration_declarations:
+                failures.append(f"editorial migration: missing author declaration migration step: {marker}")
     if schema_file.is_file():
         schema_for_workflow = schema_file.read_text(encoding="utf-8")
         if "assign_reviewers_as_admin" not in schema_for_workflow or "reviewer_total < 2" not in schema_for_workflow:
