@@ -50,7 +50,7 @@ Deno.serve(async (request) => {
   }
 
   const { data: article, error: articleError } = await admin.from("published_articles")
-    .select("id,title,landing_path,doi,is_published,issues(is_published,volumes(is_published))")
+    .select("id,manuscript_id,title,landing_path,doi,is_published,issues(is_published,volumes(is_published))")
     .eq("id", articleId).single();
   if (articleError || !article) return reply(request, { error: "Published article record was not found." }, 404);
   if (!article.is_published || !article.issues?.is_published || !article.issues?.volumes?.is_published) {
@@ -73,17 +73,8 @@ Deno.serve(async (request) => {
   const pageHtml = (await pageResponse.text()).slice(0, 2_000_000);
   if (!pageHtml.includes('name="robots" content="index,follow"') ||
       !pageHtml.includes(`<link rel="canonical" href="${landingUrl}"`) ||
-      !pageHtml.includes(`data-aegis-manuscript-id="${articleId}"`)) {
-    // The published_articles id is not the manuscript ID; the DOI record check below
-    // also verifies the page title and canonical. Fetch the manuscript ID from the join.
-    const { data: privateDetails } = await admin.from("manuscripts")
-      .select("id,title").eq("title", article.title).limit(1);
-    const matchingId = privateDetails?.find((item) => pageHtml.includes(`data-aegis-manuscript-id="${item.id}"`));
-    if (!pageHtml.includes('name="robots" content="index,follow"') ||
-        !pageHtml.includes(`<link rel="canonical" href="${landingUrl}"`) ||
-        !matchingId) {
-      return reply(request, { error: "The live article page is not the final, indexable page for this published manuscript." }, 409);
-    }
+      !pageHtml.includes(`data-aegis-manuscript-id="${article.manuscript_id}"`)) {
+    return reply(request, { error: "The live article page is not the final, indexable page for this published manuscript." }, 409);
   }
 
   const encodedDoi = doi.split("/").map(encodeURIComponent).join("/");
@@ -122,9 +113,13 @@ Deno.serve(async (request) => {
     return reply(request, { error: "The registered DOI does not resolve to the canonical AEGIS article landing page." }, 409);
   }
 
-  const { error: updateError } = await admin.from("published_articles")
-    .update({ doi }).eq("id", articleId).eq("is_published", true).is("doi", article.doi || null);
-  if (updateError) return reply(request, { error: "The verified DOI could not be saved: " + updateError.message }, 409);
+  let updateQuery = admin.from("published_articles").update({ doi })
+    .eq("id", articleId).eq("is_published", true);
+  updateQuery = article.doi ? updateQuery.eq("doi", article.doi) : updateQuery.is("doi", null);
+  const { data: updatedRows, error: updateError } = await updateQuery.select("id");
+  if (updateError || !updatedRows?.length) {
+    return reply(request, { error: "The verified DOI could not be saved because the article changed or already has a different DOI." }, 409);
+  }
 
   const { error: auditError } = await admin.from("admin_audit_log").insert({
     actor_id: userData.user.id,
