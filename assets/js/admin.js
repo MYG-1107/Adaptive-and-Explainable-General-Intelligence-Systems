@@ -1,4 +1,4 @@
-import { supabase } from "./config.js";
+import { supabase, SUPABASE_URL } from "./config.js";
 
 const node = (tag, className, text) => {
   const item = document.createElement(tag);
@@ -30,7 +30,7 @@ async function loadManuscripts() {
   const target = document.getElementById("admin-manuscripts");
   const [{ data: manuscripts, error }, { data: reviewers, error: reviewerError }, { data: issues, error: issueError }] = await Promise.all([
     supabase.from("manuscripts").select("id,title,status,submitted_at,keywords").order("submitted_at", { ascending: false }),
-    supabase.from("profiles").select("id,full_name,email,expertise_keywords").eq("role", "reviewer").order("full_name"),
+    supabase.from("profiles").select("id,full_name,email,expertise_keywords,approval_status").eq("role", "reviewer").eq("approval_status", "approved").order("full_name"),
     supabase.from("issues").select("id,issue_number,issue_title,volume_id,volumes(volume_number,volume_title)").order("issue_number")
   ]);
   if (error) throw error;
@@ -45,6 +45,18 @@ async function loadManuscripts() {
     const privateInfo = document.createElement("p");
     privateInfo.className = "subtle";
     card.append(privateInfo);
+    const { data: conflicts, error: conflictsError } = await supabase.from("reviewer_conflicts")
+      .select("reviewer_id,round_number,reason,declared_at,profiles(full_name,email)")
+      .eq("manuscript_id", paper.id).order("declared_at", { ascending: false });
+    if (conflictsError) throw conflictsError;
+    if (conflicts?.length) {
+      const conflictPanel = node("div", "notice");
+      conflictPanel.append(node("strong", "", "Reviewer conflict declarations"));
+      conflicts.forEach((conflict) => {
+        conflictPanel.append(node("p", "", `${conflict.profiles?.full_name || conflict.profiles?.email || conflict.reviewer_id} · Round ${conflict.round_number}: ${conflict.reason}`));
+      });
+      card.append(conflictPanel);
+    }
     supabase.from("manuscript_private_details").select("author_id,coauthors,author_affiliation,author_orcid").eq("manuscript_id", paper.id).single()
       .then(({data}) => { if (data) privateInfo.textContent = `Author profile: ${data.author_id} · ${data.author_affiliation || "Affiliation not provided"}`; });
 
@@ -54,23 +66,24 @@ async function loadManuscripts() {
     select.name = "reviewer_id"; select.required = true; select.id = `reviewer-primary-${paper.id}`;
     select.append(new Option("Select reviewer", ""));
     reviewers.forEach((reviewer) => select.append(new Option(`${reviewer.full_name} — ${reviewer.expertise_keywords || reviewer.email}`, reviewer.id)));
-    const second = node("select"); second.name = "reviewer_id_2"; second.id = `reviewer-secondary-${paper.id}`;
-    second.append(new Option("Optional second reviewer", ""));
+    const second = node("select"); second.name = "reviewer_id_2"; second.id = `reviewer-secondary-${paper.id}`; second.required = true;
+    second.append(new Option("Select second independent reviewer", ""));
     reviewers.forEach((reviewer) => second.append(new Option(`${reviewer.full_name} — ${reviewer.expertise_keywords || reviewer.email}`, reviewer.id)));
     const assign = node("button", "button button-secondary button-small", "Assign reviewer(s)");
     assign.type = "submit";
     assignmentForm.append(
       labeledField("Primary reviewer", select, "Choose the reviewer whose expertise best matches this manuscript."),
-      labeledField("Second reviewer (optional)", second, "Select a different reviewer when a second independent review is required."),
+      labeledField("Second independent reviewer (required)", second, "Choose a different, conflict-free reviewer. A manuscript cannot enter review with fewer than two reviewers."),
       assign
     );
     assignmentForm.addEventListener("submit", async (event) => {
       event.preventDefault(); assign.disabled = true;
       try {
         const ids = [select.value,second.value].filter(Boolean);
-        if (!ids.length || new Set(ids).size !== ids.length) throw new Error("Select one or two different reviewers.");
+        if (ids.length !== 2 || new Set(ids).size !== 2) throw new Error("Select exactly two different independent reviewers.");
         await callFunction("admin-manage", { action: "assign_reviewers", manuscriptId: paper.id, reviewerIds: ids });
-        status("portal-message", "Reviewer assignment saved.", "success");
+        status("portal-message", "Two independent reviewers assigned. Review round opened.", "success");
+        await loadManuscripts();
       } catch (err) { status("portal-message", err.message, "error"); }
       finally { assign.disabled = false; }
     });
@@ -101,11 +114,19 @@ async function loadManuscripts() {
           authorMessage: authorMessage.value,
           internalNotes: internalNotes.value
         });
-        if (result?.emailSent) {
-          status("portal-message", "Editorial decision saved and notification email sent.", "success");
+        if (result?.emailQueued) {
+          try {
+            const delivery = await callFunction("process-notification-queue", {});
+            if ((delivery?.sent || 0) > 0) {
+              status("portal-message", "Editorial decision saved and notification email delivered.", "success");
+            } else {
+              status("portal-message", "Editorial decision saved. Notification is safely queued for retry; check the notification queue for delivery status.", "success");
+            }
+          } catch {
+            status("portal-message", "Editorial decision saved. Notification remains queued and will be retried by the scheduled queue processor.", "success");
+          }
         } else {
-          const reason = result?.emailWarning ? ` Details: ${result.emailWarning}` : "";
-          status("portal-message", `Editorial decision saved, but email delivery was not confirmed. The author can still view the decision in the portal.${reason}`, "error");
+          status("portal-message", "Editorial decision saved, but the notification queue could not confirm a job. Contact the system administrator.", "error");
         }
         await loadManuscripts();
       } catch (err) { status("portal-message", err.message, "error"); }
@@ -127,7 +148,7 @@ async function loadManuscripts() {
         labeledField("Volume / issue", issueSelect),
         labeledField("Published author names", authors),
         labeledField("Page range (optional)", pages, "Use a page number or range, for example 1–14."),
-        labeledField("Article landing-page path", landing, "Enter a clean relative path under volumes/. Do not include the website domain."),
+        labeledField(Article landing-page path, landing, "Deploy this page through GitHub Pages first. It must include data-aegis-manuscript-id, the canonical URL, the exact manuscript title and the computed public PDF URL. See the article publication instructions in README.md."),
         publish
       );
       publishForm.addEventListener("submit", async (event) => {
@@ -142,7 +163,7 @@ async function loadManuscripts() {
             issueId:issueSelect.value, authorsDisplay:authors.value, firstPage:firstPage || null,
             lastPage:lastPage || firstPage || null, landingPath:landing.value.trim()
           });
-          status("portal-message", "PDF copied to the public bucket and article record published. Add the static article page at the clean directory URL before announcing it.", "success");
+          status("portal-message", "Article published transactionally. The deployed static landing page was verified and the PDF was stored at an immutable public path.", "success");
           await loadManuscripts();
         } catch (err) { status("portal-message", err.message, "error"); }
         finally { publish.disabled = false; }
