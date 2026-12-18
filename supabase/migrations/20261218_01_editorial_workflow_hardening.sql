@@ -341,7 +341,7 @@ begin
   end if;
   if not exists(
     select 1 from public.manuscript_versions
-    where id=p_version_id and manuscript_id=p_manuscript_id
+    where id=p_version_id and manuscript_id=p_manuscript_id and is_current = true
   ) then raise exception 'Selected manuscript version not found'; end if;
   select * into issue_row from public.issues where id=p_issue_id for update;
   if not found then raise exception 'Publication issue not found'; end if;
