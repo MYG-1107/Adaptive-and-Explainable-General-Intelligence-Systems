@@ -107,14 +107,15 @@ def build_deposit(data: dict) -> bytes:
     issn_node.set("media_type", "electronic")
 
     journal_issue = add(journal, "journal_issue", None)
-    volume_node = add(journal_issue, "journal_volume", None)
-    add(volume_node, "volume", volume)
-    add(journal_issue, "issue", issue)
+    # Crossref schema sequence: publication_date, journal_volume, then issue.
     date_node = add(journal_issue, "publication_date", None)
     date_node.set("media_type", "online")
     add(date_node, "year", str(publication_date.year))
     add(date_node, "month", f"{publication_date.month:02d}")
     add(date_node, "day", f"{publication_date.day:02d}")
+    volume_node = add(journal_issue, "journal_volume", None)
+    add(volume_node, "volume", volume)
+    add(journal_issue, "issue", issue)
 
     journal_article = add(journal, "journal_article", None)
     journal_article.set("publication_type", "full_text")
