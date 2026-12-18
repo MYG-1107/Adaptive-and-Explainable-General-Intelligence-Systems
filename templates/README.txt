@@ -1,11 +1,22 @@
-AEGIS manuscript templates
+AEGIS AUTHOR TEMPLATE RESOURCES
 
-The journal's final LaTeX and Word templates are not yet distributed. Do not upload placeholder template files as official author resources.
+1. AEGIS-author-template.rtf
+   A Word-compatible RTF manuscript template. Open it in Microsoft Word or LibreOffice
+   and save your completed working copy as DOCX. It is structured for a blinded
+   research manuscript and contains no author identity fields.
 
-When approved production templates are released, place:
-- AEGIS-LaTeX-Template.zip
-- AEGIS-Word-Template.docx
+2. AEGIS-author-template.tex
+   LaTeX template using widely available packages. Compile with pdfLaTeX. Place a
+   references.bib file beside it if you use the provided bibliography command.
 
-in this directory, update the Author Guidelines page with direct download links, and record the template version and release date here.
+3. DOUBLE-BLIND REQUIREMENT
+   Do not put author names, affiliations, acknowledgements, grant identifiers,
+   self-identifying project URLs or identifying PDF metadata into the review copy.
+   The submission system collects author and affiliation information separately.
+   Metadata stripping cannot remove identifying text from the visible manuscript;
+   authors must anonymise the content and editors must verify it before review.
 
-All manuscripts submitted for initial peer review must be anonymised PDF files.
+4. PUBLICATION LANDING PAGE
+   article-publication-manifest.example.json is an example only. Replace every
+   REPLACE_WITH token with approved article metadata. Never use sample data as
+   real manuscript information.
