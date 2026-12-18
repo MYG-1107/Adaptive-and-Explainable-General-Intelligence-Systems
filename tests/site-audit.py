@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""Repository-wide static checks for the AEGIS GitHub Pages site."""
+
+from collections import Counter
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+ROOT = Path(".").resolve()
+DOMAIN = "https://aegis.siteracademynorge.no"
+LEGACY_REDIRECTS = {
+    "aims-scope.html", "archives.html", "editorial-board.html",
+    "guidelines.html", "portal.html"
+}
+TEMPLATE = "volumes/v1i1/article-template.html"
+OLD_EMAIL = "siteracademynorge@gmail.com"
+NEW_EMAIL = "service@siteracademynorge.no"
+
+
+class PageParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.ids = []
+        self.references = []
+        self.anchors = []
+        self.duplicate_id_errors = []
+        self.images_missing_alt = []
+        self.controls_missing_label = []
+        self.labels_for = set()
+        self.label_depth = 0
+        self.controls = []
+        self.title = ""
+        self.in_title = False
+        self.description = False
+        self.viewport = False
+        self.canonical_count = 0
+        self.noindex = False
+        self.h1_count = 0
+        self.blank_targets_missing_rel = []
+        self.nav_toggles = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if "id" in attrs:
+            self.ids.append(attrs["id"])
+        if tag == "title":
+            self.in_title = True
+        if tag == "h1":
+            self.h1_count += 1
+        if tag == "meta":
+            name = (attrs.get("name") or "").lower()
+            if name == "description" and attrs.get("content", "").strip():
+                self.description = True
+            elif name == "viewport":
+                self.viewport = True
+            elif name == "robots" and "noindex" in (attrs.get("content") or "").lower():
+                self.noindex = True
+        if tag == "link" and "canonical" in (attrs.get("rel") or "").lower().split():
+            self.canonical_count += 1
+
+        if tag == "label":
+            self.label_depth += 1
+            if attrs.get("for"):
+                self.labels_for.add(attrs["for"])
+
+        if tag == "img" and "alt" not in attrs:
+            self.images_missing_alt.append(attrs.get("src", "(no src)"))
+
+        if tag in {"a", "area"} and attrs.get("href") is not None:
+            self.anchors.append(attrs["href"])
+            if attrs.get("target", "").lower() == "_blank":
+                rel = set((attrs.get("rel") or "").lower().split())
+                if not {"noopener", "noreferrer"} & rel:
+                    self.blank_targets_missing_rel.append(attrs["href"])
+
+        ref_attrs = []
+        if tag in {"script", "img", "source", "iframe", "audio", "video"} and attrs.get("src"):
+            ref_attrs.append(attrs["src"])
+        if tag == "link" and attrs.get("href") and "canonical" not in (attrs.get("rel") or "").lower():
+            ref_attrs.append(attrs["href"])
+        for ref in ref_attrs:
+            self.references.append(ref)
+
+        if tag in {"input", "select", "textarea"}:
+            kind = (attrs.get("type") or "text").lower()
+            if kind not in {"hidden", "submit", "button", "reset", "image"} and attrs.get("aria-hidden") != "true":
+                self.controls.append({
+                    "id": attrs.get("id"),
+                    "aria_label": attrs.get("aria-label"),
+                    "aria_labelledby": attrs.get("aria-labelledby"),
+                    "wrapped": self.label_depth > 0
+                })
+
+        if tag == "button" and "nav-toggle" in (attrs.get("class") or "").split():
+            self.nav_toggles.append(attrs)
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+        elif tag == "label" and self.label_depth:
+            self.label_depth -= 1
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
+
+    def finalize(self, page):
+        counts = Counter(self.ids)
+        self.duplicate_id_errors = [key for key, count in counts.items() if count > 1]
+        for control in self.controls:
+            labelled = (
+                (control["id"] and control["id"] in self.labels_for)
+                or control["wrapped"]
+                or bool(control["aria_label"])
+                or bool(control["aria_labelledby"])
+            )
+            if not labelled:
+                self.controls_missing_label.append(control["id"] or "(control without id)")
+
+
+def resolve_local(path, ref):
+    """Resolve a local URL path to a tracked repository file."""
+    parts = urlsplit(ref)
+    if parts.scheme or parts.netloc:
+        return None
+    raw = unquote(parts.path)
+    if not raw:
+        return None
+    if raw.startswith("/"):
+        candidate = (ROOT / raw.lstrip("/")).resolve()
+    else:
+        candidate = (ROOT / path.parent / raw).resolve()
+    try:
+        candidate.relative_to(ROOT)
+    except ValueError:
+        return "__OUTSIDE_REPOSITORY__"
+    if candidate.is_dir() or raw.endswith("/"):
+        candidate = candidate / "index.html"
+    if candidate.is_file():
+        return candidate
+    if not candidate.suffix:
+        directory_index = candidate / "index.html"
+        if directory_index.is_file():
+            return directory_index
+        html_page = candidate.with_suffix(".html")
+        if html_page.is_file():
+            return html_page
+    return None
+
+
+def main():
+    failures = []
+    warnings = []
+    pages = sorted(ROOT.rglob("*.html"))
+    for page in pages:
+        relative = page.relative_to(ROOT).as_posix()
+        content = page.read_text(encoding="utf-8")
+        parser = PageParser()
+        parser.feed(content)
+        parser.close()
+        parser.finalize(page)
+
+        for ref in parser.references:
+            if relative == TEMPLATE:
+                continue  # The article template uses intentional URL placeholders.
+            parsed_ref = urlsplit(ref)
+            if parsed_ref.scheme or parsed_ref.netloc or ref.startswith(("data:", "blob:")):
+                continue
+            resolved = resolve_local(page, ref)
+            if resolved is None:
+                failures.append(f"{relative}: missing local file reference {ref}")
+            elif resolved == "__OUTSIDE_REPOSITORY__":
+                failures.append(f"{relative}: local reference escapes repository: {ref}")
+
+        for href in parser.anchors:
+            if relative == TEMPLATE:
+                continue  # Template links include placeholders replaced for each published article.
+            if not href:
+                continue
+            parsed = urlsplit(href)
+            if parsed.scheme or parsed.netloc or href.startswith(("mailto:", "tel:", "javascript:")):
+                continue
+            target_path = parsed.path
+            if not target_path:
+                target_page = page
+            else:
+                target_page = resolve_local(page, target_path)
+                if target_page == "__OUTSIDE_REPOSITORY__":
+                    failures.append(f"{relative}: anchor escapes repository: {href}")
+                    continue
+                if target_page is None:
+                    failures.append(f"{relative}: broken local link {href}")
+                    continue
+            if parsed.fragment:
+                target_html = target_page.read_text(encoding="utf-8", errors="replace")
+                ids = set(re.findall(r'\bid=["\']([^"\']+)["\']', target_html, flags=re.I))
+                if parsed.fragment not in ids:
+                    failures.append(f"{relative}: missing anchor target {href}")
+
+        if parser.duplicate_id_errors:
+            failures.append(f"{relative}: duplicate IDs: {', '.join(parser.duplicate_id_errors)}")
+        if parser.images_missing_alt:
+            failures.append(f"{relative}: images missing alt text: {', '.join(parser.images_missing_alt)}")
+        if parser.controls_missing_label:
+            failures.append(f"{relative}: form controls missing labels: {', '.join(parser.controls_missing_label)}")
+        if parser.blank_targets_missing_rel:
+            failures.append(f"{relative}: target=_blank link missing noopener/noreferrer: {', '.join(parser.blank_targets_missing_rel)}")
+        if parser.nav_toggles:
+            for toggle in parser.nav_toggles:
+                controlled = toggle.get("aria-controls")
+                if not toggle.get("aria-expanded") or not controlled or controlled not in parser.ids:
+                    failures.append(f"{relative}: responsive navigation toggle has incomplete ARIA wiring")
+
+        is_template = relative == TEMPLATE
+        is_legacy_redirect = relative in LEGACY_REDIRECTS
+        if not is_template and not is_legacy_redirect:
+            if not parser.title.strip():
+                failures.append(f"{relative}: missing page title")
+            if not parser.viewport:
+                failures.append(f"{relative}: missing viewport metadata")
+            if not parser.description:
+                failures.append(f"{relative}: missing meta description")
+            if parser.h1_count != 1:
+                failures.append(f"{relative}: expected exactly one H1, found {parser.h1_count}")
+            if not parser.noindex and parser.canonical_count != 1:
+                failures.append(f"{relative}: expected one canonical link, found {parser.canonical_count}")
+
+        if relative in LEGACY_REDIRECTS and not parser.noindex:
+            failures.append(f"{relative}: legacy redirect must be noindex")
+
+    # Check local CSS url(...) references.
+    for css in ROOT.rglob("*.css"):
+        content = css.read_text(encoding="utf-8")
+        for match in re.finditer(r"url\(\s*(['\"]?)(.*?)\1\s*\)", content, flags=re.I):
+            ref = match.group(2).strip()
+            if not ref or ref.startswith(("data:", "blob:", "http:", "https:", "#")):
+                continue
+            resolved = resolve_local(css, ref)
+            if resolved is None or resolved == "__OUTSIDE_REPOSITORY__":
+                failures.append(f"{css.relative_to(ROOT).as_posix()}: missing CSS asset {ref}")
+
+    # Sitemap paths must resolve to real, published HTML routes.
+    sitemap = ROOT / "sitemap.xml"
+    if sitemap.exists():
+        try:
+            xml = ET.parse(sitemap)
+            for loc in xml.findall(".//{*}loc"):
+                url = (loc.text or "").strip()
+                path = urlsplit(url).path
+                target = resolve_local(sitemap, path)
+                if target is None:
+                    failures.append(f"sitemap.xml: URL has no matching page: {url}")
+        except ET.ParseError as error:
+            failures.append(f"sitemap.xml: invalid XML: {error}")
+
+    # Keep the public contact address consistent across user-facing code and documentation.
+    text_files = [
+        *ROOT.rglob("*.html"), *ROOT.rglob("*.js"), *ROOT.rglob("*.md"),
+        *ROOT.rglob("*.yml"), *ROOT.rglob("*.yaml")
+    ]
+    for file in text_files:
+        relative = file.relative_to(ROOT).as_posix()
+        if relative.startswith("node_modules/"):
+            continue
+        if OLD_EMAIL in file.read_text(encoding="utf-8", errors="replace"):
+            failures.append(f"{relative}: old SITER Academy contact address remains")
+
+    config = (ROOT / "assets/js/config.js").read_text(encoding="utf-8")
+    if "YOUR-PROJECT-REF" in config or "YOUR_SUPABASE_ANON_PUBLIC_KEY" in config:
+        warnings.append("Supabase configuration is still using placeholders; authenticated portal workflows need the real public project URL/key and deployed backend.")
+
+    if not (ROOT / "404.html").is_file():
+        failures.append("404.html: missing custom not-found page")
+
+    if failures:
+        print(f"Static site audit failed with {len(failures)} issue(s):")
+        for item in failures:
+            print(f" - {item}")
+        for item in warnings:
+            print(f"WARNING: {item}")
+        return 1
+
+    print(f"Static site audit passed: {len(pages)} HTML files, local links/assets, anchors, form labels, image alt text, metadata, sitemap and contact email.")
+    for item in warnings:
+        print(f"WARNING: {item}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

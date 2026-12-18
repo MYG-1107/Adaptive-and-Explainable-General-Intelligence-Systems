@@ -2,11 +2,17 @@ document.addEventListener("DOMContentLoaded",()=>{
   document.querySelectorAll("[data-year]").forEach(node=>{node.textContent=String(new Date().getFullYear())});
   const toggle=document.querySelector(".s-toggle"),nav=document.querySelector(".s-nav");
   if(toggle&&nav){
+    const mobileMenu=window.matchMedia("(max-width: 960px)");
     const close=()=>{nav.classList.remove("is-open");toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Open symposium menu")};
     toggle.addEventListener("click",()=>{const open=toggle.getAttribute("aria-expanded")==="true";toggle.setAttribute("aria-expanded",String(!open));toggle.setAttribute("aria-label",open?"Open symposium menu":"Close symposium menu");nav.classList.toggle("is-open",!open)});
     nav.addEventListener("click",event=>{if(event.target.closest("a"))close()});
     document.addEventListener("keydown",event=>{if(event.key==="Escape"&&nav.classList.contains("is-open")){close();toggle.focus()}});
     document.addEventListener("click",event=>{if(nav.classList.contains("is-open")&&!nav.contains(event.target)&&!toggle.contains(event.target))close()});
+    const resetAtDesktop=()=>{if(window.innerWidth>960)close()};
+    // Listen to both signals: resize is the reliable fallback for browsers/webviews
+    // that do not dispatch MediaQueryList change events consistently.
+    window.addEventListener("resize",resetAtDesktop,{passive:true});
+    if(mobileMenu.addEventListener)mobileMenu.addEventListener("change",resetAtDesktop);
     document.querySelectorAll(".s-nav a").forEach(link=>{const path=new URL(link.href,location.origin).pathname.replace(/\/$/,"");if(path===location.pathname.replace(/\/$/,""))link.setAttribute("aria-current","page")});
   }
 
@@ -34,7 +40,15 @@ document.addEventListener("DOMContentLoaded",()=>{
       prop:"imageinfo",iiprop:"url|extmetadata",iiurlwidth:"1600",iiextmetadatafilter:"Artist|LicenseShortName|LicenseUrl",format:"json",origin:"*",maxlag:"5"
     });
     const promise=(async()=>{
-      const response=await fetch("https://commons.wikimedia.org/w/api.php?"+params.toString(),{headers:{Accept:"application/json","Api-User-Agent":"IS-AEGIS-Symposium/1.1 (https://aegis.siteracademynorge.no/; service@siteracademynorge.no)"}});
+      const controller=new AbortController();
+      const timeoutId=window.setTimeout(()=>controller.abort(),8000);
+      let response;
+      try{
+        response=await fetch("https://commons.wikimedia.org/w/api.php?"+params.toString(),{
+          headers:{Accept:"application/json","Api-User-Agent":"IS-AEGIS-Symposium/1.1 (https://aegis.siteracademynorge.no/; service@siteracademynorge.no)"},
+          signal:controller.signal
+        });
+      }finally{window.clearTimeout(timeoutId)}
       if(!response.ok)throw new Error("Commons image search returned "+response.status);
       const data=await response.json(),pages=Object.values(data.query?.pages||{});
       const result=pages.map(page=>{
