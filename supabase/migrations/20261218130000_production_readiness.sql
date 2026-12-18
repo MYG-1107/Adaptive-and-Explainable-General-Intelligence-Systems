@@ -304,7 +304,7 @@ for insert to authenticated
 with check (
   bucket_id = 'manuscripts'
   and (storage.foldername(name))[1] = auth.uid()::text
-  and name ~ ('^' || auth.uid()::text || '/[0-9a-f-]{36}/[0-9a-f-]{36}\\.pdf$')
+  and name ~ ('^' || auth.uid()::text || '/[0-9a-f-]{36}/[0-9a-f-]{36}\.pdf$')
   and (
     public.owns_manuscript(((storage.foldername(name))[2])::uuid)
     or not exists (
@@ -352,7 +352,7 @@ begin
   if coalesce(cardinality(p_keywords), 0) = 0 or cardinality(p_keywords) > 20 then
     raise exception 'Provide between 1 and 20 keywords.';
   end if;
-  if p_storage_path <> p_author_id::text || '/' || p_manuscript_id::text || '/' || p_version_id::text || '.pdf' then
+  if p_storage_path <> (p_author_id::text || '/' || p_manuscript_id::text || '/' || p_version_id::text || '.pdf') then
     raise exception 'Manuscript storage path does not match the authenticated owner and version.';
   end if;
   if not exists (
@@ -408,6 +408,7 @@ set search_path = public, storage
 as $function$
 declare
   next_version integer;
+  current_status public.manuscript_status;
 begin
   if auth.uid() is not null and auth.uid() <> p_author_id then
     raise exception 'Authenticated account does not match the manuscript author.';
@@ -425,10 +426,14 @@ begin
   if length(trim(coalesce(p_response_text, ''))) < 50 then
     raise exception 'Provide a point-by-point response of at least 50 characters.';
   end if;
-  if not exists(select 1 from public.manuscripts where id = p_manuscript_id and status = 'Revisions Required') then
+  select status into current_status
+  from public.manuscripts
+  where id = p_manuscript_id
+  for update;
+  if not found or current_status <> 'Revisions Required' then
     raise exception 'This manuscript is not currently awaiting a revision.';
   end if;
-  if p_storage_path <> p_author_id::text || '/' || p_manuscript_id::text || '/' || p_version_id::text || '.pdf' then
+  if p_storage_path <> (p_author_id::text || '/' || p_manuscript_id::text || '/' || p_version_id::text || '.pdf') then
     raise exception 'Revision storage path does not match the author, manuscript and version.';
   end if;
   if not exists(select 1 from storage.objects where bucket_id = 'manuscripts' and name = p_storage_path) then
@@ -612,7 +617,7 @@ begin
     p_manuscript_id, p_admin_id, p_decision, trim(p_author_message), nullif(trim(p_internal_notes), '')
   ) returning id into decision_id;
 
-  update public.manuscripts set status = p_decision where id = p_manuscript_id;
+  update public.manuscripts set status = p_decision::text::public.manuscript_status where id = p_manuscript_id;
 
   insert into public.notification_queue(
     notification_type, recipient_email, payload
