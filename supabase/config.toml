@@ -14,3 +14,6 @@ verify_jwt = true
 
 [functions.process-notification-queue]
 verify_jwt = false
+  
+[functions.record-article-doi]
+verify_jwt = true
