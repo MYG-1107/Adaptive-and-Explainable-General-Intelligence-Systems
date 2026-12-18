@@ -442,6 +442,14 @@ def main():
         if ("assign_reviewers_as_admin" not in schema_for_workflow or "reviewer_total < 2" not in schema_for_workflow
                 or "manuscript_versions_one_current_idx" not in schema_for_workflow):
             failures.append("supabase/schema.sql: fresh-install schema does not contain the same two-reviewer enforcement")
+        if 'not exists(select 1 from public.manuscript_versions v where v.storage_path=name)' not in schema_for_workflow:
+            failures.append("supabase/schema.sql: authors must not be able to delete registered manuscript PDFs")
+    if migration.is_file():
+        migration_security = migration.read_text(encoding="utf-8")
+        if 'drop policy if exists "manuscript_pdf_owner_delete" on storage.objects' not in migration_security:
+            failures.append("editorial migration: existing storage delete policy must be replaced")
+        if 'not exists(select 1 from public.manuscript_versions v where v.storage_path=name)' not in migration_security:
+            failures.append("editorial migration: author file deletion must be limited to orphan uploads")
 
     # Public policy pages must be discoverable, complete and explicit about
     # independent status, indexing claims and unconfigured publisher services.
