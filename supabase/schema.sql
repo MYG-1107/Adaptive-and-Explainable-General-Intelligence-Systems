@@ -230,7 +230,7 @@ create or replace function public.submit_manuscript(
   p_author_affiliation text default null,
   p_declarations jsonb default '{}'::jsonb
 ) returns uuid language plpgsql security definer set search_path = public
-as $
+as $function$
 declare new_id uuid;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
@@ -266,8 +266,7 @@ begin
   from public.profiles where id=auth.uid();
   return new_id;
 end;
-$;
-
+$function$;
 create or replace function public.assign_reviewers_as_admin(
   p_admin_id uuid, p_manuscript_id uuid, p_reviewer_ids uuid[]
 ) returns integer
