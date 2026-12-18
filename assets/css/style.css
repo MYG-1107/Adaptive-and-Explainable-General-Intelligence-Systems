@@ -305,7 +305,7 @@ p{max-width:78ch}
  .primary-nav{gap:11px}
  .primary-nav a{font-size:10px}
 }
-@media(max-width:960px){
+@media(max-width:1024px){
  html{scroll-padding-top:82px}
  .header-inner{min-height:76px}
  .brand-logo{height:58px;max-height:58px;max-width:min(420px,58vw)}
@@ -1738,6 +1738,7 @@ button:disabled{cursor:not-allowed;opacity:.58}
   .site-header .brand-logo{height:58px;max-height:58px}
   .site-header .primary-nav{gap:10px}
   .site-header .primary-nav a{font-size:11px}
+  .site-footer .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:960px){
   html{scroll-padding-top:80px}
@@ -1792,7 +1793,7 @@ button:disabled{cursor:not-allowed;opacity:.58}
   .portal-heading{margin-bottom:20px}
   .portal-heading h1{font-size:31px!important}
   .panel,.portal-grid .panel,.contact-form{padding:18px}
-  .footer-grid{grid-template-columns:1fr;gap:20px}
+  .site-footer .footer-grid{grid-template-columns:1fr;gap:20px}
   .footer-bottom{flex-direction:column;align-items:flex-start;gap:6px}
   .footer-logo{height:52px;max-height:52px}
   .article-metadata{gap:12px}
