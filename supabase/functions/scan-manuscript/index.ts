@@ -28,7 +28,7 @@ Deno.serve(async (request) => {
   const { data: userData, error: authError } = await caller.auth.getUser();
   if (authError || !userData.user) return json(request, { error: "Invalid session." }, 401);
 
-  let body: { storagePath?: string };
+  let body: { storagePath?: string; action?: "cleanup" };
   try { body = await request.json(); } catch { return json(request, { error: "Invalid JSON body." }, 400); }
   const storagePath = String(body.storagePath || "");
   const pathMatch = storagePath.match(/^([0-9a-f-]{36})\/([0-9a-f-]{36})\/([0-9a-f-]{36})\.pdf$/i);
