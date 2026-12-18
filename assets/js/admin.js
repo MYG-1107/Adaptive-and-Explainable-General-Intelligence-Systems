@@ -38,7 +38,7 @@ async function loadManuscripts() {
   if (issueError) throw issueError;
   target.replaceChildren();
   if (!manuscripts?.length) target.append(node("p", "muted", "There are no manuscripts yet."));
-  (manuscripts || []).forEach((paper) => {
+  for (const paper of (manuscripts || [])) {
     const card = node("article", "data-card");
     card.append(node("h3", "", paper.title));
     card.append(node("p", "", `Status: ${paper.status} · Submitted: ${new Date(paper.submitted_at).toLocaleDateString()}`));
@@ -156,7 +156,7 @@ async function loadManuscripts() {
         labeledField("Volume / issue", issueSelect),
         labeledField("Published author names", authors),
         labeledField("Page range (optional)", pages, "Use a page number or range, for example 1–14."),
-        labeledField(Article landing-page path, landing, "Deploy this page through GitHub Pages first. It must include data-aegis-manuscript-id, the canonical URL, the exact manuscript title and the computed public PDF URL. See the article publication instructions in README.md."),
+        labeledField("Article landing-page path", landing, "Deploy this page through GitHub Pages first. It must include data-aegis-manuscript-id, the canonical URL, the exact manuscript title and the computed public PDF URL. See the article publication instructions in README.md."),
         publish
       );
       publishForm.addEventListener("submit", async (event) => {
@@ -179,7 +179,7 @@ async function loadManuscripts() {
       card.append(publishForm);
     }
     target.append(card);
-  });
+  }
 
   const setup = node("section","data-card");
   setup.append(node("h3","","Create a volume and issue"));
