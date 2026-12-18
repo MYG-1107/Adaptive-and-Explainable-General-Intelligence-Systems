@@ -73,6 +73,15 @@ $;
 revoke all on function public.submit_manuscript(text,text,text[],text,text,text,jsonb) from public,anon;
 grant execute on function public.submit_manuscript(text,text,text[],text,text,text,jsonb) to authenticated;
 
+-- Preserve legacy publication rows with explicit declarations-not-recorded markers.
+alter table public.published_articles
+  add column if not exists funding_statement text not null default 'Not supplied in legacy publication record',
+  add column if not exists competing_interests text not null default 'Not supplied in legacy publication record',
+  add column if not exists ethics_statement text not null default 'Not supplied in legacy publication record',
+  add column if not exists data_availability text not null default 'Not supplied in legacy publication record',
+  add column if not exists ai_use_statement text not null default 'Not supplied in legacy publication record',
+  add column if not exists author_contributions text not null default 'Not supplied in legacy publication record';
+
 drop policy if exists "reviews_insert_assigned_reviewer" on public.reviews;
 create policy "reviews_insert_assigned_reviewer" on public.reviews for insert to authenticated
 with check (
