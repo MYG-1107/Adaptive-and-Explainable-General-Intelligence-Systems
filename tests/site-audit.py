@@ -420,6 +420,10 @@ def main():
                        "Current-round reviewer reports", "Review round"):
             if marker not in admin_content:
                 failures.append(f"admin.js: editorial decision view is missing current-round reviewer content: {marker}")
+        if '.eq("role", "reviewer").eq("approval_status", "approved")' not in admin_content:
+            failures.append("admin.js: reviewer assignment picker must list only approved reviewer accounts")
+        if '.eq("is_current",true)' not in admin_content:
+            failures.append("admin.js: publication picker must select the database-marked current manuscript version")
     if schema_file.is_file():
         schema_private = schema_file.read_text(encoding="utf-8")
         for marker in ("funding_statement text not null", "competing_interests text not null",
