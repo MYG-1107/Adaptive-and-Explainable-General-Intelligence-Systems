@@ -69,7 +69,9 @@ class ArticleGeneratorTests(unittest.TestCase):
                 self.assertIn('name="robots" content="index,follow"', final_page)
                 self.assertNotIn('content="noindex,nofollow"', final_page)
                 self.assertNotIn('id="article-pending"', final_page)
-                self.assertNotIn('id="main"', final_page.split("<main", 1)[1].split(">", 1)[0])
+                main_tag = __import__("re").search(r'<main\\b[^>]*id="main"[^>]*>', final_page)
+                self.assertIsNotNone(main_tag)
+                self.assertNotIn(" hidden", main_tag.group(0))
                 self.assertNotIn('data-aegis-public-pdf-link hidden', final_page)
                 self.assertIn(landing_url, sitemap)
         finally:
