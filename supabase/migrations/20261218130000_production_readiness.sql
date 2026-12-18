@@ -501,10 +501,25 @@ begin
   end if;
 
   if not exists(
-    select 1 from public.manuscripts
-    where id = p_manuscript_id and status in ('Submitted', 'Revisions Required')
+    select 1 from public.manuscripts m
+    where m.id = p_manuscript_id
+      and (
+        m.status in ('Submitted', 'Revisions Required')
+        or (
+          m.status = 'Under Review'
+          and exists (
+            select 1 from public.reviewer_conflicts c
+            where c.manuscript_id = m.id
+              and c.round_number = (
+                select max(a.round_number) from public.reviewer_assignments a
+                where a.manuscript_id = m.id
+              )
+          )
+        )
+      )
+    for update
   ) then
-    raise exception 'Only a submitted manuscript or a manuscript awaiting revision can enter a new review round.';
+    raise exception 'A new review round can be opened only for a submitted or revised manuscript, or to replace a reviewer who declared a conflict.';
   end if;
 
   select (coalesce(max(round_number), 0) + 1)::smallint into next_round
