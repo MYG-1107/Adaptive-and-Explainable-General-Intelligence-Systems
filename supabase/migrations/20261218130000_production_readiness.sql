@@ -334,6 +334,9 @@ as $function$
 declare
   author_email text;
 begin
+  if auth.uid() is not null and auth.uid() <> p_author_id then
+    raise exception 'Authenticated account does not match the manuscript author.';
+  end if;
   if not exists (
     select 1 from public.profiles
     where id = p_author_id and role = 'author' and approval_status = 'not_required'
@@ -406,6 +409,9 @@ as $function$
 declare
   next_version integer;
 begin
+  if auth.uid() is not null and auth.uid() <> p_author_id then
+    raise exception 'Authenticated account does not match the manuscript author.';
+  end if;
   if not public.owns_manuscript(p_manuscript_id)
     and not exists (
       select 1 from public.manuscript_private_details d
@@ -751,8 +757,8 @@ revoke all on function public.assign_reviewers_atomic(uuid,uuid,uuid[]) from pub
 revoke all on function public.record_editorial_decision_atomic(uuid,uuid,public.editorial_decision_type,text,text) from public, anon, authenticated;
 revoke all on function public.publish_accepted_manuscript_atomic(uuid,uuid,uuid,uuid,text,text,text,text,text) from public, anon, authenticated;
 
-grant execute on function public.submit_manuscript_with_version(uuid,uuid,uuid,text,text,text,text[],text,text,text) to service_role;
-grant execute on function public.submit_manuscript_revision(uuid,uuid,uuid,text,text) to service_role;
+grant execute on function public.submit_manuscript_with_version(uuid,uuid,uuid,text,text,text,text[],text,text,text) to service_role, authenticated;
+grant execute on function public.submit_manuscript_revision(uuid,uuid,uuid,text,text) to service_role, authenticated;
 grant execute on function public.assign_reviewers_atomic(uuid,uuid,uuid[]) to service_role;
 grant execute on function public.record_editorial_decision_atomic(uuid,uuid,public.editorial_decision_type,text,text) to service_role;
 grant execute on function public.publish_accepted_manuscript_atomic(uuid,uuid,uuid,uuid,text,text,text,text,text) to service_role;
