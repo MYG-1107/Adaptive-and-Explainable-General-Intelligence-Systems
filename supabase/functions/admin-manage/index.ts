@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": Deno.env.get("ALLOWED_ORIGIN") || "https://aegis.siteracademynorge.no",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS"
 };
@@ -54,36 +54,19 @@ Deno.serve(async (request) => {
     if (action === "assign_reviewers") {
       const manuscriptId = String(body.manuscriptId || "");
       const reviewerIds = Array.isArray(body.reviewerIds) ? body.reviewerIds.map(String) : [];
-      if (!manuscriptId || reviewerIds.length < 1 || reviewerIds.length > 2 || new Set(reviewerIds).size !== reviewerIds.length) {
-        return reply({ error: "Assign one or two different reviewers." }, 400);
+      if (!manuscriptId || reviewerIds.length !== 2 || new Set(reviewerIds).size !== 2) {
+        return reply({ error: "Exactly two different independent reviewers must be assigned." }, 400);
       }
-      const { data: reviewers, error: reviewerError } = await admin.from("profiles")
-        .select("id,role").in("id", reviewerIds);
-      if (reviewerError || reviewers.length !== reviewerIds.length || reviewers.some((item) => item.role !== "reviewer")) {
-        return reply({ error: "Each selected account must be a provisioned reviewer." }, 400);
+      const { data: roundNumber, error } = await admin.rpc("assign_reviewers_as_admin", {
+        p_admin_id: userId,
+        p_manuscript_id: manuscriptId,
+        p_reviewer_ids: reviewerIds
+      });
+      if (error) {
+        const conflict = /not found|only to submitted|reviewer accounts|reviewers are required/i.test(error.message);
+        return reply({ error: error.message }, conflict ? 409 : 400);
       }
-      const { data: manuscript, error: manuscriptError } = await admin.from("manuscripts")
-        .select("id,status").eq("id", manuscriptId).single();
-      if (manuscriptError || !manuscript) return reply({ error: "Manuscript not found." }, 404);
-      if (!["Submitted", "Revisions Required"].includes(manuscript.status)) {
-        return reply({ error: "Reviewers can be assigned only to newly submitted manuscripts or manuscripts returned for revision." }, 409);
-      }
-      const { data: previousAssignment, error: historyError } = await admin.from("reviewer_assignments").select("round_number")
-        .eq("manuscript_id", manuscriptId).order("round_number", { ascending: false }).limit(1).maybeSingle();
-      if (historyError) return reply({ error: "Reviewer assignment history could not be read. No new assignments were created." }, 500);
-      const nextRound = (previousAssignment?.round_number || 0) + 1;
-      // Keep earlier rounds intact for the journal's audit trail; each reassignment is a new round.
-      const { error: insertError } = await admin.from("reviewer_assignments").insert(
-        reviewerIds.map((reviewerId) => ({ manuscript_id: manuscriptId, reviewer_id: reviewerId, assigned_by: userId, round_number: nextRound }))
-      );
-      if (insertError) return reply({ error: insertError.message }, 400);
-      const { error: statusError } = await admin.from("manuscripts").update({ status: "Under Review" }).eq("id", manuscriptId);
-      if (statusError) {
-        // Best-effort compensation: do not leave a new assignment round active when the status transition failed.
-        await admin.from("reviewer_assignments").delete().eq("manuscript_id", manuscriptId).eq("round_number", nextRound);
-        return reply({ error: "Reviewer assignment was not completed because the manuscript status could not be updated." }, 500);
-      }
-      return reply({ success: true });
+      return reply({ success: true, roundNumber });
     }
 
     if (action === "publish_manuscript") {
@@ -96,10 +79,12 @@ Deno.serve(async (request) => {
           !/^volumes\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\/$/.test(landingPath)) {
         return reply({ error: "Publication details are incomplete or the landing path is invalid." }, 400);
       }
+
       const { data: manuscript, error: manuscriptError } = await admin.from("manuscripts")
-        .select("id,title,abstract,keywords,status").eq("id", manuscriptId).single();
+        .select("id,status").eq("id", manuscriptId).single();
       if (manuscriptError || !manuscript) return reply({ error: "Manuscript not found." }, 404);
       if (manuscript.status !== "Accepted") return reply({ error: "Only accepted manuscripts can be published." }, 409);
+
       const { data: version, error: versionError } = await admin.from("manuscript_versions")
         .select("id,storage_path,manuscript_id").eq("id", versionId).eq("manuscript_id", manuscriptId).single();
       if (versionError || !version) return reply({ error: "Selected manuscript PDF version was not found." }, 404);
@@ -110,33 +95,40 @@ Deno.serve(async (request) => {
         .select("volume_number").eq("id", issue.volume_id).single();
       if (volumeError || !volume) return reply({ error: "Publication volume was not found." }, 404);
 
-      const { data: pdf, error: downloadError } = await admin.storage.from("manuscripts").download(version.storage_path);
-      if (downloadError || !pdf) return reply({ error: "The private manuscript PDF could not be retrieved." }, 400);
       const fileName = landingPath.replace(/\/$/, "").split("/").pop()!;
       const pdfPath = "volume-" + volume.volume_number + "/issue-" + issue.issue_number + "/" + fileName + ".pdf";
-      const { error: uploadError } = await admin.storage.from("published-papers").upload(pdfPath, pdf, {
-        contentType: "application/pdf", upsert: true
-      });
-      if (uploadError) return reply({ error: "The published PDF could not be copied: " + uploadError.message }, 400);
 
-      const { error: articleError } = await admin.from("published_articles").insert({
-        manuscript_id: manuscriptId, issue_id: issueId, title: manuscript.title,
-        authors_display: authorsDisplay, abstract: manuscript.abstract,
-        keywords: manuscript.keywords, landing_path: landingPath, pdf_path: pdfPath,
-        first_page: body.firstPage || null, last_page: body.lastPage || null,
-        publication_date: new Date().toISOString().slice(0, 10)
+      const { data: existingArticle, error: existingError } = await admin.from("published_articles")
+        .select("id").or("manuscript_id.eq." + manuscriptId + ",landing_path.eq." + landingPath + ",pdf_path.eq." + pdfPath).limit(1);
+      if (existingError) return reply({ error: "Existing publication records could not be checked." }, 500);
+      if (existingArticle?.length) return reply({ error: "This manuscript or publication path is already registered. Use a new unique article path or inspect the existing record." }, 409);
+
+      const { data: pdf, error: downloadError } = await admin.storage.from("manuscripts").download(version.storage_path);
+      if (downloadError || !pdf) return reply({ error: "The private manuscript PDF could not be retrieved." }, 400);
+
+      const { error: uploadError } = await admin.storage.from("published-papers").upload(pdfPath, pdf, {
+        contentType: "application/pdf", upsert: false
       });
-      if (articleError) {
+      if (uploadError) return reply({ error: "The publication PDF path is already in use or the file could not be copied: " + uploadError.message }, 409);
+
+      const { data: articleId, error: finalizeError } = await admin.rpc("finalize_published_article_as_admin", {
+        p_admin_id: userId,
+        p_manuscript_id: manuscriptId,
+        p_version_id: versionId,
+        p_issue_id: issueId,
+        p_authors_display: authorsDisplay,
+        p_landing_path: landingPath,
+        p_pdf_path: pdfPath,
+        p_first_page: body.firstPage || null,
+        p_last_page: body.lastPage || null
+      });
+      if (finalizeError || !articleId) {
+        // This object was created by this request with upsert=false; remove only that
+        // newly uploaded object if the transactional metadata step failed.
         await admin.storage.from("published-papers").remove([pdfPath]);
-        return reply({ error: articleError.message }, 400);
+        return reply({ error: finalizeError?.message || "Publication metadata could not be committed." }, 409);
       }
-      await admin.from("manuscript_versions").update({ is_current: false }).eq("manuscript_id", manuscriptId);
-      await admin.from("manuscript_versions").update({ is_current: true }).eq("id", versionId);
-      await admin.from("issues").update({ is_published: true, publication_date: new Date().toISOString().slice(0, 10) }).eq("id", issueId);
-      await admin.from("volumes").update({ is_published: true, publication_year: new Date().getUTCFullYear() }).eq("id", issue.volume_id);
-      const { error: publishedError } = await admin.from("manuscripts").update({ status: "Published" }).eq("id", manuscriptId);
-      if (publishedError) return reply({ error: "Article record was created but manuscript status update failed." }, 500);
-      return reply({ success: true, pdfPath, landingPath });
+      return reply({ success: true, articleId, pdfPath, landingPath, message: "Publication record and manuscript status were committed together. The clean article landing page must be deployed before the article is announced." });
     }
 
     return reply({ error: "Unknown administrative action." }, 400);
