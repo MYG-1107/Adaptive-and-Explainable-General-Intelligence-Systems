@@ -287,18 +287,18 @@ def main():
         relative = page.relative_to(ROOT).as_posix()
         content = page.read_text(encoding="utf-8")
         header_match = re.search(
-            r'<header\\b(?=[^>]*class=["\'][^"\']*\\bsite-header\\b[^"\']*["\'])[^>]*>(.*?)</header>',
+            r'<header\b(?=[^>]*class=["\'][^"\']*\bsite-header\b[^"\']*["\'])[^>]*>(.*?)</header>',
             content, flags=re.I | re.S
         )
         footer_match = re.search(
-            r'<footer\\b(?=[^>]*class=["\'][^"\']*\\bsite-footer\\b[^"\']*["\'])[^>]*>(.*?)</footer>',
+            r'<footer\b(?=[^>]*class=["\'][^"\']*\bsite-footer\b[^"\']*["\'])[^>]*>(.*?)</footer>',
             content, flags=re.I | re.S
         )
         if not header_match:
             failures.append(f"{relative}: missing shared journal header")
         else:
-            nav_match = re.search(r'<nav\\b[^>]*id=["\']primary-nav["\'][^>]*>(.*?)</nav>', header_match.group(1), flags=re.I | re.S)
-            nav_links = re.findall(r'<a\\b[^>]*href=["\']([^"\']+)["\']', nav_match.group(1), flags=re.I) if nav_match else []
+            nav_match = re.search(r'<nav\b[^>]*id=["\']primary-nav["\'][^>]*>(.*?)</nav>', header_match.group(1), flags=re.I | re.S)
+            nav_links = re.findall(r'<a\b[^>]*href=["\']([^"\']+)["\']', nav_match.group(1), flags=re.I) if nav_match else []
             if nav_links != expected_journal_nav:
                 failures.append(f"{relative}: journal navigation is not the standard seven-link menu")
             if not re.search(r'aria-controls=["\']primary-nav["\']', header_match.group(1)):
@@ -307,14 +307,14 @@ def main():
             failures.append(f"{relative}: missing shared journal footer")
         else:
             footer = footer_match.group(1)
-            columns = re.findall(r'class=["\']footer-grid-column\\b', footer)
+            columns = re.findall(r'class=["\']footer-grid-column\b', footer)
             if len(columns) != 4:
                 failures.append(f"{relative}: footer must contain exactly four consistent content columns")
             for href in ("/privacy/", "/image-credits/", "/portal/", "#top"):
                 if f'href="{href}"' not in footer and f"href='{href}'" not in footer:
                     failures.append(f"{relative}: shared footer is missing {href}")
 
-        privacy_page = ROOT / "privacy/index.html"
+    privacy_page = ROOT / "privacy/index.html"
     if not privacy_page.is_file():
         failures.append("privacy/index.html: missing public privacy and data-protection notice")
     else:
