@@ -290,7 +290,7 @@ declare
   current_status public.manuscript_status;
   latest_round integer;
   reviewer_total integer;
-  author_id uuid;
+  v_author_id uuid;
 begin
   if not exists(select 1 from public.profiles where id=p_admin_id and role='admin') then
     raise exception 'Administrator access required';
@@ -337,10 +337,10 @@ begin
     raise exception 'Every reviewer in the current round must submit a review and conflict declaration';
   end if;
 
-  select author_id into author_id
-  from public.manuscript_private_details
-  where manuscript_id=p_manuscript_id;
-  if author_id is null then raise exception 'Manuscript author record not found'; end if;
+  select d.author_id into v_author_id
+  from public.manuscript_private_details d
+  where d.manuscript_id=p_manuscript_id;
+  if v_author_id is null then raise exception 'Manuscript author record not found'; end if;
 
   insert into public.editorial_decisions(
     manuscript_id,editor_id,decision,author_message,internal_notes
@@ -352,7 +352,7 @@ begin
   update public.manuscripts
   set status=p_decision::public.manuscript_status,updated_at=now()
   where id=p_manuscript_id;
-  return author_id;
+  return v_author_id;
 end;
 $function$;
 
@@ -373,179 +373,7 @@ begin
      or p_storage_path is null
      or split_part(p_storage_path,'/',1) <> auth.uid()::text
      or split_part(p_storage_path,'/',2) <> p_manuscript_id::text
-     or p_storage_path !~ '\\.pdf
-with (security_barrier = true)
-as select id,full_name,academic_title,affiliation,country,orcid,research_specialization
-from public.profiles
-where role='editorial_board' and approval_status='approved' and public_profile=true;
-
-create or replace view public.author_review_feedback
-with (security_barrier = true)
-as
-select r.id,r.manuscript_id,r.round_number,r.recommendation,r.author_comments,r.submitted_at
-from public.reviews r
-join public.manuscript_private_details d on d.manuscript_id=r.manuscript_id
-where d.author_id=auth.uid()
-  and exists(select 1 from public.editorial_decisions ed where ed.manuscript_id=r.manuscript_id);
-
-create or replace view public.author_decisions
-with (security_barrier = true)
-as
-select ed.id,ed.manuscript_id,ed.decision,ed.author_message,ed.created_at
-from public.editorial_decisions ed
-join public.manuscript_private_details d on d.manuscript_id=ed.manuscript_id
-where d.author_id=auth.uid();
-
-create or replace view public.published_issues_public
-with (security_barrier = true)
-as
-select i.id as issue_id,i.issue_number,i.issue_title,i.publication_date,
-       v.volume_number,v.volume_title,
-       coalesce(jsonb_agg(jsonb_build_object(
-         'id',pa.id,'title',pa.title,'authors',pa.authors_display,'abstract',pa.abstract,
-         'landing_url',pa.landing_path,'pdf_path',pa.pdf_path,'pages',
-         case when pa.first_page is not null and pa.last_page is not null then pa.first_page || '–' || pa.last_page else null end,
-         'publication_date',pa.publication_date
-       ) order by pa.publication_date desc) filter(where pa.id is not null),'[]'::jsonb) as articles
-from public.issues i
-join public.volumes v on v.id=i.volume_id
-left join public.published_articles pa on pa.issue_id=i.id
-where i.is_published=true and v.is_published=true
-group by i.id,v.id;
-
-alter table public.profiles enable row level security;
-alter table public.manuscripts enable row level security;
-alter table public.manuscript_private_details enable row level security;
-alter table public.manuscript_versions enable row level security;
-alter table public.reviewer_assignments enable row level security;
-alter table public.reviews enable row level security;
-alter table public.editorial_decisions enable row level security;
-alter table public.volumes enable row level security;
-alter table public.issues enable row level security;
-alter table public.published_articles enable row level security;
-
-create policy "profiles_read_self_or_admin" on public.profiles for select to authenticated using (id=auth.uid() or public.is_admin());
-create policy "profiles_update_self_basic" on public.profiles for update to authenticated using (id=auth.uid()) with check (id=auth.uid());
-
-create policy "manuscripts_read_author_reviewer_admin" on public.manuscripts for select to authenticated
-using (public.is_admin() or public.owns_manuscript(id) or public.has_assignment(id));
-create policy "manuscripts_admin_update" on public.manuscripts for update to authenticated
-using (public.is_admin()) with check (public.is_admin());
-
-create policy "private_details_author_admin_read" on public.manuscript_private_details for select to authenticated
-using (author_id=auth.uid() or public.is_admin());
-
-create policy "versions_read_owner_reviewer_admin" on public.manuscript_versions for select to authenticated
-using (public.is_admin() or public.owns_manuscript(manuscript_id) or public.has_assignment(manuscript_id));
-create policy "versions_insert_author" on public.manuscript_versions for insert to authenticated
-with check (uploaded_by=auth.uid() and public.owns_manuscript(manuscript_id));
-create policy "versions_admin_update" on public.manuscript_versions for update to authenticated
-using (public.is_admin()) with check (public.is_admin());
-
-create policy "assignments_read_reviewer_admin" on public.reviewer_assignments for select to authenticated
-using (reviewer_id=auth.uid() or public.is_admin());
-
-create policy "reviews_read_reviewer_admin" on public.reviews for select to authenticated
-using (reviewer_id=auth.uid() or public.is_admin());
-create policy "reviews_insert_assigned_reviewer" on public.reviews for insert to authenticated
-with check (
-  reviewer_id=auth.uid()
-  and conflict_free_confirmed is true
-  and exists(
-    select 1
-    from public.reviewer_assignments a
-    where a.manuscript_id=reviews.manuscript_id
-      and a.reviewer_id=auth.uid()
-      and a.round_number=reviews.round_number
-      and a.round_number = (
-        select max(current_round.round_number)
-        from public.reviewer_assignments current_round
-        where current_round.manuscript_id=reviews.manuscript_id
-      )
-  )
-  and exists(
-    select 1 from public.manuscripts m
-    where m.id=reviews.manuscript_id and m.status='Under Review'
-  )
-  and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='reviewer' and p.approval_status='approved')
-);
-create policy "reviews_admin_update" on public.reviews for update to authenticated
-using (public.is_admin()) with check (public.is_admin());
-
-create policy "decisions_admin_only" on public.editorial_decisions for all to authenticated
-using (public.is_admin()) with check (public.is_admin());
-
-create policy "volumes_public_read" on public.volumes for select to anon,authenticated using (is_published or public.is_admin());
-create policy "volumes_admin_all" on public.volumes for all to authenticated using (public.is_admin()) with check (public.is_admin());
-create policy "issues_public_read" on public.issues for select to anon,authenticated using (is_published or public.is_admin());
-create policy "issues_admin_all" on public.issues for all to authenticated using (public.is_admin()) with check (public.is_admin());
-create policy "published_articles_public_read" on public.published_articles for select to anon,authenticated
-using (exists(select 1 from public.issues i join public.volumes v on v.id=i.volume_id where i.id=issue_id and i.is_published and v.is_published) or public.is_admin());
-create policy "published_articles_admin_all" on public.published_articles for all to authenticated using (public.is_admin()) with check (public.is_admin());
-
--- The portal may read only public board and author-safe feedback views. Private reviewer notes
--- are never exposed through the author feedback view.
-grant usage on schema public to anon,authenticated;
-grant select on public.editorial_board_public,public.published_issues_public to anon,authenticated;
-grant select on public.author_review_feedback,public.author_decisions to authenticated;
-grant select on public.profiles,public.manuscripts,public.manuscript_private_details,
-  public.manuscript_versions,public.reviewer_assignments,public.reviews,public.volumes,
-  public.issues,public.published_articles to authenticated;
-revoke update on public.profiles from authenticated;
-grant update(full_name,academic_title,affiliation,country,orcid,research_specialization,expertise_keywords) on public.profiles to authenticated;
-grant select on public.manuscript_versions to authenticated;
-grant select on public.manuscripts,public.manuscript_private_details,public.reviewer_assignments,public.reviews to authenticated;
--- INSERT privileges are paired with the RLS policies above: reviewers may insert only their assigned review,
--- while volume and issue creation is available only to profiles with the admin role.
-grant insert on public.reviews to authenticated;
-grant insert on public.volumes,public.issues to authenticated;
-grant execute on function public.submit_manuscript(text,text,text[],text,text,text) to authenticated;
-grant execute on function public.is_admin() to anon,authenticated;
-grant execute on function public.owns_manuscript(uuid) to authenticated;
-grant execute on function public.has_assignment(uuid) to authenticated;
-
--- Private manuscript PDFs are uploaded at {user_uuid}/{manuscript_uuid}/{version_uuid}.pdf.
-insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
-values ('manuscripts','manuscripts',false,15728640,array['application/pdf'])
-on conflict(id) do update set public=false,file_size_limit=15728640,allowed_mime_types=array['application/pdf'];
-insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
-values ('published-papers','published-papers',true,26214400,array['application/pdf'])
-on conflict(id) do update set public=true,file_size_limit=26214400,allowed_mime_types=array['application/pdf'];
-
-create policy "manuscript_pdf_author_upload" on storage.objects for insert to authenticated
-with check (
-  bucket_id='manuscripts'
-  and (storage.foldername(name))[1]=auth.uid()::text
-  and public.owns_manuscript(((storage.foldername(name))[2])::uuid)
-);
-create policy "manuscript_pdf_owner_reviewer_admin_read" on storage.objects for select to authenticated
-using (
-  bucket_id='manuscripts'
-  and (
-    public.is_admin()
-    or ((storage.foldername(name))[1]=auth.uid()::text and public.owns_manuscript(((storage.foldername(name))[2])::uuid))
-    or public.has_assignment(((storage.foldername(name))[2])::uuid)
-  )
-);
-create policy "manuscript_pdf_owner_delete" on storage.objects for delete to authenticated
-using (bucket_id='manuscripts' and (storage.foldername(name))[1]=auth.uid()::text and public.owns_manuscript(((storage.foldername(name))[2])::uuid));
-create policy "published_pdf_public_read" on storage.objects for select to anon,authenticated
-using (bucket_id='published-papers');
-create policy "published_pdf_admin_upload" on storage.objects for insert to authenticated
-with check (bucket_id='published-papers' and public.is_admin());
-create policy "published_pdf_admin_update_delete" on storage.objects for all to authenticated
-using (bucket_id='published-papers' and public.is_admin())
-with check (bucket_id='published-papers' and public.is_admin());
-
-commit;
-
--- FIRST ADMIN BOOTSTRAP (run manually after the initial admin has registered and verified their email):
--- update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data,'{}'::jsonb) || '{"role":"admin"}'::jsonb
--- where id = (select id from auth.users where email = 'YOUR_ADMIN_EMAIL' limit 1);
--- update public.profiles set role='admin', approval_status='approved'
--- where id = (select id from auth.users where email = 'YOUR_ADMIN_EMAIL' limit 1);
--- Keep the admin bootstrap SQL private; do not put credentials or service-role keys in the repository.
- then
+     or lower(right(p_storage_path,4)) <> '.pdf' then
     raise exception 'Invalid manuscript version details';
   end if;
 
@@ -667,6 +495,8 @@ grant execute on function public.assign_reviewers_as_admin(uuid,uuid,uuid[]) to 
 grant execute on function public.record_editorial_decision_as_admin(uuid,uuid,text,text,text) to service_role;
 grant execute on function public.finalize_published_article_as_admin(uuid,uuid,uuid,uuid,text,text,text,text,text) to service_role;
 revoke insert on public.manuscript_versions from authenticated;
+revoke all on function public.register_manuscript_version_as_author(uuid,integer,text) from public,anon;
+revoke all on function public.cancel_unfiled_submission_as_author(uuid) from public,anon;
 grant execute on function public.register_manuscript_version_as_author(uuid,integer,text) to authenticated;
 grant execute on function public.cancel_unfiled_submission_as_author(uuid) to authenticated;
 
