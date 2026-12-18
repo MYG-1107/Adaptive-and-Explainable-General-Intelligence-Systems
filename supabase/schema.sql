@@ -670,6 +670,7 @@ grant select on public.manuscripts,public.manuscript_private_details,public.revi
 -- while volume and issue creation is available only to profiles with the admin role.
 grant insert on public.reviews to authenticated;
 grant insert on public.volumes,public.issues to authenticated;
+revoke all on function public.submit_manuscript(text,text,text[],text,text,text,jsonb) from public,anon;
 grant execute on function public.submit_manuscript(text,text,text[],text,text,text,jsonb) to authenticated;
 grant execute on function public.is_admin() to anon,authenticated;
 grant execute on function public.owns_manuscript(uuid) to authenticated;
