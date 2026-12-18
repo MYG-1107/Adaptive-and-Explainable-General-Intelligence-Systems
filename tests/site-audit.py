@@ -316,6 +316,12 @@ def main():
         schema_content = schema_file.read_text(encoding="utf-8")
         if "max(current_round.round_number)" not in schema_content:
             failures.append("supabase/schema.sql: reviewer access is not limited to the latest assigned round")
+        if "as $function$" not in schema_content or "$function$;" not in schema_content:
+            failures.append("supabase/schema.sql: latest-round access helper has an invalid SQL function delimiter")
+        if "m.status='Under Review'" not in schema_content:
+            failures.append("supabase/schema.sql: reviewer submissions are not restricted to the active review status")
+        if "reviews.round_number" not in schema_content or "current_round.round_number" not in schema_content:
+            failures.append("supabase/schema.sql: reviewer submissions are not restricted to the latest review round")
     decision_function = ROOT / "supabase/functions/editorial-decision/index.ts"
     if decision_function.is_file():
         decision_content = decision_function.read_text(encoding="utf-8")
