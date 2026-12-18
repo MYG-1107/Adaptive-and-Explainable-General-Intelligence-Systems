@@ -217,6 +217,18 @@ async function run() {
         if (applicationRecipient !== "https://formsubmit.co/service@siteracademynorge.no") {
           failures.push("editorial application form recipient is not the configured SITER Academy address");
         }
+        const declarations = [
+          "#manuscript-funding", "#manuscript-conflicts", "#manuscript-ethics",
+          "#manuscript-data", "#manuscript-ai", "#manuscript-contributions"
+        ];
+        for (const selector of declarations) {
+          if (await page.locator(selector).count() !== 1) {
+            failures.push(`portal: missing or duplicate author declaration field ${selector}`);
+          }
+        }
+        if (await page.locator('#manuscript-form a[href="/privacy/"]').count() !== 1) {
+          failures.push("portal: manuscript submission is missing its privacy notice link");
+        }
       }
 
       await context.close();
