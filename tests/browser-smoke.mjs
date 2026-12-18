@@ -106,10 +106,11 @@ async function run() {
           if (!header) return null;
           const nav = header.querySelector("#primary-nav");
           const toggle = header.querySelector(".nav-toggle");
-          const footerGrid = document.querySelector(".site-footer .footer-grid");
+          const footer = document.querySelector(".site-footer");
+          const footerGrid = footer?.querySelector(".footer-grid");
           const brand = header.querySelector(".brand");
           const navLinks = [...(nav?.querySelectorAll("a[href]") || [])].map((link) => link.getAttribute("href"));
-          const footerLinks = [...(footerGrid?.querySelectorAll("a[href]") || [])].map((link) => link.getAttribute("href"));
+          const footerLinks = [...(footer?.querySelectorAll("a[href]") || [])].map((link) => link.getAttribute("href"));
           const gridColumns = footerGrid
             ? getComputedStyle(footerGrid).gridTemplateColumns.trim().split(/\s+/).length
             : 0;
