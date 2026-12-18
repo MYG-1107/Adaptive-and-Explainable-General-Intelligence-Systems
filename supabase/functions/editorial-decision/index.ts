@@ -78,23 +78,29 @@ Deno.serve(async (request) => {
     const appUrl = Deno.env.get("APP_URL") || "https://aegis.siteracademynorge.no";
     const authorName = escapeHtml(userRecord.user.user_metadata?.full_name || "Author");
     const messageHtml = escapeHtml(authorMessage).replace(/\n/g, "<br>");
-    const emailResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + resendKey, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to: [userRecord.user.email],
-        subject: "AEGIS manuscript decision: " + decision,
-        html: "<p>Dear " + authorName + ",</p>" +
-          "<p>The editorial decision for your AEGIS submission is <strong>" + decision + "</strong>.</p>" +
-          "<p>" + messageHtml + "</p>" +
-          "<p>Sign in to the AEGIS Editorial Portal to view the decision and any released reviewer feedback.</p>" +
-          '<p><a href="' + appUrl + '/portal/">Open AEGIS Editorial Portal</a></p>' +
-          "<p>AEGIS Editorial Office<br>Published by SITER Academy, Norway</p>"
-      })
-    });
-    emailSent = emailResponse.ok;
-    if (!emailSent) emailError = await emailResponse.text();
+    try {
+      const emailResponse = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + resendKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from,
+          to: [userRecord.user.email],
+          subject: "AEGIS manuscript decision: " + decision,
+          html: "<p>Dear " + authorName + ",</p>" +
+            "<p>The editorial decision for your AEGIS submission is <strong>" + decision + "</strong>.</p>" +
+            "<p>" + messageHtml + "</p>" +
+            "<p>Sign in to the AEGIS Editorial Portal to view the decision and any released reviewer feedback.</p>" +
+            '<p><a href="' + appUrl + '/portal/">Open AEGIS Editorial Portal</a></p>' +
+            "<p>AEGIS Editorial Office<br>Published by SITER Academy, Norway</p>"
+        })
+      });
+      emailSent = emailResponse.ok;
+      if (!emailSent) emailError = await emailResponse.text();
+    } catch (error) {
+      // The decision is already committed. Report mail transport failure as a warning,
+      // rather than returning an ambiguous server error that could trigger duplicate decisions.
+      emailError = error instanceof Error ? error.message : "Email provider request failed.";
+    }
   } else {
     emailError = "Email provider not configured; decision is saved in the portal.";
   }
