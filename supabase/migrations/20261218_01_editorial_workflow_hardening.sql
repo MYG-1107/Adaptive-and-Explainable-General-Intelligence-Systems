@@ -310,6 +310,7 @@ as $function$
 declare
   manuscript_row public.manuscripts%rowtype;
   issue_row public.issues%rowtype;
+  private_row public.manuscript_private_details%rowtype;
   new_article_id uuid;
   publication_day date := current_date;
 begin
@@ -327,6 +328,8 @@ begin
   ) then raise exception 'Selected manuscript version not found'; end if;
   select * into issue_row from public.issues where id=p_issue_id for update;
   if not found then raise exception 'Publication issue not found'; end if;
+  select * into private_row from public.manuscript_private_details where manuscript_id=p_manuscript_id;
+  if not found then raise exception 'Private author disclosure record not found'; end if;
   if nullif(trim(coalesce(p_authors_display,'')),'') is null
      or nullif(trim(coalesce(p_landing_path,'')),'') is null
      or nullif(trim(coalesce(p_pdf_path,'')),'') is null then
@@ -341,12 +344,15 @@ begin
 
   insert into public.published_articles(
     manuscript_id,issue_id,title,authors_display,abstract,keywords,
-    landing_path,pdf_path,first_page,last_page,publication_date
+    landing_path,pdf_path,funding_statement,competing_interests,ethics_statement,
+    data_availability,ai_use_statement,author_contributions,first_page,last_page,publication_date
   ) values (
     p_manuscript_id,p_issue_id,manuscript_row.title,trim(p_authors_display),
     manuscript_row.abstract,manuscript_row.keywords,
-    trim(p_landing_path),trim(p_pdf_path),nullif(trim(coalesce(p_first_page,'')),''),
-    nullif(trim(coalesce(p_last_page,'')),''),publication_day
+    trim(p_landing_path),trim(p_pdf_path),private_row.funding_statement,
+    private_row.competing_interests,private_row.ethics_statement,private_row.data_availability,
+    private_row.ai_use_statement,private_row.author_contributions,
+    nullif(trim(coalesce(p_first_page,'')),''),nullif(trim(coalesce(p_last_page,'')),''),publication_day
   ) returning id into new_article_id;
 
   update public.manuscript_versions set is_current=false
