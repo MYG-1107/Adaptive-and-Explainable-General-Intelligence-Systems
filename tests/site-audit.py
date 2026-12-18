@@ -307,8 +307,8 @@ def main():
     admin_function = ROOT / "supabase/functions/admin-manage/index.ts"
     if admin_function.is_file():
         admin_function_content = admin_function.read_text(encoding="utf-8")
-        if '.from("reviewer_assignments").delete()' in admin_function_content:
-            failures.append("admin-manage: reviewer reassignment deletes previous round history")
+        if '.delete().eq("manuscript_id", manuscriptId);' in admin_function_content:
+            failures.append("admin-manage: reviewer reassignment deletes previous round history without preserving rounds")
         if "public_profile: false" not in admin_function_content:
             failures.append("admin-manage: editorial approval must not automatically make a profile public")
     schema_file = ROOT / "supabase/schema.sql"
@@ -319,9 +319,9 @@ def main():
     decision_function = ROOT / "supabase/functions/editorial-decision/index.ts"
     if decision_function.is_file():
         decision_content = decision_function.read_text(encoding="utf-8")
-        for marker in ("Under Review", "submittedReviewerIds", "currentAssignments.some"):
+        for marker in ("Under Review", "submittedReviewerIds", "currentAssignments.some", "Email provider request failed."):
             if marker not in decision_content:
-                failures.append(f"editorial-decision: missing review-completion safeguard: {marker}")
+                failures.append(f"editorial-decision: missing review-completion/email-failure safeguard: {marker}")
 
     if not (ROOT / "404.html").is_file():
         failures.append("404.html: missing custom not-found page")
