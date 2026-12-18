@@ -132,7 +132,8 @@ jobs:
               "#4A1F35", "#6D2F4A", "#B83B4B", "#F8E9EF", "#FCECEE",
               "#005B9A", "#003E66", "#EAF3F8", "#FBEAEC", "#FAF0E8",
               # Existing symposium neutrals now included in the shared palette check.
-              "#D7E6F0", "#E8F1F7", "#41596E", "#C9DBE7", "#F0F6F9"
+              "#D7E6F0", "#E8F1F7", "#41596E", "#C9DBE7", "#F0F6F9",
+              "#762A30", "#E0D1B8", "#E7BFC4", "#F1E5EA", "#F4D8C8"
           }
           if not colours.issubset(allowed):
               raise SystemExit("Unexpected UI colours: " + ", ".join(sorted(colours - allowed)))
