@@ -139,14 +139,17 @@ Deno.serve(async (request) => {
       const pageHtml = (await pageResponse.text()).slice(0, 2_000_000);
       const requiredMarkers = [
         `data-aegis-manuscript-id="${manuscriptId}"`,
-        `href="${publicPdfUrl}"`,
+        `data-aegis-pdf-url="${publicPdfUrl}"`,
         `href="${landingUrl}"`,
-        escapeHtml(manuscript.title)
+        escapeHtml(manuscript.title),
+        'content="noindex,nofollow"',
+        'id="article-pending"',
+        'data-aegis-public-pdf-link hidden'
       ];
       const missingMarker = requiredMarkers.find((marker) => !pageHtml.includes(marker));
       if (missingMarker) {
         return json(request, {
-          error: "The deployed article page does not match this manuscript. Confirm the manuscript ID, canonical URL, title and exact PDF URL in the article template."
+          error: "The deployed page must be an exact hidden, noindex draft for this accepted manuscript, with its immutable PDF path and canonical URL. Do not deploy the public version before the publication transaction succeeds."
         }, 409);
       }
 
