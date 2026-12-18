@@ -171,7 +171,7 @@ async function loadManuscripts() {
             issueId:issueSelect.value, authorsDisplay:authors.value, firstPage:firstPage || null,
             lastPage:lastPage || firstPage || null, landingPath:landing.value.trim()
           });
-          status("portal-message", "Article published transactionally. The deployed static landing page was verified and the PDF was stored at an immutable public path.", "success");
+          status("portal-message", "The PDF and publication record are now published at an immutable URL. The landing page remains hidden from visitors and search indexing until you run scripts/create-article-page.py --activate with the same approved manifest and deploy that final activation PR.", "success");
           await loadManuscripts();
         } catch (err) { status("portal-message", err.message, "error"); }
         finally { publish.disabled = false; }
