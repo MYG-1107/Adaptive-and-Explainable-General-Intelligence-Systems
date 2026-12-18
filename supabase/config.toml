@@ -8,3 +8,9 @@ verify_jwt = true
 
 [functions.editorial-decision]
 verify_jwt = true
+
+[functions.scan-manuscript]
+verify_jwt = true
+
+[functions.process-notification-queue]
+verify_jwt = false
