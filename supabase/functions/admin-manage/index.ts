@@ -68,8 +68,9 @@ Deno.serve(async (request) => {
       if (!["Submitted", "Revisions Required"].includes(manuscript.status)) {
         return reply({ error: "Reviewers can be assigned only to newly submitted manuscripts or manuscripts returned for revision." }, 409);
       }
-      const { data: previousAssignment } = await admin.from("reviewer_assignments").select("round_number")
+      const { data: previousAssignment, error: historyError } = await admin.from("reviewer_assignments").select("round_number")
         .eq("manuscript_id", manuscriptId).order("round_number", { ascending: false }).limit(1).maybeSingle();
+      if (historyError) return reply({ error: "Reviewer assignment history could not be read. No new assignments were created." }, 500);
       const nextRound = (previousAssignment?.round_number || 0) + 1;
       // Keep earlier rounds intact for the journal's audit trail; each reassignment is a new round.
       const { error: insertError } = await admin.from("reviewer_assignments").insert(
@@ -77,7 +78,11 @@ Deno.serve(async (request) => {
       );
       if (insertError) return reply({ error: insertError.message }, 400);
       const { error: statusError } = await admin.from("manuscripts").update({ status: "Under Review" }).eq("id", manuscriptId);
-      if (statusError) return reply({ error: statusError.message }, 400);
+      if (statusError) {
+        // Best-effort compensation: do not leave a new assignment round active when the status transition failed.
+        await admin.from("reviewer_assignments").delete().eq("manuscript_id", manuscriptId).eq("round_number", nextRound);
+        return reply({ error: "Reviewer assignment was not completed because the manuscript status could not be updated." }, 500);
+      }
       return reply({ success: true });
     }
 
