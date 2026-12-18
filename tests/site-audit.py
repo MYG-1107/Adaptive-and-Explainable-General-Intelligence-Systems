@@ -311,6 +311,11 @@ def main():
             failures.append("admin-manage: reviewer reassignment deletes previous round history")
         if "public_profile: false" not in admin_function_content:
             failures.append("admin-manage: editorial approval must not automatically make a profile public")
+    schema_file = ROOT / "supabase/schema.sql"
+    if schema_file.is_file():
+        schema_content = schema_file.read_text(encoding="utf-8")
+        if "max(current_round.round_number)" not in schema_content:
+            failures.append("supabase/schema.sql: reviewer access is not limited to the latest assigned round")
     decision_function = ROOT / "supabase/functions/editorial-decision/index.ts"
     if decision_function.is_file():
         decision_content = decision_function.read_text(encoding="utf-8")
