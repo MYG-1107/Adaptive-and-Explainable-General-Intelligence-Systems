@@ -29,9 +29,10 @@ async function uploadVersion({ user, manuscriptId, file, versionNumber }) {
     contentType: "application/pdf", upsert: false
   });
   if (uploadError) throw uploadError;
-  const { error: rowError } = await supabase.from("manuscript_versions").insert({
-    manuscript_id: manuscriptId, version_number: versionNumber, storage_path: path,
-    uploaded_by: user.id, is_current: true
+  const { error: rowError } = await supabase.rpc("register_manuscript_version_as_author", {
+    p_manuscript_id: manuscriptId,
+    p_version_number: versionNumber,
+    p_storage_path: path
   });
   if (rowError) {
     await supabase.storage.from("manuscripts").remove([path]);
@@ -118,9 +119,11 @@ export function initAuthorDashboard({ user, profile }) {
     event.preventDefault();
     const button = form.querySelector("button[type=submit]");
     button.disabled = true;
+    let createdManuscriptId = null;
+    let versionStored = false;
     message("Checking your manuscript file…");
     try {
-      // Validate before creating the database record to avoid avoidable empty submissions.
+      // Validate the file before creating a manuscript row.
       const file = document.getElementById("manuscript-pdf").files?.[0];
       await validateManuscriptPdf(file);
       const title = document.getElementById("manuscript-title").value.trim();
@@ -141,12 +144,29 @@ export function initAuthorDashboard({ user, profile }) {
         p_author_affiliation: profile?.affiliation || ""
       });
       if (createError) throw createError;
+      createdManuscriptId = manuscriptId;
       await uploadVersion({ user, manuscriptId, file, versionNumber: 1 });
+      versionStored = true;
       form.reset();
       message("Submission received. Your manuscript is now marked Submitted.", "success");
-      await refreshAuthorData(user);
+      try {
+        await refreshAuthorData(user);
+      } catch (refreshError) {
+        message(`Your manuscript was saved (reference ${manuscriptId}), but the dashboard could not refresh. Reload the page to view its status.`, "error");
+      }
     } catch (error) {
-      message(`Submission could not be completed: ${error.message}. If a manuscript record was created, contact the editorial office before retrying.`, "error");
+      if (createdManuscriptId && !versionStored) {
+        const { data: cancelled, error: cleanupError } = await supabase.rpc("cancel_unfiled_submission_as_author", {
+          p_manuscript_id: createdManuscriptId
+        });
+        if (cleanupError || !cancelled) {
+          message(`The PDF upload did not complete. The incomplete record could not be removed automatically; contact the editorial office with reference ${createdManuscriptId}. ${error.message}`, "error");
+        } else {
+          message(`The submission was not created because the file could not be saved. You may correct the issue and retry. ${error.message}`, "error");
+        }
+      } else {
+        message(`Submission could not be completed: ${error.message}`, "error");
+      }
     } finally { button.disabled = false; }
   });
   refreshAuthorData(user).catch((error) => message(error.message || "Unable to load your submissions.", "error"));
