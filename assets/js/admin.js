@@ -55,22 +55,23 @@ async function loadManuscripts() {
     select.append(new Option("Select reviewer", ""));
     reviewers.forEach((reviewer) => select.append(new Option(`${reviewer.full_name} — ${reviewer.expertise_keywords || reviewer.email}`, reviewer.id)));
     const second = node("select"); second.name = "reviewer_id_2"; second.id = `reviewer-secondary-${paper.id}`;
-    second.append(new Option("Optional second reviewer", ""));
+    second.required = true;
+    second.append(new Option("Select second reviewer", ""));
     reviewers.forEach((reviewer) => second.append(new Option(`${reviewer.full_name} — ${reviewer.expertise_keywords || reviewer.email}`, reviewer.id)));
     const assign = node("button", "button button-secondary button-small", "Assign reviewer(s)");
     assign.type = "submit";
     assignmentForm.append(
       labeledField("Primary reviewer", select, "Choose the reviewer whose expertise best matches this manuscript."),
-      labeledField("Second reviewer (optional)", second, "Select a different reviewer when a second independent review is required."),
+      labeledField("Second reviewer (required)", second, "The journal requires two independent reviewers for each research article."),
       assign
     );
     assignmentForm.addEventListener("submit", async (event) => {
       event.preventDefault(); assign.disabled = true;
       try {
         const ids = [select.value,second.value].filter(Boolean);
-        if (!ids.length || new Set(ids).size !== ids.length) throw new Error("Select one or two different reviewers.");
+        if (ids.length !== 2 || new Set(ids).size !== 2) throw new Error("Select exactly two different independent reviewers.");
         await callFunction("admin-manage", { action: "assign_reviewers", manuscriptId: paper.id, reviewerIds: ids });
-        status("portal-message", "Reviewer assignment saved.", "success");
+        status("portal-message", "Two independent reviewers assigned. The new review round is now active.", "success");
       } catch (err) { status("portal-message", err.message, "error"); }
       finally { assign.disabled = false; }
     });
