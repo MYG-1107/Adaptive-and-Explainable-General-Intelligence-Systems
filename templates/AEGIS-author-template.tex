@@ -1,0 +1,68 @@
+% AEGIS anonymous manuscript template
+% Compile with: pdflatex aegis-author-template.tex
+% Keep author names, affiliations, acknowledgements and identifying project URLs
+% out of the blinded manuscript. Submit author metadata separately via the portal.
+
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{caption}
+\usepackage{enumitem}
+\onehalfspacing
+\hypersetup{hidelinks}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\title{[Insert Manuscript Title]}
+\author{Anonymous Manuscript}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+[Write a structured or unstructured abstract of 150--250 words. Do not identify authors,
+institutions, projects, grants, or acknowledgements in the blinded manuscript.]
+\end{abstract}
+
+\textbf{Keywords:} [Keyword 1; Keyword 2; Keyword 3; Keyword 4]
+
+\section{Introduction}
+[State the research problem, context, objectives, and contributions.]
+
+\section{Related Work}
+[Discuss the relevant literature and distinguish the contribution of this manuscript.]
+
+\section{Materials and Methods}
+[Describe data, methods, models, baselines, experimental design, measures, and reproducibility details.]
+
+\section{Results}
+[Report results accurately. Include numbered tables and figures with descriptive captions.]
+
+\section{Discussion}
+[Interpret findings, compare them with prior work, and explain limitations and threats to validity.]
+
+\section{Conclusion}
+[Summarise the contribution and identify realistic future work.]
+
+\section*{Data and Code Availability}
+[Provide links only where public disclosure does not compromise double-blind review.
+Use anonymised links during review.]
+
+\section*{Ethics and Competing Interests}
+[State ethics approval, consent, funding and competing-interest information in the
+submission form or a separate title page when required.]
+
+\section*{References}
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
