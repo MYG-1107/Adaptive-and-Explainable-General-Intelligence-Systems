@@ -381,4 +381,26 @@ revoke all on function public.cancel_unfiled_submission_as_author(uuid) from pub
 grant execute on function public.register_manuscript_version_as_author(uuid,integer,text) to authenticated;
 grant execute on function public.cancel_unfiled_submission_as_author(uuid) to authenticated;
 
+
+-- Recreate the public archive view with the approved article-level declarations.
+create or replace view public.published_issues_public
+with (security_barrier = true)
+as
+select i.id as issue_id,i.issue_number,i.issue_title,i.publication_date,
+       v.volume_number,v.volume_title,
+       coalesce(jsonb_agg(jsonb_build_object(
+         'id',pa.id,'title',pa.title,'authors',pa.authors_display,'abstract',pa.abstract,
+         'landing_url',pa.landing_path,'pdf_path',pa.pdf_path,
+         'funding_statement',pa.funding_statement,'competing_interests',pa.competing_interests,
+         'ethics_statement',pa.ethics_statement,'data_availability',pa.data_availability,
+         'ai_use_statement',pa.ai_use_statement,'author_contributions',pa.author_contributions,
+         'pages',case when pa.first_page is not null and pa.last_page is not null then pa.first_page || '–' || pa.last_page else null end,
+         'publication_date',pa.publication_date
+       ) order by pa.publication_date desc) filter(where pa.id is not null),'[]'::jsonb) as articles
+from public.issues i
+join public.volumes v on v.id=i.volume_id
+left join public.published_articles pa on pa.issue_id=i.id
+where i.is_published=true and v.is_published=true
+group by i.id,v.id;
+
 commit;
