@@ -230,7 +230,7 @@ The Editorial Board application on `/portal/?mode=editorial-apply` is an applica
 
 The application collects name, academic title, role requested, institution, department, country, institutional email, optional phone, ORCID, academic profile links, research specialisation, experience and short biography, plus an accuracy/processing consent. It does not request passwords or CV attachments.
 
-FormSubmit is a third-party service. Its documentation states that it retains submission data for 30 days; disclose the external processing in the application text and review its privacy terms before using the service for sensitive information. Do not collect sensitive personal data through this form. See [FormSubmit documentation](https://formsubmit.co/documentation).
+FormSubmit is a third-party service. Its official help page and documentation state that it retains submission data for 30 days. Disclose the external processing in the application text and review the provider's current help information before using the service. Do not collect sensitive personal data through this form. See [FormSubmit help](https://formsubmit.co/help) and [FormSubmit documentation](https://formsubmit.co/documentation).
 
 ## 11. IS-AEGIS 2027 International Symposium microsite
 
