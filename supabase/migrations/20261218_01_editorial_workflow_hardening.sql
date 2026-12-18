@@ -93,7 +93,7 @@ declare
   current_status public.manuscript_status;
   latest_round integer;
   reviewer_total integer;
-  author_id uuid;
+  v_author_id uuid;
 begin
   if not exists(select 1 from public.profiles where id=p_admin_id and role='admin') then
     raise exception 'Administrator access required';
@@ -140,10 +140,10 @@ begin
     raise exception 'Every reviewer in the current round must submit a review and conflict declaration';
   end if;
 
-  select author_id into author_id
-  from public.manuscript_private_details
-  where manuscript_id=p_manuscript_id;
-  if author_id is null then raise exception 'Manuscript author record not found'; end if;
+  select d.author_id into v_author_id
+  from public.manuscript_private_details d
+  where d.manuscript_id=p_manuscript_id;
+  if v_author_id is null then raise exception 'Manuscript author record not found'; end if;
 
   insert into public.editorial_decisions(
     manuscript_id,editor_id,decision,author_message,internal_notes
@@ -155,7 +155,7 @@ begin
   update public.manuscripts
   set status=p_decision::public.manuscript_status,updated_at=now()
   where id=p_manuscript_id;
-  return author_id;
+  return v_author_id;
 end;
 $function$;
 
@@ -176,7 +176,7 @@ begin
      or p_storage_path is null
      or split_part(p_storage_path,'/',1) <> auth.uid()::text
      or split_part(p_storage_path,'/',2) <> p_manuscript_id::text
-     or p_storage_path !~ '\\.pdf$' then
+     or lower(right(p_storage_path,4)) <> '.pdf' then
     raise exception 'Invalid manuscript version details';
   end if;
 
@@ -298,6 +298,8 @@ grant execute on function public.assign_reviewers_as_admin(uuid,uuid,uuid[]) to 
 grant execute on function public.record_editorial_decision_as_admin(uuid,uuid,text,text,text) to service_role;
 grant execute on function public.finalize_published_article_as_admin(uuid,uuid,uuid,uuid,text,text,text,text,text) to service_role;
 revoke insert on public.manuscript_versions from authenticated;
+revoke all on function public.register_manuscript_version_as_author(uuid,integer,text) from public,anon;
+revoke all on function public.cancel_unfiled_submission_as_author(uuid) from public,anon;
 grant execute on function public.register_manuscript_version_as_author(uuid,integer,text) to authenticated;
 grant execute on function public.cancel_unfiled_submission_as_author(uuid) to authenticated;
 
