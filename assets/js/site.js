@@ -198,8 +198,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }, true);
 
-  // Image licence details are kept in a separate page, not displayed beneath images.
+  // Make the privacy notice available from every journal page footer.
   const journalFooter = document.querySelector(".site-footer .footer-grid > div:last-child");
+  if (journalFooter && !journalFooter.querySelector('a[href="/privacy/"]')) {
+    const privacyLink = document.createElement("a");
+    privacyLink.href = "/privacy/";
+    privacyLink.textContent = "Privacy & Data Protection";
+    journalFooter.append(privacyLink);
+  }
+
+  // Image licence details are kept in a separate page, not displayed beneath images.
   if (journalFooter && !journalFooter.querySelector('a[href="/image-credits/"]')) {
     const creditsLink = document.createElement("a");
     creditsLink.href = "/image-credits/";
