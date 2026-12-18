@@ -386,7 +386,8 @@ def main():
         migration_content = migration.read_text(encoding="utf-8")
         for marker in ("assign_reviewers_as_admin", "record_editorial_decision_as_admin",
                        "reviewer_total < 2", "conflict_free_confirmed is true",
-                       "finalize_published_article_as_admin", "register_manuscript_version_as_author"):
+                       "finalize_published_article_as_admin", "register_manuscript_version_as_author",
+                       "manuscript_versions_one_current_idx", "ranked_versions"):
             if marker not in migration_content:
                 failures.append(f"editorial migration: missing hardening rule: {marker}")
     else:
@@ -434,7 +435,8 @@ def main():
                 failures.append(f"editorial migration: missing author declaration migration step: {marker}")
     if schema_file.is_file():
         schema_for_workflow = schema_file.read_text(encoding="utf-8")
-        if "assign_reviewers_as_admin" not in schema_for_workflow or "reviewer_total < 2" not in schema_for_workflow:
+        if ("assign_reviewers_as_admin" not in schema_for_workflow or "reviewer_total < 2" not in schema_for_workflow
+                or "manuscript_versions_one_current_idx" not in schema_for_workflow):
             failures.append("supabase/schema.sql: fresh-install schema does not contain the same two-reviewer enforcement")
 
     # Public policy pages must be discoverable, complete and explicit about
