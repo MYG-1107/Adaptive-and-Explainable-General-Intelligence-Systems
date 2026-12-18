@@ -87,7 +87,7 @@ def build_deposit(data: dict) -> bytes:
         f"{{{CROSSREF_NS}}}doi_batch",
         {
             "version": "5.4.0",
-            f"{{{XSI_NS}}}schemaLocation": f"{CROSSREF_NS} https://www.crossref.org/schemas/crossref5.4.0.xsd"
+            f"{{{XSI_NS}}}schemaLocation": f"{CROSSREF_NS} http://www.crossref.org/schema/deposit/crossref5.4.0.xsd"
         }
     )
     head = add(root, "head", None)
