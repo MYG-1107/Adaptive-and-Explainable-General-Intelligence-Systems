@@ -43,7 +43,9 @@ Deno.serve(async (request) => {
       const { error } = await admin.from("profiles").update({
         role: approved ? "editorial_board" : "editorial_applicant",
         approval_status: approved ? "approved" : "rejected",
-        public_profile: approved
+        // Approval to serve is not consent to publish personal profile information.
+        // Public listing requires a separately recorded, explicit opt-in.
+        public_profile: false
       }).eq("id", profileId);
       if (error) return reply({ error: error.message }, 400);
       return reply({ success: true });
