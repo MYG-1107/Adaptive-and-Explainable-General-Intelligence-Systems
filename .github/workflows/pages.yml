@@ -27,17 +27,32 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Prepare isolated Pages artifact
+        run: |
+          mkdir -p _site
+          rsync -a --delete --exclude='.git' --exclude='.github' --exclude='_site' ./ _site/
       - name: Validate required static files
         run: |
-          test -f index.html
-          test -f portal.html
-          test -f CNAME
-          test -f supabase/schema.sql
-          grep -q "aegis.siteracademynorge.no" CNAME
+          test -f _site/index.html
+          test -f _site/portal.html
+          test -f _site/CNAME
+          test -f _site/supabase/schema.sql
+          grep -q "aegis.siteracademynorge.no" _site/CNAME
+      - name: Inject public Supabase browser configuration
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: python scripts/render-public-config.py _site/assets/js/config.js
+      - name: Verify no private credentials entered the Pages artifact
+        run: |
+          if grep -R -E 'SUPABASE_SERVICE_ROLE_KEY|RESEND_API_KEY|PDF_SECURITY_SERVICE_TOKEN' _site/assets/js; then
+            echo "Private server credentials must never be included in the browser artifact."
+            exit 1
+          fi
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
   deploy:
     environment:
       name: github-pages
