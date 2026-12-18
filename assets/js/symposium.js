@@ -8,9 +8,11 @@ document.addEventListener("DOMContentLoaded",()=>{
     nav.addEventListener("click",event=>{if(event.target.closest("a"))close()});
     document.addEventListener("keydown",event=>{if(event.key==="Escape"&&nav.classList.contains("is-open")){close();toggle.focus()}});
     document.addEventListener("click",event=>{if(nav.classList.contains("is-open")&&!nav.contains(event.target)&&!toggle.contains(event.target))close()});
-    const resetAtDesktop=()=>{if(!mobileMenu.matches)close()};
+    const resetAtDesktop=()=>{if(window.innerWidth>960)close()};
+    // Listen to both signals: resize is the reliable fallback for browsers/webviews
+    // that do not dispatch MediaQueryList change events consistently.
+    window.addEventListener("resize",resetAtDesktop,{passive:true});
     if(mobileMenu.addEventListener)mobileMenu.addEventListener("change",resetAtDesktop);
-    else window.addEventListener("resize",resetAtDesktop,{passive:true});
     document.querySelectorAll(".s-nav a").forEach(link=>{const path=new URL(link.href,location.origin).pathname.replace(/\/$/,"");if(path===location.pathname.replace(/\/$/,""))link.setAttribute("aria-current","page")});
   }
 
