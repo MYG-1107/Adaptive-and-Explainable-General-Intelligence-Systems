@@ -1,0 +1,20 @@
+{
+  "manuscript_id": "REPLACE_WITH_MANUSCRIPT_UUID",
+  "version_id": "REPLACE_WITH_CURRENT_VERSION_UUID",
+  "title": "REPLACE_WITH_APPROVED_ARTICLE_TITLE",
+  "authors": [
+    { "name": "REPLACE_WITH_AUTHOR_ONE" },
+    { "name": "REPLACE_WITH_AUTHOR_TWO" }
+  ],
+  "affiliations": "REPLACE_WITH_APPROVED_AFFILIATIONS",
+  "abstract": "REPLACE_WITH_FINAL_APPROVED_ABSTRACT",
+  "keywords": ["keyword one", "keyword two", "keyword three"],
+  "volume_number": 1,
+  "issue_number": 1,
+  "volume_slug": "v1i1",
+  "article_slug": "approved-article-url-slug",
+  "publication_date": "2026-12-18",
+  "first_page": "1",
+  "last_page": "12",
+  "doi": ""
+}
