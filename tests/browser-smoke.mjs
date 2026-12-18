@@ -1,0 +1,161 @@
+import { chromium } from "playwright";
+import { spawn } from "node:child_process";
+
+const port = 4173;
+const base = `http://127.0.0.1:${port}`;
+const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], {
+  stdio: "ignore"
+});
+
+const routes = [
+  "/", "/aims-scope/", "/archives/", "/calls-for-papers/", "/conference-management/",
+  "/contact/", "/editorial-application-received/", "/editorial-board/", "/editorial-workflow/",
+  "/first-symposium-2027/", "/first-symposium-2027/call-for-papers/",
+  "/first-symposium-2027/committee/", "/first-symposium-2027/contact/",
+  "/first-symposium-2027/important-dates/", "/first-symposium-2027/institutions/",
+  "/first-symposium-2027/presentation/", "/first-symposium-2027/programme/",
+  "/first-symposium-2027/publication/", "/first-symposium-2027/review/",
+  "/first-symposium-2027/submission/", "/first-symposium-2027/tracks/",
+  "/guidelines/", "/image-credits/", "/institution-registration/", "/notifications/",
+  "/open-access/", "/peer-review/", "/portal/", "/publication-ethics/",
+  "/publication-workflow/", "/submission-process/", "/submission-system/",
+  "/system-capabilities/", "/404.html"
+];
+
+const failures = [];
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function waitForServer() {
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    try {
+      const response = await fetch(base);
+      if (response.ok) return;
+    } catch {
+      // The local server may need a moment to bind its port.
+    }
+    await sleep(250);
+  }
+  throw new Error("The local static server did not start.");
+}
+
+async function stubExternalServices(context) {
+  await context.route("https://commons.wikimedia.org/**", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ query: { pages: [] } })
+  }));
+  await context.route(/^https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2\/\+esm(?:\?.*)?$/, (route) => route.fulfill({
+    status: 200,
+    contentType: "application/javascript",
+    headers: { "access-control-allow-origin": "*" },
+    body: "export function createClient(){throw new Error('Supabase must not initialise while the site uses placeholder configuration');}"
+  }));
+}
+
+async function run() {
+  await waitForServer();
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const viewport of [
+      { width: 1365, height: 900, label: "desktop" },
+      { width: 390, height: 844, label: "mobile" }
+    ]) {
+      const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+      await stubExternalServices(context);
+      const page = await context.newPage();
+      const localFailures = [];
+      const runtimeErrors = [];
+
+      page.on("pageerror", (error) => runtimeErrors.push(error.message));
+      page.on("console", (message) => {
+        if (message.type() === "error") runtimeErrors.push(message.text());
+      });
+      page.on("response", (response) => {
+        if (response.url().startsWith(base) && response.status() >= 400) {
+          localFailures.push(`${response.status()} ${response.url()}`);
+        }
+      });
+
+      for (const route of routes) {
+        await page.goto(base + route, { waitUntil: "domcontentloaded" });
+        await page.waitForTimeout(40);
+
+        const title = await page.title();
+        const headingCount = await page.locator("h1").count();
+        if (!title.trim()) failures.push(`${viewport.label} ${route}: title is empty`);
+        if (headingCount !== 1) failures.push(`${viewport.label} ${route}: expected one H1, found ${headingCount}`);
+
+        const dimensions = await page.evaluate(() => ({
+          viewport: document.documentElement.clientWidth,
+          document: document.documentElement.scrollWidth,
+          body: document.body.scrollWidth
+        }));
+        if (dimensions.document > dimensions.viewport + 1 || dimensions.body > dimensions.viewport + 1) {
+          failures.push(`${viewport.label} ${route}: horizontal overflow (viewport ${dimensions.viewport}px, document ${dimensions.document}px, body ${dimensions.body}px)`);
+        }
+
+        const missingBrand = await page.locator(".brand-logo,.s-brand img").count();
+        if (missingBrand) {
+          const loaded = await page.locator(".brand-logo,.s-brand img").first().evaluate((img) => img.complete && img.naturalWidth > 0);
+          if (!loaded) failures.push(`${viewport.label} ${route}: header wordmark did not load`);
+        }
+      }
+
+      if (localFailures.length) failures.push(...localFailures.map((item) => `${viewport.label}: ${item}`));
+      if (runtimeErrors.length) failures.push(...runtimeErrors.map((item) => `${viewport.label}: browser runtime error: ${item}`));
+
+      if (viewport.label === "mobile") {
+        await page.goto(base + "/", { waitUntil: "domcontentloaded" });
+        const journalToggle = page.locator(".nav-toggle");
+        await journalToggle.click();
+        if (await journalToggle.getAttribute("aria-expanded") !== "true" || !(await page.locator("#primary-nav").evaluate((n) => n.classList.contains("is-open")))) {
+          failures.push("mobile journal navigation did not open or update aria-expanded");
+        }
+        await page.keyboard.press("Escape");
+        if (await journalToggle.getAttribute("aria-expanded") !== "false") failures.push("Escape did not close the journal menu");
+
+        await page.goto(base + "/first-symposium-2027/", { waitUntil: "domcontentloaded" });
+        const symposiumToggle = page.locator(".s-toggle");
+        await symposiumToggle.click();
+        if (await symposiumToggle.getAttribute("aria-expanded") !== "true" || !(await page.locator(".s-nav").evaluate((n) => n.classList.contains("is-open")))) {
+          failures.push("mobile symposium navigation did not open or update aria-expanded");
+        }
+        await page.setViewportSize({ width: 1365, height: 900 });
+        if (await symposiumToggle.getAttribute("aria-expanded") !== "false" || await page.locator(".s-nav").evaluate((n) => n.classList.contains("is-open"))) {
+          failures.push("symposium navigation did not close when resizing to desktop");
+        }
+        await page.setViewportSize({ width: 390, height: 844 });
+        if (await page.locator(".s-nav").evaluate((n) => n.classList.contains("is-open"))) {
+          failures.push("symposium menu reopened unexpectedly after returning to mobile");
+        }
+
+        await page.goto(base + "/portal/", { waitUntil: "domcontentloaded" });
+        await page.locator("#configuration-notice").waitFor({ state: "visible", timeout: 5000 });
+        const applicationRecipient = await page.locator("#editorial-signup-form").getAttribute("action");
+        if (applicationRecipient !== "https://formsubmit.co/service@siteracademynorge.no") {
+          failures.push("editorial application form recipient is not the configured SITER Academy address");
+        }
+      }
+
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+try {
+  await run();
+} catch (error) {
+  failures.push(error.stack || error.message);
+} finally {
+  server.kill("SIGTERM");
+}
+
+if (failures.length) {
+  console.error(`Browser smoke tests failed (${failures.length} issue(s)):`);
+  for (const failure of failures) console.error(" - " + failure);
+  process.exitCode = 1;
+} else {
+  console.log(`Browser smoke tests passed: ${routes.length} pages at desktop and mobile widths, navigation, branding, forms, and overflow checks.`);
+}
