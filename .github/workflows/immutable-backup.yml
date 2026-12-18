@@ -120,9 +120,11 @@ jobs:
           STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
           KEY="aegis/production/$STAMP/aegis-backup.tar.gz"
           RETAIN_UNTIL="$(date -u -d "+$BACKUP_RETENTION_DAYS days" +%Y-%m-%dT%H:%M:%SZ)"
+          CONTENT_MD5="$(openssl md5 -binary "$RUNNER_TEMP/aegis-backup.tar.gz" | openssl base64 -A)"
 
           aws s3api put-object \
             --bucket "$AWS_BACKUP_BUCKET" \
+            --content-md5 "$CONTENT_MD5" \
             --key "$KEY" \
             --body "$RUNNER_TEMP/aegis-backup.tar.gz" \
             --server-side-encryption AES256 \
