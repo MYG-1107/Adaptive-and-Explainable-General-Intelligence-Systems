@@ -272,7 +272,49 @@ def main():
     if "YOUR-PROJECT-REF" in config or "YOUR_SUPABASE_ANON_PUBLIC_KEY" in config:
         warnings.append("Supabase configuration is still using placeholders; authenticated portal workflows need the real public project URL/key and deployed backend.")
 
-    privacy_page = ROOT / "privacy/index.html"
+    # The journal chrome is maintained consistently on every public journal route.
+    expected_journal_nav = [
+        "/aims-scope/", "/editorial-board/", "/guidelines/", "/archives/",
+        "/submission-system/", "/portal/", "/contact/"
+    ]
+    journal_pages = [
+        page for page in pages
+        if not page.relative_to(ROOT).as_posix().startswith("first-symposium-2027/")
+        and page.relative_to(ROOT).as_posix() not in LEGACY_REDIRECTS
+        and page.relative_to(ROOT).as_posix() not in {TEMPLATE, "404.html"}
+    ]
+    for page in journal_pages:
+        relative = page.relative_to(ROOT).as_posix()
+        content = page.read_text(encoding="utf-8")
+        header_match = re.search(
+            r'<header\\b(?=[^>]*class=["\'][^"\']*\\bsite-header\\b[^"\']*["\'])[^>]*>(.*?)</header>',
+            content, flags=re.I | re.S
+        )
+        footer_match = re.search(
+            r'<footer\\b(?=[^>]*class=["\'][^"\']*\\bsite-footer\\b[^"\']*["\'])[^>]*>(.*?)</footer>',
+            content, flags=re.I | re.S
+        )
+        if not header_match:
+            failures.append(f"{relative}: missing shared journal header")
+        else:
+            nav_match = re.search(r'<nav\\b[^>]*id=["\']primary-nav["\'][^>]*>(.*?)</nav>', header_match.group(1), flags=re.I | re.S)
+            nav_links = re.findall(r'<a\\b[^>]*href=["\']([^"\']+)["\']', nav_match.group(1), flags=re.I) if nav_match else []
+            if nav_links != expected_journal_nav:
+                failures.append(f"{relative}: journal navigation is not the standard seven-link menu")
+            if not re.search(r'aria-controls=["\']primary-nav["\']', header_match.group(1)):
+                failures.append(f"{relative}: mobile navigation toggle does not control primary-nav")
+        if not footer_match:
+            failures.append(f"{relative}: missing shared journal footer")
+        else:
+            footer = footer_match.group(1)
+            columns = re.findall(r'class=["\']footer-grid-column\\b', footer)
+            if len(columns) != 4:
+                failures.append(f"{relative}: footer must contain exactly four consistent content columns")
+            for href in ("/privacy/", "/image-credits/", "/portal/", "#top"):
+                if f'href="{href}"' not in footer and f"href='{href}'" not in footer:
+                    failures.append(f"{relative}: shared footer is missing {href}")
+
+        privacy_page = ROOT / "privacy/index.html"
     if not privacy_page.is_file():
         failures.append("privacy/index.html: missing public privacy and data-protection notice")
     else:
