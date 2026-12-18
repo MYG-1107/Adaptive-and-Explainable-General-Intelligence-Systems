@@ -28,6 +28,17 @@ where mv.id = ranked_versions.id
 create unique index if not exists manuscript_versions_one_current_idx
   on public.manuscript_versions(manuscript_id) where is_current = true;
 
+-- Authors may clean up only unregistered orphan uploads; a recorded manuscript
+-- version cannot be deleted by its owner, preserving reviewer access and audit history.
+drop policy if exists "manuscript_pdf_owner_delete" on storage.objects;
+create policy "manuscript_pdf_owner_delete" on storage.objects for delete to authenticated
+using (
+  bucket_id='manuscripts'
+  and (storage.foldername(name))[1]=auth.uid()::text
+  and public.owns_manuscript(((storage.foldername(name))[2])::uuid)
+  and not exists(select 1 from public.manuscript_versions v where v.storage_path=name)
+);
+
 -- Keep author declarations in the private editorial record, separate from the
 -- reviewer-facing manuscript table used for double-blind assessment.
 alter table public.manuscript_private_details
