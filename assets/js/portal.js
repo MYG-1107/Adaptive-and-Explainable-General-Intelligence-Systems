@@ -116,11 +116,17 @@ async function boot() {
 
   byId("reset-form")?.addEventListener("submit", async (event) => {
     event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector("button[type=submit]");
+    button.disabled = true;
+    message(byId("portal-message"), "Requesting a password-reset link…");
     try {
       await requestPasswordReset(byId("reset-email").value.trim());
-      message(byId("portal-message"), "If the account exists, a password-reset email has been sent.", "success");
+      message(byId("portal-message"), "If the account exists, a password-reset email has been sent. Open the link in that email to choose a new password.", "success");
     } catch (error) {
       message(byId("portal-message"), error.message || "Unable to send reset email.", "error");
+    } finally {
+      button.disabled = false;
     }
   });
 
@@ -128,6 +134,98 @@ async function boot() {
     try { await signOut(); window.location.reload(); }
     catch (error) { message(byId("portal-message"), error.message || "Sign-out failed.", "error"); }
   });
+
+  if (params.get("mode") === "reset-password") {
+    if (!isSupabaseConfigured) {
+      message(byId("portal-message"), "Supabase is not configured. Password recovery is unavailable until the journal backend has been activated.", "error");
+      return;
+    }
+
+    show(byId("auth-area"), false);
+    const panel = document.createElement("section");
+    panel.className = "panel";
+    panel.setAttribute("aria-labelledby", "reset-password-title");
+
+    const heading = document.createElement("h2");
+    heading.id = "reset-password-title";
+    heading.textContent = "Choose a new password";
+    const intro = document.createElement("p");
+    intro.className = "subtle";
+    intro.textContent = "Use a new password of at least 10 characters. You will be asked to sign in after it is updated.";
+
+    const form = document.createElement("form");
+    form.className = "form-stack";
+    const passwordField = document.createElement("div");
+    passwordField.className = "field";
+    const passwordLabel = document.createElement("label");
+    passwordLabel.htmlFor = "recovery-password";
+    passwordLabel.textContent = "New password (minimum 10 characters)";
+    const passwordInput = document.createElement("input");
+    passwordInput.id = "recovery-password";
+    passwordInput.type = "password";
+    passwordInput.minLength = 10;
+    passwordInput.required = true;
+    passwordInput.autocomplete = "new-password";
+
+    const confirmField = document.createElement("div");
+    confirmField.className = "field";
+    const confirmLabel = document.createElement("label");
+    confirmLabel.htmlFor = "recovery-password-confirm";
+    confirmLabel.textContent = "Confirm new password";
+    const confirmInput = document.createElement("input");
+    confirmInput.id = "recovery-password-confirm";
+    confirmInput.type = "password";
+    confirmInput.minLength = 10;
+    confirmInput.required = true;
+    confirmInput.autocomplete = "new-password";
+
+    const submit = document.createElement("button");
+    submit.className = "button button-primary";
+    submit.type = "submit";
+    submit.textContent = "Update password";
+    passwordField.append(passwordLabel, passwordInput);
+    confirmField.append(confirmLabel, confirmInput);
+    form.append(passwordField, confirmField, submit);
+    panel.append(heading, intro, form);
+    byId("dashboard-area").before(panel);
+
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      if (!data.session) {
+        throw new Error("This password-reset link has expired or has already been used. Request a new link and try again.");
+      }
+    } catch (error) {
+      message(byId("portal-message"), error.message || "The password-reset link could not be verified.", "error");
+      panel.remove();
+      show(byId("auth-area"), true);
+      return;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (passwordInput.value !== confirmInput.value) {
+        confirmInput.focus();
+        message(byId("portal-message"), "The passwords do not match. Enter the same password in both fields.", "error");
+        return;
+      }
+      submit.disabled = true;
+      message(byId("portal-message"), "Updating your password…");
+      try {
+        const { error } = await supabase.auth.updateUser({ password: passwordInput.value });
+        if (error) throw error;
+        try { await signOut(); } catch { /* Password update has already succeeded. */ }
+        panel.remove();
+        show(byId("auth-area"), true);
+        window.history.replaceState({}, "", "/portal/");
+        message(byId("portal-message"), "Your password has been updated. Sign in with your new password.", "success");
+      } catch (error) {
+        message(byId("portal-message"), error.message || "Your password could not be updated. Request a new reset link and try again.", "error");
+        submit.disabled = false;
+      }
+    });
+    return;
+  }
 
   if (params.get("mode") === "set-password") {
     if (!isSupabaseConfigured) {
