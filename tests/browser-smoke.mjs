@@ -48,7 +48,7 @@ async function stubExternalServices(context) {
     status: 200,
     contentType: "application/javascript",
     headers: { "access-control-allow-origin": "*" },
-    body: "export function createClient(){throw new Error('Supabase must not initialise while the site uses placeholder configuration');}"
+    body: "export function createClient(){throw new Error('Supabase should not initialise when placeholder settings are used');}"
   }));
 }
 
@@ -94,9 +94,9 @@ async function run() {
           failures.push(`${viewport.label} ${route}: horizontal overflow (viewport ${dimensions.viewport}px, document ${dimensions.document}px, body ${dimensions.body}px)`);
         }
 
-        const missingBrand = await page.locator(".brand-logo,.s-brand img").count();
-        if (missingBrand) {
-          const loaded = await page.locator(".brand-logo,.s-brand img").first().evaluate((img) => img.complete && img.naturalWidth > 0);
+        const logo = page.locator(".brand-logo,.s-brand img").first();
+        if (await logo.count()) {
+          const loaded = await logo.evaluate((img) => img.complete && img.naturalWidth > 0);
           if (!loaded) failures.push(`${viewport.label} ${route}: header wordmark did not load`);
         }
       }

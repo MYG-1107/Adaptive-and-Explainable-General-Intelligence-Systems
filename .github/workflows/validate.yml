@@ -261,3 +261,17 @@ jobs:
               raise SystemExit("Do not over-restrict Commons search to bitmap-only file results.")
           print("AEGIS static files and basic HTML/CSS/schema checks passed.")
           PY
+
+
+      - name: Run repository-wide static site audit
+        run: python tests/site-audit.py
+      - name: Set up Node.js for browser smoke tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright browser test runtime
+        run: npm install --no-save --no-package-lock playwright@1.66.0
+      - name: Install Chromium for layout checks
+        run: npx playwright install --with-deps chromium
+      - name: Run desktop and mobile browser smoke tests
+        run: node tests/browser-smoke.mjs
