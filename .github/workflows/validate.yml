@@ -47,7 +47,19 @@ jobs:
               "assets/css/style.css", "assets/js/config.js",
               "assets/js/auth.js", "assets/js/public-data.js",
               "assets/js/author.js", "assets/js/reviewer.js",
-              "assets/js/admin.js", "supabase/schema.sql",
+              "assets/js/admin.js", "supabase/schema.sql", "supabase/config.toml",
+              "supabase/migrations/20261218000000_baseline.sql",
+              "supabase/migrations/20261218130000_production_readiness.sql",
+              "supabase/migrations/20261218140000_notification_queue_claims.sql",
+              "supabase/migrations/20261218150000_reviewer_coi_declarations.sql",
+              "supabase/functions/_shared/cors.ts",
+              "supabase/functions/scan-manuscript/index.ts",
+              "supabase/functions/process-notification-queue/index.ts",
+              "services/pdf-security/app.py", "services/pdf-security/test_app.py",
+              "services/pdf-security/Dockerfile", "services/pdf-security/requirements.txt",
+              "services/pdf-security/start.sh", "render.yaml",
+              "scripts/create-article-page.py", "scripts/render-public-config.py",
+              "tests/test_article_generator.py",
               "volumes/v1i1/article-template.html", "editorial-application-received/index.html",
               "assets/css/symposium.css", "assets/js/symposium.js",
               "first-symposium-2027/index.html",
@@ -268,6 +280,23 @@ jobs:
 
       - name: Run repository-wide static site audit
         run: python tests/site-audit.py
+      - name: Run publication and PDF security unit tests
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r services/pdf-security/requirements.txt
+          python -m unittest discover -s services/pdf-security -p "test_*.py" -v
+          python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Set up Deno for Edge Function type checks
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase Edge Functions
+        run: |
+          deno check supabase/functions/admin-create-reviewer/index.ts
+          deno check supabase/functions/admin-manage/index.ts
+          deno check supabase/functions/editorial-decision/index.ts
+          deno check supabase/functions/scan-manuscript/index.ts
+          deno check supabase/functions/process-notification-queue/index.ts
       - name: Set up Node.js for browser smoke tests
         uses: actions/setup-node@v4
         with:
