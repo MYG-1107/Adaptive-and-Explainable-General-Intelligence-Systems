@@ -40,7 +40,10 @@ Deno.serve(async (request) => {
 
   const { data: manuscript, error: manuscriptError } = await admin.from("manuscripts")
     .select("id,status").eq("id", manuscriptId).single();
-  if (manuscriptError || !manuscript || manuscript.status === "Published") return reply({ error: "Manuscript is unavailable for a new editorial decision." }, 404);
+  if (manuscriptError || !manuscript) return reply({ error: "Manuscript was not found." }, 404);
+  if (manuscript.status !== "Under Review") {
+    return reply({ error: "A final editorial decision can be recorded only after the manuscript has entered the review stage." }, 409);
+  }
   const { data: assignments, error: assignmentError } = await admin.from("reviewer_assignments")
     .select("reviewer_id,round_number").eq("manuscript_id", manuscriptId);
   if (assignmentError || !assignments?.length) return reply({ error: "At least one reviewer must be assigned before an editorial decision." }, 409);
@@ -48,8 +51,9 @@ Deno.serve(async (request) => {
   const currentAssignments = assignments.filter((item) => item.round_number === currentRound);
   const { data: submittedReviews, error: reviewsError } = await admin.from("reviews")
     .select("reviewer_id").eq("manuscript_id", manuscriptId).eq("round_number", currentRound);
-  if (reviewsError || (submittedReviews || []).length < currentAssignments.length) {
-    return reply({ error: "Wait until all reviewers assigned in the current round have submitted their reviews." }, 409);
+  const submittedReviewerIds = new Set((submittedReviews || []).map((item) => item.reviewer_id));
+  if (reviewsError || currentAssignments.some((item) => !submittedReviewerIds.has(item.reviewer_id))) {
+    return reply({ error: "Wait until every reviewer assigned in the current round has submitted their review." }, 409);
   }
 
   const { data: privateDetails, error: detailError } = await admin.from("manuscript_private_details")
