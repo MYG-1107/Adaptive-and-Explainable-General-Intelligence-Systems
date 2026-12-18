@@ -11,6 +11,23 @@ begin
 end;
 $migration$;
 
+-- Normalise historical current-version flags before enforcing the one-current-version invariant.
+with ranked_versions as (
+  select id,
+         row_number() over (
+           partition by manuscript_id
+           order by is_current desc, version_number desc, created_at desc, id desc
+         ) as version_rank
+  from public.manuscript_versions
+)
+update public.manuscript_versions mv
+set is_current = (ranked_versions.version_rank = 1)
+from ranked_versions
+where mv.id = ranked_versions.id
+  and mv.is_current is distinct from (ranked_versions.version_rank = 1);
+create unique index if not exists manuscript_versions_one_current_idx
+  on public.manuscript_versions(manuscript_id) where is_current = true;
+
 -- Keep author declarations in the private editorial record, separate from the
 -- reviewer-facing manuscript table used for double-blind assessment.
 alter table public.manuscript_private_details
