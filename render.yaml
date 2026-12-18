@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: aegis-pdf-security
+    runtime: docker
+    rootDir: services/pdf-security
+    plan: starter
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: PDF_SCANNER_TOKEN
+        generateValue: true
