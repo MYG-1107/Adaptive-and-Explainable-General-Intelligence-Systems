@@ -9,7 +9,7 @@ const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "1
 
 const routes = [
   "/", "/aims-scope/", "/archives/", "/calls-for-papers/", "/conference-management/",
-  "/contact/", "/editorial-application-received/", "/editorial-board/", "/editorial-workflow/",
+  "/contact/", "/privacy/", "/editorial-application-received/", "/editorial-board/", "/editorial-workflow/",
   "/first-symposium-2027/", "/first-symposium-2027/call-for-papers/",
   "/first-symposium-2027/committee/", "/first-symposium-2027/contact/",
   "/first-symposium-2027/important-dates/", "/first-symposium-2027/institutions/",
@@ -146,6 +146,42 @@ async function run() {
 
       await context.close();
     }
+
+    // Exercise the reset-password route with an isolated, deterministic Supabase Auth stub.
+    const resetContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await resetContext.route("**/assets/js/config.js", (route) => route.fulfill({
+      status: 200,
+      contentType: "application/javascript",
+      body: `
+        export const isSupabaseConfigured = true;
+        export const supabase = {
+          auth: {
+            getSession: async () => ({ data: { session: { user: { id: "test-user" } } }, error: null }),
+            updateUser: async ({ password }) => {
+              globalThis.__aegisTestPassword = password;
+              return { error: null };
+            },
+            signOut: async () => ({ error: null }),
+            getUser: async () => ({ data: { user: null }, error: null })
+          }
+        };
+      `
+    }));
+    const resetPage = await resetContext.newPage();
+    const resetErrors = [];
+    resetPage.on("pageerror", (error) => resetErrors.push(error.message));
+    await resetPage.goto(base + "/portal/?mode=reset-password", { waitUntil: "domcontentloaded" });
+    await resetPage.getByRole("heading", { name: "Choose a new password" }).waitFor({ state: "visible" });
+    await resetPage.locator("#recovery-password").fill("Aegis-New-Test-Password-2026");
+    await resetPage.locator("#recovery-password-confirm").fill("Aegis-New-Test-Password-2026");
+    await resetPage.getByRole("button", { name: "Update password" }).click();
+    await resetPage.getByRole("heading", { name: "Sign in" }).waitFor({ state: "visible" });
+    const resetMessage = await resetPage.locator("#portal-message").textContent();
+    const passwordUpdated = await resetPage.evaluate(() => globalThis.__aegisTestPassword === "Aegis-New-Test-Password-2026");
+    if (!passwordUpdated) failures.push("password recovery did not call Supabase Auth with the confirmed new password");
+    if (!resetMessage?.includes("Your password has been updated")) failures.push("password recovery did not show the success message");
+    if (resetErrors.length) failures.push(...resetErrors.map((error) => "password recovery browser error: " + error));
+    await resetContext.close();
   } finally {
     await browser.close();
   }
