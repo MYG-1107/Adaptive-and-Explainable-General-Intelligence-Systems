@@ -70,7 +70,12 @@ Deno.serve(async (request) => {
       const portalUrl = String(payload.portal_url || "https://aegis.siteracademynorge.no/portal/");
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
-        headers: { Authorization: "Bearer " + resendKey, "Content-Type": "application/json" },
+        headers: {
+          Authorization: "Bearer " + resendKey,
+          "Content-Type": "application/json",
+          // Queue row UUID remains the idempotency key across retries, avoiding duplicate author email.
+          "Idempotency-Key": item.id
+        },
         body: JSON.stringify({
           from,
           to: [item.recipient_email],
