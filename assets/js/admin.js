@@ -96,7 +96,7 @@ async function loadManuscripts() {
   const target = document.getElementById("admin-manuscripts");
   const [{ data: manuscripts, error }, { data: reviewers, error: reviewerError }, { data: issues, error: issueError }] = await Promise.all([
     supabase.from("manuscripts").select("id,title,status,submitted_at,keywords").order("submitted_at", { ascending: false }),
-    supabase.from("profiles").select("id,full_name,email,expertise_keywords").eq("role", "reviewer").order("full_name"),
+    supabase.from("profiles").select("id,full_name,email,expertise_keywords").eq("role", "reviewer").eq("approval_status", "approved").order("full_name"),
     supabase.from("issues").select("id,issue_number,issue_title,volume_id,volumes(volume_number,volume_title)").order("issue_number")
   ]);
   if (error) throw error;
@@ -227,7 +227,7 @@ async function loadManuscripts() {
       publishForm.addEventListener("submit", async (event) => {
         event.preventDefault(); publish.disabled = true;
         try {
-          const { data: versions, error: versionError } = await supabase.from("manuscript_versions").select("id").eq("manuscript_id",paper.id).order("version_number",{ascending:false}).limit(1);
+          const { data: versions, error: versionError } = await supabase.from("manuscript_versions").select("id").eq("manuscript_id",paper.id).eq("is_current",true).limit(1);
           if (versionError) throw versionError;
           if (!versions?.[0]) throw new Error("No uploaded manuscript PDF was found.");
           const [firstPage,lastPage] = pages.value.split(/[–-]/).map((s)=>s.trim());
