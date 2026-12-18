@@ -15,7 +15,8 @@ import sys
 import xml.etree.ElementTree as ET
 from datetime import date
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlencode, urlparse
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "volumes/v1i1/article-template.html"
@@ -219,10 +220,55 @@ def activate_article(destination: Path, staged_html: str) -> str:
     return landing_url
 
 
+def verify_published_record(supabase_url: str, anon_key: str, destination: Path, staged_html: str) -> None:
+    if not anon_key or "YOUR_" in anon_key or len(anon_key) < 30:
+        raise ValueError("Set SUPABASE_ANON_KEY to the public project key before article activation.")
+    pdf_match = re.search(r'data-aegis-pdf-url="([^"]+)"', staged_html)
+    if not pdf_match:
+        raise ValueError("Staged article does not identify its exact immutable PDF URL.")
+    pdf_url = pdf_match.group(1)
+    marker = "/storage/v1/object/public/published-papers/"
+    if marker not in pdf_url:
+        raise ValueError("Article PDF URL is not in the public published-papers bucket.")
+    pdf_path = pdf_url.split(marker, 1)[1]
+    landing_path = destination.parent.relative_to(ROOT).as_posix().rstrip("/") + "/"
+
+    query = urlencode({
+        "landing_path": "eq." + landing_path,
+        "pdf_path": "eq." + pdf_path,
+        "is_published": "eq.true",
+        "select": "id,landing_path,pdf_path,is_published"
+    })
+    request = Request(
+        supabase_url.rstrip("/") + "/rest/v1/published_articles?" + query,
+        headers={"apikey": anon_key, "Authorization": "Bearer " + anon_key, "Accept": "application/json"}
+    )
+    try:
+        with urlopen(request, timeout=15) as response:
+            rows = json.loads(response.read().decode("utf-8"))
+    except Exception as error:
+        raise ValueError("Supabase did not confirm a public publication record. The article remains hidden.") from error
+
+    if not isinstance(rows, list) or len(rows) != 1:
+        raise ValueError("No single published database record matches this article landing page and PDF path.")
+    row = rows[0]
+    if row.get("landing_path") != landing_path or row.get("pdf_path") != pdf_path or row.get("is_published") is not True:
+        raise ValueError("The Supabase publication record does not match the staged article metadata.")
+
+    pdf_request = Request(pdf_url, method="HEAD")
+    try:
+        with urlopen(pdf_request, timeout=15) as response:
+            if response.status != 200 or "application/pdf" not in response.headers.get("Content-Type", ""):
+                raise ValueError("The public PDF URL is not returning an application/pdf response.")
+    except Exception as error:
+        raise ValueError("The immutable public PDF is not reachable. The article remains hidden.") from error
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path, help="JSON publication metadata manifest approved by the editorial office.")
     parser.add_argument("--supabase-url", default=os.environ.get("SUPABASE_URL", ""))
+    parser.add_argument("--supabase-anon-key", default=os.environ.get("SUPABASE_ANON_KEY", ""))
     parser.add_argument("--template", type=Path, default=TEMPLATE)
     parser.add_argument("--activate", action="store_true",
                         help="Reveal the staged article and add it to sitemap.xml after the publication transaction succeeds.")
@@ -235,8 +281,9 @@ def main() -> int:
         )
         if args.activate:
             staged_html = destination.read_text(encoding="utf-8")
+            verify_published_record(args.supabase_url, args.supabase_anon_key, destination, staged_html)
             landing_url = activate_article(destination, staged_html)
-            print(f"Activated {landing_url} and added it to sitemap.xml.")
+            print(f"Verified published record and public PDF; activated {landing_url} and added it to sitemap.xml.")
             print("Commit the activated article page and sitemap update through a pull request.")
         else:
             destination.parent.mkdir(parents=True, exist_ok=True)
