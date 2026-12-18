@@ -111,7 +111,7 @@ async function run() {
           const navLinks = [...(nav?.querySelectorAll("a[href]") || [])].map((link) => link.getAttribute("href"));
           const footerLinks = [...(footerGrid?.querySelectorAll("a[href]") || [])].map((link) => link.getAttribute("href"));
           const gridColumns = footerGrid
-            ? getComputedStyle(footerGrid).gridTemplateColumns.trim().split(/\\s+/).length
+            ? getComputedStyle(footerGrid).gridTemplateColumns.trim().split(/\s+/).length
             : 0;
           const brandRight = brand?.getBoundingClientRect().right || 0;
           const navLeft = nav?.getBoundingClientRect().left || 0;
@@ -146,7 +146,7 @@ async function run() {
             ["Back to top", journalChrome.hasBackToTop]
           ]) if (!present) failures.push(`${viewport.label} ${route}: footer is missing ${label}`);
           if (viewport.label === "desktop") {
-            if (journalChrome.navDisplay !== "flex" || journalChrome.toggleDisplay === "none") {
+            if (journalChrome.navDisplay !== "flex" || journalChrome.toggleDisplay !== "none") {
               failures.push(`${viewport.label} ${route}: desktop navigation is not visible or mobile toggle is showing`);
             }
             if (journalChrome.brandRight >= journalChrome.navLeft) {
