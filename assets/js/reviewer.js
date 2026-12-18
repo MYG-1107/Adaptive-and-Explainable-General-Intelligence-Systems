@@ -86,6 +86,7 @@ async function renderAssigned(user) {
       <div class="field"><label for="${reviewPrefix}-methodology">Methodology (1–5)</label><select id="${reviewPrefix}-methodology" name="score_methodology"><option value="">Not scored</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
       <div class="field"><label for="${reviewPrefix}-clarity">Clarity (1–5)</label><select id="${reviewPrefix}-clarity" name="score_clarity"><option value="">Not scored</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
       <div class="field"><label for="${reviewPrefix}-significance">Significance (1–5)</label><select id="${reviewPrefix}-significance" name="score_significance"><option value="">Not scored</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div class="field field-check"><label class="field-check"><input id="${reviewPrefix}-conflict" name="conflict_free_confirmed" type="checkbox" value="yes" required><span>I have considered actual, potential and perceived conflicts of interest and confirm that I can provide an impartial review. If I have a conflict, I will not submit this review and will contact the editor.</span></label></div>
       <button class="button button-primary" type="submit">Submit peer review</button>`;
     reviewForm.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -97,6 +98,7 @@ async function renderAssigned(user) {
         const { error: submitError } = await supabase.from("reviews").insert({
           manuscript_id: paper.id, reviewer_id: user.id, round_number: assignment.round_number,
           recommendation: values.get("recommendation"),
+          conflict_free_confirmed: values.get("conflict_free_confirmed") === "yes",
           confidential_comments: values.get("confidential_comments"),
           author_comments: values.get("author_comments"),
           score_originality: rating("score_originality"),
