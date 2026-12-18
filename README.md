@@ -130,6 +130,8 @@ where id = (select id from auth.users where email = 'YOUR_ADMIN_EMAIL' limit 1);
 
 Applicants use /portal/?mode=editorial-apply and submit the academic profile form. The form sends the application to service@siteracademynorge.no through FormSubmit.co. It is an email-based application only: it does not create a Supabase profile or enter a pending queue in the Editorial Portal. The editorial office reviews applications from its mailbox. FormSubmit states that submissions are retained for 30 days; review its [help information](https://formsubmit.co/help) and [documentation](https://formsubmit.co/documentation). The applicant-facing form links to the website's [Privacy & Data Protection notice](/privacy/).
 
+The application contains two distinct choices: required consent for use of the submitted information to evaluate/respond to the application, and a separate optional consent for public display of selected profile details if appointed. An appointment alone is not permission to publish a person's profile. The Supabase approval function therefore defaults `public_profile` to false; a public listing must wait until the optional consent is recorded and verified by the editorial office.
+
 This differs from the planned Supabase applicant approval flow represented in the database schema and admin Edge Function. That database-driven application flow is not connected to the current public form and should not be described as active unless a future implementation replaces the email route and is tested end to end.
 
 ### Authors
@@ -151,7 +153,7 @@ Before publishing, create the relevant volume and issue in the Admin Dashboard. 
 ## 5. GitHub Pages and custom domain
 
 1. Merge the website files into the repository's main branch.
-2. In Repository → Settings → Pages, select GitHub Actions as the build and deployment source. The workflow at .github/workflows/pages.yml publishes the repository root on pushes to main.
+2. In Repository → Settings → Pages, select GitHub Actions as the build and deployment source. The workflow at .github/workflows/pages.yml publishes the repository root on pushes to main only after the reusable validation workflow succeeds. The deployment workflow depends on the full .github/workflows/validate.yml checks, including the repository audit and desktop/mobile Playwright smoke tests.
 3. The root CNAME file contains aegis.siteracademynorge.no. At the DNS provider for siteracademynorge.no, create a CNAME record:
    - Name / Host: aegis
    - Target: MYG-1107.github.io
