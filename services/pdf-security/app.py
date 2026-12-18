@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import os
 import subprocess
 import tempfile
@@ -60,7 +61,7 @@ def sanitize_pdf(source: bytes) -> bytes:
     if not source.startswith(b"%PDF-") or b"%%EOF" not in source[-2048:]:
         raise HTTPException(status_code=422, detail="The uploaded file is not a complete PDF.")
     try:
-        with pikepdf.open(source) as pdf:
+        with pikepdf.open(io.BytesIO(source)) as pdf:
             reject_active_content(pdf)
             # Remove document information and XMP metadata that can identify an author.
             pdf.docinfo.clear()
@@ -71,7 +72,7 @@ def sanitize_pdf(source: bytes) -> bytes:
             output.seek(0)
             cleaned = output.read()
             output.close()
-        with pikepdf.open(cleaned) as verification:
+        with pikepdf.open(io.BytesIO(cleaned)) as verification:
             if "/Metadata" in verification.Root or len(verification.docinfo) != 0:
                 raise HTTPException(status_code=422, detail="PDF metadata sanitisation could not be verified.")
         return cleaned
