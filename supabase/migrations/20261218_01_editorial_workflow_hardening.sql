@@ -10,6 +10,69 @@ begin
   end if;
 end;
 $migration$;
+
+-- Keep author declarations in the private editorial record, separate from the
+-- reviewer-facing manuscript table used for double-blind assessment.
+alter table public.manuscript_private_details
+  add column if not exists funding_statement text not null default 'Not supplied in legacy submission',
+  add column if not exists competing_interests text not null default 'Not supplied in legacy submission',
+  add column if not exists ethics_statement text not null default 'Not supplied in legacy submission',
+  add column if not exists data_availability text not null default 'Not supplied in legacy submission',
+  add column if not exists ai_use_statement text not null default 'Not supplied in legacy submission',
+  add column if not exists author_contributions text not null default 'Not supplied in legacy submission';
+
+-- Replace the earlier six-argument submission RPC. New submissions must include
+-- all six declarations; legacy rows remain explicitly marked as not supplied.
+drop function if exists public.submit_manuscript(text,text,text[],text,text,text);
+create or replace function public.submit_manuscript(
+  p_title text,
+  p_abstract text,
+  p_keywords text[],
+  p_coauthors text default null,
+  p_author_orcid text default null,
+  p_author_affiliation text default null,
+  p_declarations jsonb default '{}'::jsonb
+) returns uuid language plpgsql security definer set search_path = public
+as $
+declare new_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if length(trim(coalesce(p_title,''))) < 8 then raise exception 'Please provide a descriptive manuscript title'; end if;
+  if length(trim(coalesce(p_abstract,''))) < 80 then raise exception 'Abstract must contain at least 80 characters'; end if;
+  if jsonb_typeof(coalesce(p_declarations,'{}'::jsonb)) <> 'object' then
+    raise exception 'Editorial declarations must be supplied as an object';
+  end if;
+  if length(trim(coalesce(p_declarations->>'funding_statement',''))) < 5
+     or length(trim(coalesce(p_declarations->>'competing_interests',''))) < 5
+     or length(trim(coalesce(p_declarations->>'ethics_statement',''))) < 5
+     or length(trim(coalesce(p_declarations->>'data_availability',''))) < 5
+     or length(trim(coalesce(p_declarations->>'ai_use_statement',''))) < 5
+     or length(trim(coalesce(p_declarations->>'author_contributions',''))) < 5 then
+    raise exception 'Complete every funding, conflict, ethics, data, AI-use and author-contribution declaration';
+  end if;
+  if not exists(select 1 from public.profiles where id=auth.uid() and role='author') then
+    raise exception 'Only author accounts can submit manuscripts';
+  end if;
+  insert into public.manuscripts(title,abstract,keywords,status)
+  values(trim(p_title),trim(p_abstract),coalesce(p_keywords,'{}'),'Submitted') returning id into new_id;
+  insert into public.manuscript_private_details(
+    manuscript_id,author_id,coauthors,author_orcid,author_affiliation,corresponding_email,
+    funding_statement,competing_interests,ethics_statement,data_availability,ai_use_statement,author_contributions
+  )
+  select new_id,auth.uid(),p_coauthors,p_author_orcid,p_author_affiliation,email,
+    trim(p_declarations->>'funding_statement'),
+    trim(p_declarations->>'competing_interests'),
+    trim(p_declarations->>'ethics_statement'),
+    trim(p_declarations->>'data_availability'),
+    trim(p_declarations->>'ai_use_statement'),
+    trim(p_declarations->>'author_contributions')
+  from public.profiles where id=auth.uid();
+  return new_id;
+end;
+$;
+revoke all on function public.submit_manuscript(text,text,text[],text,text,text,jsonb) from public,anon;
+grant execute on function public.submit_manuscript(text,text,text[],text,text,text,jsonb) to authenticated;
+
 drop policy if exists "reviews_insert_assigned_reviewer" on public.reviews;
 create policy "reviews_insert_assigned_reviewer" on public.reviews for insert to authenticated
 with check (
