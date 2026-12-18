@@ -213,5 +213,11 @@ document.addEventListener("DOMContentLoaded", () => {
     accessibilityLink.textContent = "Accessibility";
     standardsColumn.append(accessibilityLink);
   }
+  if (standardsColumn && !standardsColumn.querySelector('a[href="/terms/"]')) {
+    const termsLink = document.createElement("a");
+    termsLink.href = "/terms/";
+    termsLink.textContent = "Website terms of use";
+    standardsColumn.append(termsLink);
+  }
 
 });
