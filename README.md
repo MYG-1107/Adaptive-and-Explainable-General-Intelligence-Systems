@@ -144,7 +144,7 @@ There is no public reviewer registration. An administrator creates an account fr
 
 ### Editors and publication
 
-The administrator assigns one or two provisioned reviewers, records the final decision, and the Edge Function attempts a Resend notification. The decision is retained in the portal even if email delivery fails; check function logs and retry notification if necessary. Reviewer assignments are retained by review round for an audit trail. The database access helper grants manuscript and private-file access only to reviewers assigned in the latest round, so a reviewer replaced in a later round does not retain access to the current private manuscript files.
+The administrator assigns one or two provisioned reviewers, records the final decision, and the Edge Function attempts a Resend notification. The decision is retained in the portal even if email delivery fails; check function logs and retry notification if necessary. Reviewer assignments are retained by review round for an audit trail. The database access helper grants manuscript and private-file access only to reviewers assigned in the latest round, so a reviewer replaced in a later round does not retain access to the current private manuscript files. The review-insert policy independently requires the latest round and an `Under Review` manuscript state, preventing a stale reviewer from bypassing the interface and inserting a report directly.
 
 Before publishing, create the relevant volume and issue in the Admin Dashboard. For an accepted paper, choose the final manuscript PDF, issue, display author names, pages, and the article landing-page path. The backend copies the PDF from private storage to the public published-papers bucket and records the publication.
 
