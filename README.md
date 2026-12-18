@@ -41,6 +41,7 @@ The public Contact page is available at `/contact/`. The Editor-in-Chief is iden
 ├── archives/index.html
 ├── publication-ethics/index.html
 ├── open-access/index.html
+├── privacy/index.html
 ├── contact/index.html
 ├── portal/index.html
 ├── assets/css/style.css
@@ -71,6 +72,7 @@ The anon key is designed for browser use only when RLS is enabled and correctly 
    - https://aegis.siteracademynorge.no/portal/
    - https://aegis.siteracademynorge.no/portal/?verified=1
    - https://aegis.siteracademynorge.no/portal/?mode=set-password
+   - https://aegis.siteracademynorge.no/portal/?mode=reset-password
    - Your local development URL, for example http://localhost:5500/portal/
 
 5. Enable email confirmations in Authentication → Providers → Email. Require strong passwords and consider enabling MFA for editorial administrators.
@@ -126,7 +128,11 @@ where id = (select id from auth.users where email = 'YOUR_ADMIN_EMAIL' limit 1);
 
 ### Editorial Board applicants
 
-Applicants use /portal/?mode=editorial-apply, verify their email, and enter the pending queue. An administrator approves or rejects applications. Approval moves the profile to editorial_board; only approved profiles with public_profile=true appear on /editorial-board/.
+Applicants use /portal/?mode=editorial-apply and submit the academic profile form. The form sends the application to service@siteracademynorge.no through FormSubmit.co. It is an email-based application only: it does not create a Supabase profile or enter a pending queue in the Editorial Portal. The editorial office reviews applications from its mailbox. FormSubmit states that submissions are retained for 30 days; review its [help information](https://formsubmit.co/help) and [documentation](https://formsubmit.co/documentation). The applicant-facing form links to the website's [Privacy & Data Protection notice](/privacy/).
+
+The application contains two distinct choices: required consent for use of the submitted information to evaluate/respond to the application, and a separate optional consent for public display of selected profile details if appointed. An appointment alone is not permission to publish a person's profile. The Supabase approval function therefore defaults `public_profile` to false; a public listing must wait until the optional consent is recorded and verified by the editorial office.
+
+This differs from the planned Supabase applicant approval flow represented in the database schema and admin Edge Function. That database-driven application flow is not connected to the current public form and should not be described as active unless a future implementation replaces the email route and is tested end to end.
 
 ### Authors
 
@@ -138,7 +144,7 @@ There is no public reviewer registration. An administrator creates an account fr
 
 ### Editors and publication
 
-The administrator assigns one or two provisioned reviewers, records the final decision, and the Edge Function attempts a Resend notification. The decision is retained in the portal even if email delivery fails; check function logs and retry notification if necessary.
+The administrator assigns one or two provisioned reviewers, records the final decision, and the Edge Function attempts a Resend notification. The decision is retained in the portal even if email delivery fails; check function logs and retry notification if necessary. Reviewer assignments are retained by review round for an audit trail. The database access helper grants manuscript and private-file access only to reviewers assigned in the latest round, so a reviewer replaced in a later round does not retain access to the current private manuscript files. The review-insert policy independently requires the latest round and an `Under Review` manuscript state, preventing a stale reviewer from bypassing the interface and inserting a report directly.
 
 Before publishing, create the relevant volume and issue in the Admin Dashboard. For an accepted paper, choose the final manuscript PDF, issue, display author names, pages, and the article landing-page path. The backend copies the PDF from private storage to the public published-papers bucket and records the publication.
 
@@ -147,7 +153,7 @@ Before publishing, create the relevant volume and issue in the Admin Dashboard. 
 ## 5. GitHub Pages and custom domain
 
 1. Merge the website files into the repository's main branch.
-2. In Repository → Settings → Pages, select GitHub Actions as the build and deployment source. The workflow at .github/workflows/pages.yml publishes the repository root on pushes to main.
+2. In Repository → Settings → Pages, select GitHub Actions as the build and deployment source. The workflow at .github/workflows/pages.yml publishes the repository root on pushes to main only after the reusable validation workflow succeeds. The deployment workflow depends on the full .github/workflows/validate.yml checks, including the repository audit and desktop/mobile Playwright smoke tests.
 3. The root CNAME file contains aegis.siteracademynorge.no. At the DNS provider for siteracademynorge.no, create a CNAME record:
    - Name / Host: aegis
    - Target: MYG-1107.github.io
@@ -224,7 +230,7 @@ The Editorial Board application on `/portal/?mode=editorial-apply` is an applica
 
 The application collects name, academic title, role requested, institution, department, country, institutional email, optional phone, ORCID, academic profile links, research specialisation, experience and short biography, plus an accuracy/processing consent. It does not request passwords or CV attachments.
 
-FormSubmit is a third-party service. Its documentation states that it retains submission data for 30 days; disclose the external processing in the application text and review its privacy terms before using the service for sensitive information. Do not collect sensitive personal data through this form. See [FormSubmit documentation](https://formsubmit.co/documentation).
+FormSubmit is a third-party service. Its official help page and documentation state that it retains submission data for 30 days. Disclose the external processing in the application text and review the provider's current help information before using the service. Do not collect sensitive personal data through this form. See [FormSubmit help](https://formsubmit.co/help) and [FormSubmit documentation](https://formsubmit.co/documentation).
 
 ## 11. IS-AEGIS 2027 International Symposium microsite
 

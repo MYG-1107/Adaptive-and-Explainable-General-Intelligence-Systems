@@ -18,6 +18,14 @@ async function renderAssigned(user) {
     target.append(node("p", "muted", "You have no manuscripts assigned at this time."));
     return;
   }
+  // Retain earlier rounds for the audit trail without allowing a superseded reviewer to submit late.
+  const latestRoundByManuscript = new Map();
+  assignments.forEach((item) => {
+    latestRoundByManuscript.set(
+      item.manuscript_id,
+      Math.max(latestRoundByManuscript.get(item.manuscript_id) || 0, item.round_number)
+    );
+  });
   for (const assignment of assignments) {
     const paper = assignment.manuscripts;
     if (!paper) continue;
@@ -27,6 +35,12 @@ async function renderAssigned(user) {
     const abstract = node("p", "", paper.abstract);
     card.append(abstract);
     card.append(node("p", "subtle", `Keywords: ${(paper.keywords || []).join(", ")}`));
+    const latestRound = latestRoundByManuscript.get(assignment.manuscript_id);
+    if (assignment.round_number !== latestRound) {
+      card.append(node("p", "notice", `Review round ${assignment.round_number} is closed. This assignment is retained as review history and no further report can be submitted for it.`));
+      target.append(card);
+      continue;
+    }
     const { data: versions, error: versionError } = await supabase.from("manuscript_versions")
       .select("id,version_number,storage_path,created_at")
       .eq("manuscript_id", paper.id).order("version_number", { ascending: false }).limit(1);
@@ -49,6 +63,19 @@ async function renderAssigned(user) {
       });
       card.append(downloadButton);
     }
+    const { data: existingReview, error: existingReviewError } = await supabase.from("reviews")
+      .select("id,submitted_at")
+      .eq("manuscript_id", paper.id)
+      .eq("reviewer_id", user.id)
+      .eq("round_number", assignment.round_number)
+      .maybeSingle();
+    if (existingReviewError) throw existingReviewError;
+    if (existingReview) {
+      card.append(node("p", "notice", `Your review for round ${assignment.round_number} was submitted on ${new Date(existingReview.submitted_at).toLocaleString()}.`));
+      target.append(card);
+      continue;
+    }
+
     const reviewForm = node("form", "form-stack");
     const reviewPrefix = `review-${assignment.id}`;
     reviewForm.innerHTML = `

@@ -40,7 +40,10 @@ Deno.serve(async (request) => {
 
   const { data: manuscript, error: manuscriptError } = await admin.from("manuscripts")
     .select("id,status").eq("id", manuscriptId).single();
-  if (manuscriptError || !manuscript || manuscript.status === "Published") return reply({ error: "Manuscript is unavailable for a new editorial decision." }, 404);
+  if (manuscriptError || !manuscript) return reply({ error: "Manuscript was not found." }, 404);
+  if (manuscript.status !== "Under Review") {
+    return reply({ error: "A final editorial decision can be recorded only after the manuscript has entered the review stage." }, 409);
+  }
   const { data: assignments, error: assignmentError } = await admin.from("reviewer_assignments")
     .select("reviewer_id,round_number").eq("manuscript_id", manuscriptId);
   if (assignmentError || !assignments?.length) return reply({ error: "At least one reviewer must be assigned before an editorial decision." }, 409);
@@ -48,8 +51,9 @@ Deno.serve(async (request) => {
   const currentAssignments = assignments.filter((item) => item.round_number === currentRound);
   const { data: submittedReviews, error: reviewsError } = await admin.from("reviews")
     .select("reviewer_id").eq("manuscript_id", manuscriptId).eq("round_number", currentRound);
-  if (reviewsError || (submittedReviews || []).length < currentAssignments.length) {
-    return reply({ error: "Wait until all reviewers assigned in the current round have submitted their reviews." }, 409);
+  const submittedReviewerIds = new Set((submittedReviews || []).map((item) => item.reviewer_id));
+  if (reviewsError || currentAssignments.some((item) => !submittedReviewerIds.has(item.reviewer_id))) {
+    return reply({ error: "Wait until every reviewer assigned in the current round has submitted their review." }, 409);
   }
 
   const { data: privateDetails, error: detailError } = await admin.from("manuscript_private_details")
@@ -74,23 +78,29 @@ Deno.serve(async (request) => {
     const appUrl = Deno.env.get("APP_URL") || "https://aegis.siteracademynorge.no";
     const authorName = escapeHtml(userRecord.user.user_metadata?.full_name || "Author");
     const messageHtml = escapeHtml(authorMessage).replace(/\n/g, "<br>");
-    const emailResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + resendKey, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to: [userRecord.user.email],
-        subject: "AEGIS manuscript decision: " + decision,
-        html: "<p>Dear " + authorName + ",</p>" +
-          "<p>The editorial decision for your AEGIS submission is <strong>" + decision + "</strong>.</p>" +
-          "<p>" + messageHtml + "</p>" +
-          "<p>Sign in to the AEGIS Editorial Portal to view the decision and any released reviewer feedback.</p>" +
-          '<p><a href="' + appUrl + '/portal/">Open AEGIS Editorial Portal</a></p>' +
-          "<p>AEGIS Editorial Office<br>Published by SITER Academy, Norway</p>"
-      })
-    });
-    emailSent = emailResponse.ok;
-    if (!emailSent) emailError = await emailResponse.text();
+    try {
+      const emailResponse = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + resendKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from,
+          to: [userRecord.user.email],
+          subject: "AEGIS manuscript decision: " + decision,
+          html: "<p>Dear " + authorName + ",</p>" +
+            "<p>The editorial decision for your AEGIS submission is <strong>" + decision + "</strong>.</p>" +
+            "<p>" + messageHtml + "</p>" +
+            "<p>Sign in to the AEGIS Editorial Portal to view the decision and any released reviewer feedback.</p>" +
+            '<p><a href="' + appUrl + '/portal/">Open AEGIS Editorial Portal</a></p>' +
+            "<p>AEGIS Editorial Office<br>Published by SITER Academy, Norway</p>"
+        })
+      });
+      emailSent = emailResponse.ok;
+      if (!emailSent) emailError = await emailResponse.text();
+    } catch (error) {
+      // The decision is already committed. Report mail transport failure as a warning,
+      // rather than returning an ambiguous server error that could trigger duplicate decisions.
+      emailError = error instanceof Error ? error.message : "Email provider request failed.";
+    }
   } else {
     emailError = "Email provider not configured; decision is saved in the portal.";
   }

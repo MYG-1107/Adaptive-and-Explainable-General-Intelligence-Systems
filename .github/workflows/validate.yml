@@ -1,6 +1,7 @@
 name: Validate AEGIS portal
 
 on:
+  workflow_call:
   pull_request:
     branches: [main]
   push:
@@ -35,7 +36,7 @@ jobs:
               "guidelines.html", "archives.html", "portal.html",
               "aims-scope/index.html", "editorial-board/index.html",
               "guidelines/index.html", "archives/index.html", "portal/index.html",
-              "publication-ethics/index.html", "open-access/index.html", "contact/index.html",
+              "publication-ethics/index.html", "open-access/index.html", "privacy/index.html", "contact/index.html",
               "submission-system/index.html", "submission-process/index.html",
               "peer-review/index.html", "editorial-workflow/index.html",
               "conference-management/index.html", "institution-registration/index.html",
@@ -78,7 +79,7 @@ jobs:
           if ".html" in sitemap:
               raise SystemExit("Sitemap URLs must use clean directory routes.")
           for route in ("aims-scope", "editorial-board", "guidelines", "archives",
-                        "publication-ethics", "open-access", "contact",
+                        "publication-ethics", "open-access", "privacy", "contact",
                         "submission-system", "submission-process", "peer-review",
                         "editorial-workflow", "conference-management", "institution-registration",
                         "calls-for-papers", "publication-workflow", "notifications", "system-capabilities",

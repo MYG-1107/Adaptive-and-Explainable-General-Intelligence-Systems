@@ -272,6 +272,63 @@ def main():
     if "YOUR-PROJECT-REF" in config or "YOUR_SUPABASE_ANON_PUBLIC_KEY" in config:
         warnings.append("Supabase configuration is still using placeholders; authenticated portal workflows need the real public project URL/key and deployed backend.")
 
+    privacy_page = ROOT / "privacy/index.html"
+    if not privacy_page.is_file():
+        failures.append("privacy/index.html: missing public privacy and data-protection notice")
+    else:
+        privacy_content = privacy_page.read_text(encoding="utf-8")
+        for required_text in (
+            "FormSubmit.co", "30 days", "Wikimedia Commons",
+            "local storage", "placeholder-only", "service@siteracademynorge.no"
+        ):
+            if required_text.lower() not in privacy_content.lower():
+                failures.append(f"privacy/index.html: notice is missing disclosure: {required_text}")
+    portal_page = ROOT / "portal/index.html"
+    if portal_page.is_file():
+        portal_content = portal_page.read_text(encoding="utf-8")
+        if "/privacy/" not in portal_content:
+            failures.append("portal/index.html: Editorial Board application does not link to the privacy notice")
+    pages_workflow = ROOT / ".github/workflows/pages.yml"
+    if pages_workflow.is_file() and "needs: validate" not in pages_workflow.read_text(encoding="utf-8"):
+        failures.append(".github/workflows/pages.yml: Pages deployment is not gated by the full validation workflow")
+    validate_workflow = ROOT / ".github/workflows/validate.yml"
+    if validate_workflow.is_file() and "workflow_call:" not in validate_workflow.read_text(encoding="utf-8"):
+        failures.append(".github/workflows/validate.yml: validation workflow is not reusable by the deployment workflow")
+
+    portal_script = ROOT / "assets/js/portal.js"
+    if portal_script.is_file() and 'params.get("mode") === "reset-password"' not in portal_script.read_text(encoding="utf-8"):
+        failures.append("assets/js/portal.js: password-reset redirect has no password-update handler")
+    reviewer_script = ROOT / "assets/js/reviewer.js"
+    if reviewer_script.is_file():
+        reviewer_content = reviewer_script.read_text(encoding="utf-8")
+        for marker in ("latestRoundByManuscript", ".maybeSingle()", "Review round"):
+            if marker not in reviewer_content:
+                failures.append(f"assets/js/reviewer.js: missing reviewer-round protection: {marker}")
+    admin_function = ROOT / "supabase/functions/admin-manage/index.ts"
+    if admin_function.is_file():
+        admin_function_content = admin_function.read_text(encoding="utf-8")
+        if '.delete().eq("manuscript_id", manuscriptId);' in admin_function_content:
+            failures.append("admin-manage: reviewer reassignment deletes previous round history without preserving rounds")
+        if "public_profile: false" not in admin_function_content:
+            failures.append("admin-manage: editorial approval must not automatically make a profile public")
+    schema_file = ROOT / "supabase/schema.sql"
+    if schema_file.is_file():
+        schema_content = schema_file.read_text(encoding="utf-8")
+        if "max(current_round.round_number)" not in schema_content:
+            failures.append("supabase/schema.sql: reviewer access is not limited to the latest assigned round")
+        if "as $function$" not in schema_content or "$function$;" not in schema_content:
+            failures.append("supabase/schema.sql: latest-round access helper has an invalid SQL function delimiter")
+        if "m.status='Under Review'" not in schema_content:
+            failures.append("supabase/schema.sql: reviewer submissions are not restricted to the active review status")
+        if "reviews.round_number" not in schema_content or "current_round.round_number" not in schema_content:
+            failures.append("supabase/schema.sql: reviewer submissions are not restricted to the latest review round")
+    decision_function = ROOT / "supabase/functions/editorial-decision/index.ts"
+    if decision_function.is_file():
+        decision_content = decision_function.read_text(encoding="utf-8")
+        for marker in ("Under Review", "submittedReviewerIds", "currentAssignments.some", "Email provider request failed."):
+            if marker not in decision_content:
+                failures.append(f"editorial-decision: missing review-completion/email-failure safeguard: {marker}")
+
     if not (ROOT / "404.html").is_file():
         failures.append("404.html: missing custom not-found page")
 

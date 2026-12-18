@@ -26,44 +26,6 @@ async function callFunction(name, body) {
   return data;
 }
 
-async function loadEditorialApplications() {
-  const target = document.getElementById("pending-editorial-applications");
-  const { data, error } = await supabase.from("profiles")
-    .select("id,full_name,email,academic_title,affiliation,country,orcid,research_specialization,created_at")
-    .eq("role", "editorial_applicant").eq("approval_status", "pending_approval")
-    .order("created_at", { ascending: true });
-  if (error) throw error;
-  target.replaceChildren();
-  if (!data?.length) { target.append(node("p", "muted", "There are no pending editorial applications.")); return; }
-  data.forEach((profile) => {
-    const card = node("article", "data-card");
-    card.append(node("h3", "", profile.full_name));
-    card.append(node("p", "", [profile.academic_title,profile.affiliation,profile.country].filter(Boolean).join(" · ")));
-    card.append(node("p", "", `Email: ${profile.email}`));
-    if (profile.orcid) card.append(node("p", "", `ORCID: ${profile.orcid}`));
-    card.append(node("p", "", profile.research_specialization || "No specialization supplied."));
-    const actions = node("div", "inline-actions");
-    const approve = node("button", "button button-primary button-small", "Approve");
-    const reject = node("button", "button button-secondary button-small", "Reject");
-    approve.type = reject.type = "button";
-    approve.addEventListener("click", async () => {
-      approve.disabled = reject.disabled = true;
-      try {
-        await callFunction("admin-manage", { action: "approve_editorial", profileId: profile.id });
-        await loadEditorialApplications();
-      } catch (err) { status("portal-message", err.message, "error"); approve.disabled = reject.disabled = false; }
-    });
-    reject.addEventListener("click", async () => {
-      reject.disabled = approve.disabled = true;
-      try {
-        await callFunction("admin-manage", { action: "reject_editorial", profileId: profile.id });
-        await loadEditorialApplications();
-      } catch (err) { status("portal-message", err.message, "error"); reject.disabled = approve.disabled = false; }
-    });
-    actions.append(approve,reject); card.append(actions); target.append(card);
-  });
-}
-
 async function loadManuscripts() {
   const target = document.getElementById("admin-manuscripts");
   const [{ data: manuscripts, error }, { data: reviewers, error: reviewerError }, { data: issues, error: issueError }] = await Promise.all([
@@ -75,8 +37,8 @@ async function loadManuscripts() {
   if (reviewerError) throw reviewerError;
   if (issueError) throw issueError;
   target.replaceChildren();
-  if (!manuscripts?.length) { target.append(node("p", "muted", "There are no manuscripts yet.")); return; }
-  manuscripts.forEach((paper) => {
+  if (!manuscripts?.length) target.append(node("p", "muted", "There are no manuscripts yet."));
+  (manuscripts || []).forEach((paper) => {
     const card = node("article", "data-card");
     card.append(node("h3", "", paper.title));
     card.append(node("p", "", `Status: ${paper.status} · Submitted: ${new Date(paper.submitted_at).toLocaleDateString()}`));
@@ -86,6 +48,7 @@ async function loadManuscripts() {
     supabase.from("manuscript_private_details").select("author_id,coauthors,author_affiliation,author_orcid").eq("manuscript_id", paper.id).single()
       .then(({data}) => { if (data) privateInfo.textContent = `Author profile: ${data.author_id} · ${data.author_affiliation || "Affiliation not provided"}`; });
 
+    if (["Submitted", "Revisions Required"].includes(paper.status)) {
     const assignmentForm = node("form", "form-stack");
     const select = node("select");
     select.name = "reviewer_id"; select.required = true; select.id = `reviewer-primary-${paper.id}`;
@@ -112,7 +75,9 @@ async function loadManuscripts() {
       finally { assign.disabled = false; }
     });
     card.append(assignmentForm);
+    }
 
+    if (paper.status === "Under Review") {
     const decisionForm = node("form", "form-stack");
     const decision = node("select"); decision.required = true;
     decision.append(new Option("Select final editorial decision", ""));
@@ -130,13 +95,24 @@ async function loadManuscripts() {
     decisionForm.addEventListener("submit", async (event) => {
       event.preventDefault(); sendDecision.disabled = true;
       try {
-        await callFunction("editorial-decision", { manuscriptId: paper.id, decision: decision.value, authorMessage: authorMessage.value, internalNotes: internalNotes.value });
-        status("portal-message", "Editorial decision saved. Email notification was attempted.", "success");
+        const result = await callFunction("editorial-decision", {
+          manuscriptId: paper.id,
+          decision: decision.value,
+          authorMessage: authorMessage.value,
+          internalNotes: internalNotes.value
+        });
+        if (result?.emailSent) {
+          status("portal-message", "Editorial decision saved and notification email sent.", "success");
+        } else {
+          const reason = result?.emailWarning ? ` Details: ${result.emailWarning}` : "";
+          status("portal-message", `Editorial decision saved, but email delivery was not confirmed. The author can still view the decision in the portal.${reason}`, "error");
+        }
         await loadManuscripts();
       } catch (err) { status("portal-message", err.message, "error"); }
       finally { sendDecision.disabled = false; }
     });
     card.append(decisionForm);
+    }
 
     if (paper.status === "Accepted") {
       const publishForm = node("form", "form-stack");
@@ -233,5 +209,5 @@ export function initAdminDashboard() {
     } catch (err) { status("admin-reviewer-message",err.message,"error"); }
     finally { button.disabled = false; }
   });
-  Promise.all([loadEditorialApplications(),loadManuscripts()]).catch((error)=>status("portal-message",error.message||"Admin data could not be loaded.","error"));
+  loadManuscripts().catch((error)=>status("portal-message",error.message||"Admin data could not be loaded.","error"));
 }

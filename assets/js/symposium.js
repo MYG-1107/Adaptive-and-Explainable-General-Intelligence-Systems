@@ -106,15 +106,28 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
   const pageVisual=document.body.dataset.visual,pageHero=document.querySelector(".s-page-hero");
   const symposiumFooter=document.querySelector(".s-footer-grid");
-  if(symposiumFooter&&!symposiumFooter.querySelector('a[href="/image-credits/"]')){
-    const column=document.createElement("div");
-    const heading=document.createElement("h2");
-    heading.textContent="Legal & transparency";
-    const link=document.createElement("a");
-    link.href="/image-credits/";
-    link.textContent="Image licensing";
-    column.append(heading,link);
-    symposiumFooter.append(column);
+  if(symposiumFooter){
+    let column=symposiumFooter.querySelector(".s-legal-column");
+    if(!column){
+      column=document.createElement("div");
+      column.className="s-legal-column";
+      const heading=document.createElement("h2");
+      heading.textContent="Legal & transparency";
+      column.append(heading);
+      symposiumFooter.append(column);
+    }
+    if(!column.querySelector('a[href="/privacy/"]')){
+      const privacyLink=document.createElement("a");
+      privacyLink.href="/privacy/";
+      privacyLink.textContent="Privacy & data protection";
+      column.append(privacyLink);
+    }
+    if(!column.querySelector('a[href="/image-credits/"]')){
+      const imageLink=document.createElement("a");
+      imageLink.href="/image-credits/";
+      imageLink.textContent="Image licensing";
+      column.append(imageLink);
+    }
   }
   if(pageHero&&visualQueries[pageVisual])pageHero.dataset.commonsBackground=visualQueries[pageVisual];
   (async()=>{
