@@ -1,0 +1,43 @@
+name: Process AEGIS notification queue
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aegis-notification-queue
+  cancel-in-progress: false
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate notification service secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          NOTIFICATION_CRON_SECRET: ${{ secrets.NOTIFICATION_CRON_SECRET }}
+        run: |
+          set -eu
+          test -n "$SUPABASE_URL" || { echo "::error::SUPABASE_URL is not configured"; exit 1; }
+          test -n "$SUPABASE_ANON_KEY" || { echo "::error::SUPABASE_ANON_KEY is not configured"; exit 1; }
+          test -n "$NOTIFICATION_CRON_SECRET" || { echo "::error::NOTIFICATION_CRON_SECRET is not configured"; exit 1; }
+
+      - name: Process due notifications
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          NOTIFICATION_CRON_SECRET: ${{ secrets.NOTIFICATION_CRON_SECRET }}
+        run: |
+          set -eu
+          curl --fail-with-body --silent --show-error \
+            --max-time 90 \
+            -X POST "$SUPABASE_URL/functions/v1/process-notification-queue" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "X-Notification-Cron-Secret: $NOTIFICATION_CRON_SECRET" \
+            -H "Content-Type: application/json" \
+            --data '{}'
