@@ -58,6 +58,7 @@ async function run() {
   try {
     for (const viewport of [
       { width: 1365, height: 900, label: "desktop" },
+      { width: 1024, height: 900, label: "tablet" },
       { width: 390, height: 844, label: "mobile" }
     ]) {
       const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
@@ -99,10 +100,78 @@ async function run() {
           const loaded = await logo.evaluate((img) => img.complete && img.naturalWidth > 0);
           if (!loaded) failures.push(`${viewport.label} ${route}: header wordmark did not load`);
         }
+
+        const journalChrome = await page.evaluate(() => {
+          const header = document.querySelector(".site-header");
+          if (!header) return null;
+          const nav = header.querySelector("#primary-nav");
+          const toggle = header.querySelector(".nav-toggle");
+          const footer = document.querySelector(".site-footer");
+          const footerGrid = footer?.querySelector(".footer-grid");
+          const brand = header.querySelector(".brand");
+          const navLinks = [...(nav?.querySelectorAll("a[href]") || [])].map((link) => link.getAttribute("href"));
+          const footerLinks = [...(footer?.querySelectorAll("a[href]") || [])].map((link) => link.getAttribute("href"));
+          const gridColumns = footerGrid
+            ? getComputedStyle(footerGrid).gridTemplateColumns.trim().split(/\s+/).length
+            : 0;
+          const brandRight = brand?.getBoundingClientRect().right || 0;
+          const navLeft = nav?.getBoundingClientRect().left || 0;
+          return {
+            navLinks,
+            navDisplay: nav ? getComputedStyle(nav).display : "missing",
+            toggleDisplay: toggle ? getComputedStyle(toggle).display : "missing",
+            footerColumnCount: footerGrid?.querySelectorAll(":scope > .footer-grid-column").length || 0,
+            footerGridColumns: gridColumns,
+            hasPrivacy: footerLinks.includes("/privacy/"),
+            hasImageCredits: footerLinks.includes("/image-credits/"),
+            hasPortal: footerLinks.includes("/portal/"),
+            hasBackToTop: footerLinks.includes("#top"),
+            brandRight,
+            navLeft
+          };
+        });
+        if (journalChrome) {
+          const expectedNav = ["/aims-scope/", "/editorial-board/", "/guidelines/", "/archives/", "/submission-system/", "/portal/", "/contact/"];
+          if (JSON.stringify(journalChrome.navLinks) !== JSON.stringify(expectedNav)) {
+            failures.push(`${viewport.label} ${route}: journal header navigation is inconsistent`);
+          }
+          if (journalChrome.footerColumnCount !== 4) failures.push(`${viewport.label} ${route}: footer does not have four shared content columns`);
+          const expectedColumns = viewport.label === "desktop" ? 4 : viewport.label === "tablet" ? 2 : 1;
+          if (journalChrome.footerGridColumns !== expectedColumns) {
+            failures.push(`${viewport.label} ${route}: expected ${expectedColumns} footer grid columns, found ${journalChrome.footerGridColumns}`);
+          }
+          for (const [label, present] of [
+            ["Privacy", journalChrome.hasPrivacy],
+            ["Image Licensing", journalChrome.hasImageCredits],
+            ["Editorial Portal", journalChrome.hasPortal],
+            ["Back to top", journalChrome.hasBackToTop]
+          ]) if (!present) failures.push(`${viewport.label} ${route}: footer is missing ${label}`);
+          if (viewport.label === "desktop") {
+            if (journalChrome.navDisplay !== "flex" || journalChrome.toggleDisplay !== "none") {
+              failures.push(`${viewport.label} ${route}: desktop navigation is not visible or mobile toggle is showing`);
+            }
+            if (journalChrome.brandRight >= journalChrome.navLeft) {
+              failures.push(`${viewport.label} ${route}: brand and desktop navigation overlap`);
+            }
+          } else if (journalChrome.navDisplay !== "none" || journalChrome.toggleDisplay === "none") {
+            failures.push(`${viewport.label} ${route}: responsive navigation should be collapsed behind its menu toggle`);
+          }
+        }
       }
 
       if (localFailures.length) failures.push(...localFailures.map((item) => `${viewport.label}: ${item}`));
       if (runtimeErrors.length) failures.push(...runtimeErrors.map((item) => `${viewport.label}: browser runtime error: ${item}`));
+
+      if (viewport.label === "tablet") {
+        await page.goto(base + "/", { waitUntil: "domcontentloaded" });
+        const tabletToggle = page.locator(".nav-toggle");
+        await tabletToggle.click();
+        if (await tabletToggle.getAttribute("aria-expanded") !== "true" || !(await page.locator("#primary-nav").evaluate((n) => n.classList.contains("is-open")))) {
+          failures.push("tablet journal navigation did not open or update aria-expanded");
+        }
+        await page.keyboard.press("Escape");
+        if (await tabletToggle.getAttribute("aria-expanded") !== "false") failures.push("Escape did not close the tablet journal menu");
+      }
 
       if (viewport.label === "mobile") {
         await page.goto(base + "/", { waitUntil: "domcontentloaded" });

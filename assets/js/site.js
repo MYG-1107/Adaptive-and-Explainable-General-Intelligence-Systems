@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const toggle = document.querySelector(".nav-toggle");
   const nav = document.querySelector("#primary-nav");
-  const mobileQuery = window.matchMedia("(max-width: 960px)");
+  const mobileQuery = window.matchMedia("(max-width: 1180px)");
 
   const setMenuOpen = (open) => {
     if (!toggle || !nav) return;
@@ -198,21 +198,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }, true);
 
-  // Make the privacy notice available from every journal page footer.
-  const journalFooter = document.querySelector(".site-footer .footer-grid > div:last-child");
-  if (journalFooter && !journalFooter.querySelector('a[href="/privacy/"]')) {
-    const privacyLink = document.createElement("a");
-    privacyLink.href = "/privacy/";
-    privacyLink.textContent = "Privacy & Data Protection";
-    journalFooter.append(privacyLink);
-  }
-
-  // Image licence details are kept in a separate page, not displayed beneath images.
-  if (journalFooter && !journalFooter.querySelector('a[href="/image-credits/"]')) {
-    const creditsLink = document.createElement("a");
-    creditsLink.href = "/image-credits/";
-    creditsLink.textContent = "Image licensing";
-    journalFooter.append(creditsLink);
-  }
+  // Footer links are part of the shared static markup so they remain visible
+  // without JavaScript and are identical across every journal page.
 
 });

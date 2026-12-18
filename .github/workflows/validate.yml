@@ -203,9 +203,11 @@ jobs:
               raise SystemExit("Old AEGIS logo references remain: " + ", ".join(legacy_logo_refs))
           if "aegis-title-emblem.png" not in homepage or "aegis-journal-wordmark.png" not in homepage:
               raise SystemExit("Journal homepage must use the new transparent favicon and wordmark.")
-          for marker in ("showFieldError", "This field cannot contain only spaces.", "Image licensing"):
+          for marker in ("showFieldError", "This field cannot contain only spaces."):
               if marker not in site_js:
                   raise SystemExit("Shared site UX logic is missing: " + marker)
+          if "/image-credits/" not in Path("index.html").read_text(encoding="utf-8"):
+              raise SystemExit("The shared static journal footer is missing its Image Licensing link.")
           if "aegisImageCreditsV1" not in symposium_js or "rememberImageLicence" not in symposium_js:
               raise SystemExit("Symposium image licence metadata must be retained for the separate credits page.")
           if "commons.wikimedia.org/w/api.php" not in symposium_js or "data-commons-query" not in homepage:
