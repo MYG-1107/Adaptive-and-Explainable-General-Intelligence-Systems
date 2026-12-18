@@ -371,6 +371,95 @@ def main():
             if marker not in decision_content:
                 failures.append(f"editorial-decision: missing review-completion/email-failure safeguard: {marker}")
 
+    production_migration = ROOT / "supabase/migrations/20261218130000_production_readiness.sql"
+    if not production_migration.is_file():
+        failures.append("Supabase production-readiness migration is missing")
+    else:
+        migration_content = production_migration.read_text(encoding="utf-8")
+        for marker in (
+            "submit_manuscript_with_version", "submit_manuscript_revision",
+            "assign_reviewers_atomic", "record_editorial_decision_atomic",
+            "publish_accepted_manuscript_atomic", "current_reviewer_count < 2",
+            "published_pdf_admin_upload_immutable", "manuscript_status_history",
+            "admin_audit_log", "notification_queue", "manuscript_file_scans"
+        ):
+            if marker not in migration_content:
+                failures.append(f"production migration is missing safeguard: {marker}")
+
+    reviewer_coi_migration = ROOT / "supabase/migrations/20261218150000_reviewer_coi_declarations.sql"
+    if not reviewer_coi_migration.is_file():
+        failures.append("Reviewer COI migration is missing")
+    else:
+        coi_content = reviewer_coi_migration.read_text(encoding="utf-8")
+        for marker in ("declare_reviewer_conflict", "no_conflict", "reviewer_conflicts", "round_number"):
+            if marker not in coi_content:
+                failures.append(f"Reviewer COI migration is missing: {marker}")
+
+    admin_function = ROOT / "supabase/functions/admin-manage/index.ts"
+    if admin_function.is_file():
+        admin_content = admin_function.read_text(encoding="utf-8")
+        for marker in ("assign_reviewers_atomic", "publish_accepted_manuscript_atomic",
+                       "upsert: false", "data-aegis-manuscript-id", "published-papers"):
+            if marker not in admin_content:
+                failures.append(f"admin-manage is missing publication/reviewer safeguard: {marker}")
+        if "upsert: true" in admin_content:
+            failures.append("admin-manage must never overwrite an existing public PDF")
+        if 'Access-Control-Allow-Origin": "*"' in admin_content:
+            failures.append("admin-manage must not use wildcard CORS")
+
+    author_script = ROOT / "assets/js/author.js"
+    if author_script.is_file():
+        author_content = author_script.read_text(encoding="utf-8")
+        for marker in ("scan-manuscript", "submit_manuscript_with_version",
+                       "submit_manuscript_revision", "Point-by-point response",
+                       "manuscript_status_history", "is_current"):
+            if marker not in author_content:
+                failures.append(f"author workflow is missing scan/revision/history safeguard: {marker}")
+
+    reviewer_script = ROOT / "assets/js/reviewer.js"
+    if reviewer_script.is_file():
+        reviewer_content = reviewer_script.read_text(encoding="utf-8")
+        for marker in ("declare_reviewer_conflict", "no_conflict",
+                       "Conflict declared — review closed", "has_assignment"):
+            if marker not in reviewer_content:
+                failures.append(f"reviewer workflow is missing COI/access safeguard: {marker}")
+
+    scanner = ROOT / "supabase/functions/scan-manuscript/index.ts"
+    if scanner.is_file():
+        scanner_content = scanner.read_text(encoding="utf-8")
+        for marker in ("PDF_SECURITY_SERVICE_URL", "PDF_SECURITY_SERVICE_TOKEN",
+                       "X-PDF-Scan-Status", "metadata_sanitized", "SHA-256",
+                       "The upload was removed"):
+            if marker not in scanner_content:
+                failures.append(f"scan-manuscript is missing fail-closed safeguard: {marker}")
+
+    notification_worker = ROOT / "supabase/functions/process-notification-queue/index.ts"
+    if notification_worker.is_file():
+        notification_content = notification_worker.read_text(encoding="utf-8")
+        for marker in ("claim_notification_batch", "dead_letter", "next_attempt_at",
+                       "NOTIFICATION_CRON_SECRET", "RESEND_API_KEY"):
+            if marker not in notification_content:
+                failures.append(f"notification processor is missing retry/audit safeguard: {marker}")
+
+    shared_cors = ROOT / "supabase/functions/_shared/cors.ts"
+    if shared_cors.is_file() and 'Access-Control-Allow-Origin": "*"' in shared_cors.read_text(encoding="utf-8"):
+        failures.append("Shared Edge Function CORS must use the configured origin allowlist")
+
+    article_generator = ROOT / "scripts/create-article-page.py"
+    if article_generator.is_file():
+        generator_content = article_generator.read_text(encoding="utf-8")
+        for marker in ("data-aegis-manuscript-id", "index,follow",
+                       "SUPABASE_URL", "Refusing to overwrite existing article page"):
+            if marker not in generator_content:
+                failures.append(f"article generator is missing publication metadata safeguard: {marker}")
+
+    pages_workflow = ROOT / ".github/workflows/pages.yml"
+    if pages_workflow.is_file():
+        deploy_content = pages_workflow.read_text(encoding="utf-8")
+        for marker in ("SUPABASE_URL", "SUPABASE_ANON_KEY", "render-public-config.py", "_site"):
+            if marker not in deploy_content:
+                failures.append(f"Pages deployment is missing secure config/artifact step: {marker}")
+
     if not (ROOT / "404.html").is_file():
         failures.append("404.html: missing custom not-found page")
 
