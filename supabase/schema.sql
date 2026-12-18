@@ -700,7 +700,13 @@ using (
   )
 );
 create policy "manuscript_pdf_owner_delete" on storage.objects for delete to authenticated
-using (bucket_id='manuscripts' and (storage.foldername(name))[1]=auth.uid()::text and public.owns_manuscript(((storage.foldername(name))[2])::uuid));
+using (
+  bucket_id='manuscripts'
+  and (storage.foldername(name))[1]=auth.uid()::text
+  and public.owns_manuscript(((storage.foldername(name))[2])::uuid)
+  -- Authors may remove only an orphaned upload that never became a manuscript version.
+  and not exists(select 1 from public.manuscript_versions v where v.storage_path=name)
+);
 create policy "published_pdf_public_read" on storage.objects for select to anon,authenticated
 using (bucket_id='published-papers');
 create policy "published_pdf_admin_upload" on storage.objects for insert to authenticated
