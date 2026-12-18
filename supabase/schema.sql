@@ -194,7 +194,7 @@ as $$ select exists(select 1 from public.manuscript_private_details d where d.ma
 
 create or replace function public.has_assignment(target_id uuid)
 returns boolean language sql stable security definer set search_path = public
-as $
+as $function$
 select exists(
   select 1
   from public.reviewer_assignments a
@@ -206,7 +206,7 @@ select exists(
       where current_round.manuscript_id = target_id
     )
 );
-$;
+$function$;
 
 create or replace function public.submit_manuscript(
   p_title text, p_abstract text, p_keywords text[], p_coauthors text default null,
