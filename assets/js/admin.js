@@ -45,8 +45,34 @@ async function loadManuscripts() {
     const privateInfo = document.createElement("p");
     privateInfo.className = "subtle";
     card.append(privateInfo);
-    supabase.from("manuscript_private_details").select("author_id,coauthors,author_affiliation,author_orcid").eq("manuscript_id", paper.id).single()
-      .then(({data}) => { if (data) privateInfo.textContent = `Author profile: ${data.author_id} · ${data.author_affiliation || "Affiliation not provided"}`; });
+    supabase.from("manuscript_private_details")
+      .select("author_id,coauthors,author_affiliation,author_orcid,funding_statement,competing_interests,ethics_statement,data_availability,ai_use_statement,author_contributions")
+      .eq("manuscript_id", paper.id).single()
+      .then(({data, error: privateError}) => {
+        if (privateError) {
+          privateInfo.textContent = "Private author details could not be loaded.";
+          return;
+        }
+        if (!data) return;
+        privateInfo.textContent = `Author profile: ${data.author_id} · ${data.author_affiliation || "Affiliation not provided"}`;
+        const disclosureBox = node("details", "editorial-disclosures");
+        disclosureBox.append(node("summary", "", "View confidential author declarations"));
+        const items = [
+          ["Funding and support", data.funding_statement],
+          ["Competing interests", data.competing_interests],
+          ["Research ethics and consent", data.ethics_statement],
+          ["Data and code availability", data.data_availability],
+          ["Generative AI use", data.ai_use_statement],
+          ["Author contributions", data.author_contributions]
+        ];
+        items.forEach(([label, value]) => {
+          const section = node("section", "editorial-disclosure-item");
+          section.append(node("h4", "", label));
+          section.append(node("p", "", value || "Not supplied"));
+          disclosureBox.append(section);
+        });
+        card.append(disclosureBox);
+      });
 
     if (["Submitted", "Revisions Required"].includes(paper.status)) {
     const assignmentForm = node("form", "form-stack");
