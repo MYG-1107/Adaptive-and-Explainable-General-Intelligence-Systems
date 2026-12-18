@@ -367,9 +367,125 @@ def main():
     decision_function = ROOT / "supabase/functions/editorial-decision/index.ts"
     if decision_function.is_file():
         decision_content = decision_function.read_text(encoding="utf-8")
-        for marker in ("Under Review", "submittedReviewerIds", "currentAssignments.some", "Email provider request failed."):
+        for marker in ("record_editorial_decision_as_admin", "authorEmail", "Email provider request failed."):
             if marker not in decision_content:
-                failures.append(f"editorial-decision: missing review-completion/email-failure safeguard: {marker}")
+                failures.append(f"editorial-decision: missing transactional decision/email safeguard: {marker}")
+
+    # Editorial workflow must enforce the two-reviewer minimum in both the UI
+    # and privileged server/database paths. UI checks alone are not sufficient.
+    admin_ui = ROOT / "assets/js/admin.js"
+    admin_edge = ROOT / "supabase/functions/admin-manage/index.ts"
+    migration = ROOT / "supabase/migrations/20261218_01_editorial_workflow_hardening.sql"
+    if admin_ui.is_file() and "ids.length !== 2" not in admin_ui.read_text(encoding="utf-8"):
+        failures.append("admin.js: reviewer assignment UI does not require exactly two reviewers")
+    if admin_edge.is_file():
+        edge_content = admin_edge.read_text(encoding="utf-8")
+        if "reviewerIds.length !== 2" not in edge_content or "assign_reviewers_as_admin" not in edge_content:
+            failures.append("admin-manage: privileged assignment endpoint does not enforce the two-reviewer RPC")
+    if migration.is_file():
+        migration_content = migration.read_text(encoding="utf-8")
+        for marker in ("assign_reviewers_as_admin", "record_editorial_decision_as_admin",
+                       "reviewer_total < 2", "conflict_free_confirmed is true",
+                       "finalize_published_article_as_admin", "register_manuscript_version_as_author",
+                       "manuscript_versions_one_current_idx", "ranked_versions"):
+            if marker not in migration_content:
+                failures.append(f"editorial migration: missing hardening rule: {marker}")
+    else:
+        failures.append("supabase/migrations: missing transactional editorial workflow migration")
+    reviewer_script = ROOT / "assets/js/reviewer.js"
+    if reviewer_script.is_file() and "conflict_free_confirmed" not in reviewer_script.read_text(encoding="utf-8"):
+        failures.append("reviewer.js: review submission does not capture a conflict-of-interest confirmation")
+
+    # Author declarations must be collected and kept outside reviewer-facing records.
+    portal_file = ROOT / "portal/index.html"
+    author_file = ROOT / "assets/js/author.js"
+    admin_file = ROOT / "assets/js/admin.js"
+    if portal_file.is_file():
+        portal_content = portal_file.read_text(encoding="utf-8")
+        for marker in ("manuscript-funding", "manuscript-conflicts", "manuscript-ethics",
+                       "manuscript-data", "manuscript-ai", "manuscript-contributions"):
+            if marker not in portal_content:
+                failures.append(f"portal: missing required author declaration field: {marker}")
+    if author_file.is_file():
+        author_content = author_file.read_text(encoding="utf-8")
+        if "p_declarations: declarations" not in author_content:
+            failures.append("author.js: private author declarations are not sent through the submission RPC")
+    if admin_file.is_file():
+        admin_content = admin_file.read_text(encoding="utf-8")
+        for marker in ("funding_statement", "competing_interests", "ethics_statement",
+                       "data_availability", "ai_use_statement", "author_contributions"):
+            if marker not in admin_content:
+                failures.append(f"admin.js: admin disclosure viewer is missing {marker}")
+        for marker in ("renderCurrentRoundReviews", "confidential_comments", "author_comments",
+                       "Current-round reviewer reports", "Review round"):
+            if marker not in admin_content:
+                failures.append(f"admin.js: editorial decision view is missing current-round reviewer content: {marker}")
+        if '.eq("role", "reviewer").eq("approval_status", "approved")' not in admin_content:
+            failures.append("admin.js: reviewer assignment picker must list only approved reviewer accounts")
+        if '.eq("is_current",true)' not in admin_content:
+            failures.append("admin.js: publication picker must select the database-marked current manuscript version")
+    if schema_file.is_file():
+        schema_private = schema_file.read_text(encoding="utf-8")
+        for marker in ("funding_statement text not null", "competing_interests text not null",
+                       "ethics_statement text not null", "data_availability text not null",
+                       "ai_use_statement text not null", "author_contributions text not null",
+                       "p_declarations jsonb", "public.submit_manuscript(text,text,text[],text,text,text,jsonb)"):
+            if marker not in schema_private:
+                failures.append(f"supabase/schema.sql: missing private author declaration field or RPC: {marker}")
+        reviewer_table = schema_private[schema_private.find("create table if not exists public.reviews"):schema_private.find("create table if not exists public.editorial_decisions")]
+        if any(field in reviewer_table for field in ("funding_statement", "competing_interests", "ethics_statement", "data_availability", "ai_use_statement", "author_contributions")):
+            failures.append("supabase/schema.sql: author declarations must not be stored in reviewer-facing review records")
+    if migration.is_file():
+        migration_declarations = migration.read_text(encoding="utf-8")
+        for marker in ("drop function if exists public.submit_manuscript", "p_declarations jsonb",
+                       "published_issues_public", "published_articles"):
+            if marker not in migration_declarations:
+                failures.append(f"editorial migration: missing author declaration migration step: {marker}")
+    if schema_file.is_file():
+        schema_for_workflow = schema_file.read_text(encoding="utf-8")
+        if ("assign_reviewers_as_admin" not in schema_for_workflow or "reviewer_total < 2" not in schema_for_workflow
+                or "manuscript_versions_one_current_idx" not in schema_for_workflow):
+            failures.append("supabase/schema.sql: fresh-install schema does not contain the same two-reviewer enforcement")
+        if 'not exists(select 1 from public.manuscript_versions v where v.storage_path=name)' not in schema_for_workflow:
+            failures.append("supabase/schema.sql: authors must not be able to delete registered manuscript PDFs")
+    if migration.is_file():
+        migration_security = migration.read_text(encoding="utf-8")
+        if 'drop policy if exists "manuscript_pdf_owner_delete" on storage.objects' not in migration_security:
+            failures.append("editorial migration: existing storage delete policy must be replaced")
+        if 'not exists(select 1 from public.manuscript_versions v where v.storage_path=name)' not in migration_security:
+            failures.append("editorial migration: author file deletion must be limited to orphan uploads")
+
+    # Public policy pages must be discoverable, complete and explicit about
+    # independent status, indexing claims and unconfigured publisher services.
+    policy_pages = (
+        "journal-policies/index.html",
+        "journal-policies/apc-and-fees/index.html",
+        "journal-policies/archiving-and-preservation/index.html",
+        "journal-policies/complaints-and-appeals/index.html",
+        "journal-policies/conflicts-of-interest/index.html",
+        "journal-policies/corrections-and-retractions/index.html",
+        "journal-policies/plagiarism-and-research-integrity/index.html",
+        "journal-policies/ai-use-and-disclosure/index.html",
+        "journal-policies/research-data-and-reproducibility/index.html",
+        "journal-policies/copyright-and-licensing/index.html",
+        "journal-policies/indexing-and-metrics/index.html",
+        "journal-policies/editorial-independence/index.html",
+        "accessibility/index.html",
+        "terms/index.html"
+    )
+    for relative in policy_pages:
+        policy = ROOT / relative
+        if not policy.is_file():
+            failures.append(f"{relative}: required public policy page is missing")
+    indexing_policy = ROOT / "journal-policies/indexing-and-metrics/index.html"
+    if indexing_policy.is_file():
+        indexing_content = indexing_policy.read_text(encoding="utf-8").lower()
+        for marker in ("no indexing or ranking is claimed", "not an ieee publication", "citation manipulation"):
+            if marker not in indexing_content:
+                failures.append(f"indexing policy: missing transparency statement: {marker}")
+    scope_page = ROOT / "aims-scope/index.html"
+    if scope_page.is_file() and "not an IEEE publication" not in scope_page.read_text(encoding="utf-8"):
+        failures.append("aims-scope: must clarify that IEEE topic overlap is not IEEE affiliation or endorsement")
 
     if not (ROOT / "404.html").is_file():
         failures.append("404.html: missing custom not-found page")

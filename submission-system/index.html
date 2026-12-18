@@ -25,11 +25,11 @@
     <section class="section container prose">
 
       <p class="lead-copy">The AEGIS website brings together journal information and a documented management workflow for manuscript submission, peer review, conference activity, and publication. The journal publishing area and conference-management area are presented separately so that each can use its own editorial rules, deadlines, and publication settings.</p>
-      <div class="workflow-callout"><strong>Important distinction</strong><p>The existing AEGIS Editorial Portal is designed for the journal workflow. Conference-specific forms, event records, institution permissions, and separate review queues require their own backend configuration and end-to-end testing before they can be treated as operational.</p></div>
+      <div class="workflow-callout"><strong>Important distinction</strong><p>The AEGIS Editorial Portal is a frontend implementation for the journal workflow, but its production Supabase project is still unconfigured. Authentication, submissions, private manuscript storage, reviewer functions and editorial decisions are not operational until the publisher deploys and tests the backend. Conference-specific forms, event records, institution permissions and separate review queues are a distinct future workflow and are not activated by the journal portal.</p></div>
       <h2>Three major areas</h2>
       <div class="system-card-grid">
         <article class="system-card"><span class="card-kicker">01 · Journal information</span><h3>Static journal content</h3><p>About the journal, aims and scope, editorial board, author guidance, peer-review policy, publication ethics, open-access terms, archives, and publisher information.</p><a href="/aims-scope/">Explore the journal</a></article>
-        <article class="system-card"><span class="card-kicker">02 · Submission and review</span><h3>Research submission area</h3><p>Author registration, paper submission, reviewer assignment, blind review, revision rounds, editor decisions, author feedback, and submission history.</p><a href="/submission-process/">View author workflow</a></article>
+        <article class="system-card"><span class="card-kicker">02 · Submission and review</span><h3>Research submission area</h3><p>These functions are documented and partially implemented in source code. They must not be represented as live services until a configured backend passes role-based end-to-end testing.</p><a href="/submission-process/">View author workflow</a></article>
         <article class="system-card"><span class="card-kicker">03 · Publication</span><h3>Scholarly publication area</h3><p>Camera-ready files, copyright documentation, final checks, publication metadata, PDF access, HTML article pages, and stable article URLs.</p><a href="/publication-workflow/">View publication workflow</a></article>
       </div>
       <h2>Workspaces and responsibilities</h2>
@@ -41,25 +41,25 @@
       </div>
       <h2>Separate journal and conference tracks</h2>
       <div class="system-card-grid">
-        <article class="system-card"><span class="card-kicker">AEGIS journal</span><h3>Journal editorial workflow</h3><p>Journal submissions are handled through the AEGIS Editorial Portal. Its current author form accepts an anonymised PDF manuscript, with a 15 MB file limit. Journal publication follows the journal's own editorial and issue process.</p><a href="/portal/">Open Editorial Portal</a></article>
+        <article class="system-card"><span class="card-kicker">AEGIS journal</span><h3>Journal editorial workflow</h3><p>The portal interface contains an anonymised PDF upload form with a 15 MB client-side limit. The production backend is not configured, so the form is not currently an operational submission service. The journal will announce when secure submissions are open.</p><a href="/portal/">Open Editorial Portal</a></article>
         <article class="system-card"><span class="card-kicker">Conference and event workflow</span><h3>Event-specific paper management</h3><p>The supplied workflow describes conference submissions using Word documents, multiple revision rounds, event registration, camera-ready submission, and post-event final publication. These requirements are separate from the journal's PDF submission path.</p><a href="/conference-management/">Explore conference management</a></article>
       </div>
 
       <div class="section-cta"><h2>Separate event website: First Virtual Research Symposium 2027</h2><p>The event site is kept separate from the AEGIS journal workflow. It documents the proposed 27 January 2027 virtual symposium, its paper review and presentation stages, and the no-publication-charge policy for selected papers.</p><a class="button button-primary" href="/first-symposium-2027/">Open the symposium microsite</a></div>
 
       <h2>Capabilities and implementation status</h2>
-      <p>The following status descriptions reproduce the planning documents' distinctions; they are not a live system health report.</p>
+      <p>The status below describes source-code presence and documented plans only. It is not a live system health report or proof that a service is deployed, secured or usable by authors.</p>
       <div class="status-table-wrap"><table class="status-table"><thead><tr><th>Capability</th><th>Documented status</th><th>Implementation note</th></tr></thead><tbody>
-        <tr><td>Registration and role-based login</td><td><span class="status-label status-done">Listed as done</span></td><td>Journal portal code exists. Reviewer creation is administrator-provisioned in the current AEGIS design.</td></tr>
-        <tr><td>Initial paper submission and reviewer assignment</td><td><span class="status-label status-done">Listed as done</span></td><td>Core workflow is present in the plan; live backend testing remains necessary.</td></tr>
-        <tr><td>Double-blind review and review submission</td><td><span class="status-label status-done">Listed as done</span></td><td>Reviewer isolation and anonymisation must be verified with separate test accounts.</td></tr>
+        <tr><td>Registration and role-based login</td><td><span class="status-label status-pending">Not operational</span></td><td>Frontend code exists; Supabase project configuration, Auth, SMTP and role-based live tests remain required.</td></tr>
+        <tr><td>Initial paper submission and reviewer assignment</td><td><span class="status-label status-pending">Not operational</span></td><td>Source code and workflow RPCs are prepared, but production database and storage are not configured or verified.</td></tr>
+        <tr><td>Double-blind review and review submission</td><td><span class="status-label status-pending">Not operational</span></td><td>Two-reviewer enforcement and conflict declarations are included in source; live role isolation and PDF anonymisation still need testing.</td></tr>
         <tr><td>Revision and reassignment workflow</td><td><span class="status-label status-working">In progress</span></td><td>Resubmission status, reviewer reassignment, related tables, and regression tests are still called out for checking.</td></tr>
         <tr><td>Camera-ready paper and copyright upload</td><td><span class="status-label status-working">Working</span></td><td>Upload, validation, and approval are noted as implemented; acknowledgement notifications still need testing.</td></tr>
         <tr><td>Contact inquiry handling and scheduled reminders</td><td><span class="status-label status-pending">Pending</span></td><td>Automatic responses, reviewer reminders, and overdue notices require implementation and verification.</td></tr>
         <tr><td>Multi-event workflows and event-specific calls for papers</td><td><span class="status-label status-pending">Pending / verify</span></td><td>Multiple-event support is listed, while individual event submission/review workflows remain pending in the plan.</td></tr>
         <tr><td>Institution management, analytics, reviewer CV download</td><td><span class="status-label status-working">Verify</span></td><td>Some items are marked done in the updates and next-steps sections but pending elsewhere. Confirm the live implementation before launch.</td></tr>
       </tbody></table></div>
-      <div class="section-cta"><h2>Access the journal workspace</h2><p>Use the AEGIS Editorial Portal for the journal's current author, reviewer, editorial applicant, and administrator workflow. Conference-specific workspace features must be enabled and tested separately.</p><a class="button button-primary" href="/portal/">Open Editorial Portal</a></div>
+      <div class="section-cta"><h2>Access the journal workspace</h2><p>The Editorial Portal is a development interface, not an open submission service. Do not submit real manuscripts or confidential review information until the publisher announces backend activation following security and end-to-end testing.</p><a class="button button-primary" href="/portal/">Open Editorial Portal</a></div>
 
     </section>
   </main>
