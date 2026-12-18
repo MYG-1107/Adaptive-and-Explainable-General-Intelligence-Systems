@@ -121,10 +121,17 @@ async function run() {
           failures.push("mobile symposium navigation did not open or update aria-expanded");
         }
         await page.setViewportSize({ width: 1365, height: 900 });
-        if (await symposiumToggle.getAttribute("aria-expanded") !== "false" || await page.locator(".s-nav").evaluate((n) => n.classList.contains("is-open"))) {
+        try {
+          await page.waitForFunction(() => {
+            const toggle = document.querySelector(".s-toggle");
+            const nav = document.querySelector(".s-nav");
+            return toggle?.getAttribute("aria-expanded") === "false" && !nav?.classList.contains("is-open");
+          }, { timeout: 2000 });
+        } catch {
           failures.push("symposium navigation did not close when resizing to desktop");
         }
         await page.setViewportSize({ width: 390, height: 844 });
+        await page.waitForTimeout(100);
         if (await page.locator(".s-nav").evaluate((n) => n.classList.contains("is-open"))) {
           failures.push("symposium menu reopened unexpectedly after returning to mobile");
         }
