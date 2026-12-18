@@ -24,8 +24,8 @@ for select to authenticated
 using (reviewer_id = auth.uid() or public.is_admin());
 
 revoke all on public.reviewer_coi_declarations from anon, authenticated;
-grant select on public.reviewer_coi_declarations to authenticated;
-grant insert on public.reviewer_coi_declarations to authenticated;
+revoke insert on public.reviewer_conflicts from anon, authenticated;
+grant select on public.reviewer_coi_declarations, public.reviewer_conflicts to authenticated;
 
 create or replace function public.declare_reviewer_conflict(
   p_manuscript_id uuid,
