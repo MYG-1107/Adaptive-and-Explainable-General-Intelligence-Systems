@@ -165,8 +165,9 @@ def main():
 
         for ref in parser.references:
             if relative == TEMPLATE:
-                continue  # The article template uses an intentional PDF URL placeholder.
-            if ref.startswith(("data:", "blob:")):
+                continue  # The article template uses intentional URL placeholders.
+            parsed_ref = urlsplit(ref)
+            if parsed_ref.scheme or parsed_ref.netloc or ref.startswith(("data:", "blob:")):
                 continue
             resolved = resolve_local(page, ref)
             if resolved is None:
@@ -175,6 +176,8 @@ def main():
                 failures.append(f"{relative}: local reference escapes repository: {ref}")
 
         for href in parser.anchors:
+            if relative == TEMPLATE:
+                continue  # Template links include placeholders replaced for each published article.
             if not href:
                 continue
             parsed = urlsplit(href)
@@ -208,9 +211,7 @@ def main():
         if parser.nav_toggles:
             for toggle in parser.nav_toggles:
                 controlled = toggle.get("aria-controls")
-                if not toggle.get("aria-expanded") or not controlled or not re.search(
-                    rf'\bid=["\']{re.escape(controlled)}["\']', content, flags=re.I
-                ):
+                if not toggle.get("aria-expanded") or not controlled or controlled not in parser.ids:
                     failures.append(f"{relative}: responsive navigation toggle has incomplete ARIA wiring")
 
         is_template = relative == TEMPLATE
