@@ -153,9 +153,9 @@ Do not announce the editorial portal as active or accept production manuscripts 
 
 Public editorial-member interest is handled by direct email to `service@siteracademynorge.no` using the subject `AEGIS Journal | Editorial Board Interest`. The public Editorial Board page explains the academic profile information to include. The editorial office reviews expressions of interest manually; applications do not create an account or a portal queue. The Editorial Portal route remains in the repository for authorised workflow access but is intentionally omitted from public navigation.
 
-The application contains two distinct choices: required consent for use of the submitted information to evaluate/respond to the application, and a separate optional consent for public display of selected profile details if appointed. An appointment alone is not permission to publish a person's profile. The Supabase approval function therefore defaults `public_profile` to false; a public listing must wait until the optional consent is recorded and verified by the editorial office.
+The application contains two distinct choices: required consent for use of the submitted information to evaluate/respond to the application, and a separate optional consent for public display of selected profile details if appointed. An appointment alone is not permission to publish a person's profile. The legacy Supabase approval function therefore defaults `public_profile` to false; a public listing must wait until the optional consent is recorded and verified by the editorial office.
 
-This differs from the planned Supabase applicant approval flow represented in the database schema and admin Edge Function. That database-driven application flow is not connected to the current public form and should not be described as active unless a future implementation replaces the email route and is tested end to end.
+This differs from the legacy Supabase applicant approval flow represented in the retained reference schema and Edge Function. That database-driven application flow is not connected to the current public form and should not be described as active unless a future implementation replaces the email route and is tested end to end.
 
 ### Authors
 
@@ -195,12 +195,16 @@ Because the site uses ES modules, preview it through a local HTTP server rather 
 python -m http.server 5500
 ~~~
 
-Open http://localhost:5500. Static pages render without Supabase, but the portal and database-driven sections require a configured Supabase project and the local URL must be allowed in Auth Redirect URLs.
+Open http://localhost:5500. Public static pages render independently of Firebase. The current portal is intentionally unavailable while its Supabase-dependent dashboard modules are being migrated to Firebase. Add the local development domain to Firebase Authentication Authorized domains before testing Firebase Auth.
 
 ## 7. Security and launch checklist
 
-- [ ] Create the Supabase project, then replace the Supabase URL and anon key in assets/js/config.js.
-- [ ] Run supabase/schema.sql for a fresh project, or apply all pending supabase/migrations/ files in filename order for an existing project; back up first.
+- [x] Create the Firebase project and provision its default Firestore database.
+- [x] Add the Firebase Web SDK configuration, Firestore Rules, Storage Rules and initial Cloud Functions source to the repository.
+- [ ] Enable Firebase Email/Password Authentication and add the production domain to Authorized domains.
+- [ ] Confirm the Firestore database location and deploy Firestore rules/indexes.
+- [ ] Obtain billing-owner approval before upgrading to Blaze and provisioning Cloud Storage / deploying Cloud Functions.
+- [ ] Migrate the author, reviewer and admin portal modules to Firebase, then complete end-to-end security tests before launch.
 - [ ] Verify the two-reviewer assignment RPC and decision RPC using two separate reviewer accounts; verify direct API calls cannot bypass the minimum.
 - [ ] Verify each reviewer must explicitly declare that no disqualifying conflict exists before submitting a report.
 - [ ] Deploy all three Edge Functions and set Resend / sender / app URL / ALLOWED_ORIGIN secrets.
@@ -222,8 +226,8 @@ The database schema and repository checks are implementation safeguards, not a c
 ## 8. Maintenance notes
 
 - Keep the public anon key in the frontend, and keep the service role key and Resend key exclusively in Edge Function secrets.
-- Review Supabase Auth logs, Edge Function logs, Storage usage, and database backups regularly.
-- Update the Supabase JS CDN version intentionally after testing.
+- Review Firebase Authentication logs, Cloud Functions logs, Firestore usage, Storage usage, and database backups regularly.
+- Update the Firebase Web SDK version intentionally after testing.
 - Keep issue/volume publication states accurate and create a dedicated static article landing page for each publication.
 - Update sitemap.xml when article pages are added. Do not submit the template page with unresolved metadata placeholders to indexing services.
 
@@ -246,7 +250,7 @@ Public routes:
 
 The conference workflow source specifies Word-document submissions and camera-ready files. The existing AEGIS journal portal instead accepts an anonymised PDF (maximum 15 MB). These two submission paths are explicitly distinguished on the public pages; the new conference pages are explanatory content and do not imply that conference database tables or event-specific submission screens are deployed.
 
-The Contact page includes the requested author inquiry fields (Author / Paper ID, Author name, Question). Since no Supabase project/contact endpoint has been connected, the form prepares an email in the visitor's email application. It does not save the enquiry to a database or claim that an email has been delivered.
+The Contact page includes the requested author inquiry fields (Author / Paper ID, Author name, Question). Since no Firebase contact endpoint has been deployed, the form prepares an email in the visitor's email application. It does not save the enquiry to a database or claim that an email has been delivered.
 
 Implementation status labels on the pages are transcribed carefully from the supplied planning documents. Where those documents conflict (for example, institution registration, analytics, and reviewer resume download), the pages call out the need to verify the deployed feature rather than presenting it as confirmed production functionality.
 
@@ -281,7 +285,7 @@ Microsite routes:
 
 The five institutions listed are outreach candidates only. Do not use their logos or describe them as co-hosts, sponsors, endorsed partners or committee institutions without written confirmation. The event title is International Mega Symposium 2027. The proposed dates are 27–28 January 2027; detailed timings, speakers, panel membership, tracks, institutional participation and schedule remain subject to organiser approval.
 
-The symposium currently receives paper submissions by email at `service@siteracademynorge.no`, using the anonymised manuscript and separate author-details file described on the Submission page. The email route is a manual intake process: the organising office must acknowledge receipt, maintain the paper correspondence thread, verify required declarations, and assign a paper reference before review. This symposium email route is separate from the AEGIS journal's planned portal, which accepts anonymised PDF files when its Supabase backend is configured and tested. Do not represent email intake as an automated submission-management system.
+The symposium currently receives paper submissions by email at `service@siteracademynorge.no`, using the anonymised manuscript and separate author-details file described on the Submission page. The email route is a manual intake process: the organising office must acknowledge receipt, maintain the paper correspondence thread, verify required declarations, and assign a paper reference before review. This symposium email route is separate from the AEGIS journal's planned portal, which will accept anonymised PDF files after the Firebase Storage and Cloud Functions backend is deployed and tested. Do not represent email intake as an automated submission-management system.
 
 **Publication promise:** no publication charge will be applied to selected papers published on the symposium website. Publication is selective and follows acceptance, presentation, final revisions, originality/format checks and editorial approval. Participation or registration fees have not been confirmed. The symposium proceedings must not be represented as an AEGIS journal issue or as DOI/ISBN/indexed proceedings unless those arrangements are formally established. The microsite retrieves contextual images from the Wikimedia Commons API and displays image-source, creator and licence information where supplied by the API.
 
