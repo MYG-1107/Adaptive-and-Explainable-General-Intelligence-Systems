@@ -44,7 +44,7 @@ This deploys the database access policy and indexes. It does not require creatin
 
 ## Cloud Functions and Storage are gated by Blaze
 
-The project currently uses Spark. Firebase requires Blaze for Cloud Functions deployments and Cloud Storage access, including default Storage buckets. The manuscript-upload code and rules are prepared but no function or bucket has been deployed by this repository change. Editorial Board application intake is a separate Firestore-only workflow and does not require Cloud Functions or Storage.
+The project currently uses Spark. Firebase requires Blaze for Cloud Functions deployments and Cloud Storage access, including default Storage buckets. Ordinary Editorial Board application intake remains Firestore-only and can run on Spark. A signed appointment-acceptance document is a separate, conditional upload: it is requested only when the candidate selects **Formal invitation received — accepted**. That upload requires a provisioned Cloud Storage bucket, Blaze billing and Cloud Storage App Check enforcement. Until these are configured, the online upload field remains unavailable; the applicant must contact the editorial office to arrange secure receipt of the signed document.
 
 Before upgrading:
 - Obtain explicit approval from the Firebase project/billing owner.
@@ -52,7 +52,15 @@ Before upgrading:
 - Configure budget alerts and Cloud Run spend caps. Alerts alone do not stop charges.
 - Confirm Storage bucket location and Functions region.
 
-After Blaze is approved and the Storage bucket is provisioned, install the Functions package dependencies (including the TypeScript compiler) from the repository root before deploying. This avoids the `tsc: command not found` predeploy error:
+After Blaze is approved and the Storage bucket is provisioned, configure App Check for Cloud Storage in Firebase Console → App Check → APIs → Cloud Storage and enable enforcement after confirming valid AEGIS requests. Deploy the Storage rules and Firestore schema:
+
+~~~bash
+firebase deploy --only storage,firestore:rules
+~~~
+
+Only after Storage App Check enforcement is active, change `FIREBASE_STORAGE_APP_CHECK_ENFORCED` to `true` in `assets/js/firebase/config.js` and deploy the updated site. Do not set this flag before the Storage API has been enforced. This enables the appointment-acceptance document upload while ordinary Firestore-only applications continue to work on Spark.
+
+To deploy Cloud Functions separately, install the Functions package dependencies (including the TypeScript compiler) from the repository root before deploying. This avoids the `tsc: command not found` predeploy error:
 
 ~~~bash
 npm --prefix functions install --include=dev
