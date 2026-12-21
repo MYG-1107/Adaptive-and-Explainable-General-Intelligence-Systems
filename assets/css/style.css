@@ -3331,3 +3331,8 @@ button:disabled{cursor:not-allowed;opacity:.58}
     width: 100%;
   }
 }
+
+
+/* The editorial portal remains deployed at its direct route for authorised
+   backend access, but public navigation must not advertise or expose it. */
+a[href^="/portal/"], .nav-portal{display:none!important}
