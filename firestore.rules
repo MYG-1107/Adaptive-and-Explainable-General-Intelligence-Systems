@@ -109,7 +109,9 @@ service cloud.firestore {
         && data.editorialExperience is string && data.editorialExperience.size() >= 3 && data.editorialExperience.size() <= 800
         && data.otherEditorialMemberships is string && data.otherEditorialMemberships.size() <= 700
         && data.institutionalEmail is string && data.institutionalEmail.size() >= 5 && data.institutionalEmail.size() <= 180 && data.institutionalEmail.matches('.*@.*')
-        && data.mobileNumber is string && data.mobileNumber.size() >= 7 && data.mobileNumber.size() <= 25 && data.mobileNumber.matches('^[+]?[0-9 ().-]+        && data.invitationStatus in [
+        && data.mobileNumber is string && data.mobileNumber.size() >= 7 && data.mobileNumber.size() <= 25 && data.mobileNumber.matches('^[+]?[0-9 ().-]+$')
+        && data.acknowledgementEmail is string && data.acknowledgementEmail.size() >= 5 && data.acknowledgementEmail.size() <= 180 && data.acknowledgementEmail.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+        && data.acknowledgementEmailStatus == "queued"
           "Self-initiated application — not invited",
           "Formal invitation received — accepted",
           "Formal invitation received — response pending",
