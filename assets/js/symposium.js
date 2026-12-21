@@ -45,7 +45,7 @@ document.addEventListener("DOMContentLoaded",()=>{
       let response;
       try{
         response=await fetch("https://commons.wikimedia.org/w/api.php?"+params.toString(),{
-          headers:{Accept:"application/json","Api-User-Agent":"IS-AEGIS-Symposium/1.1 (https://aegis.siteracademynorge.no/; service@siteracademynorge.no)"},
+          headers:{Accept:"application/json","Api-User-Agent":"International-Mega-Symposium-2027/1.2 (https://aegis.siteracademynorge.no/; service@siteracademynorge.no)"},
           signal:controller.signal
         });
       }finally{window.clearTimeout(timeoutId)}
