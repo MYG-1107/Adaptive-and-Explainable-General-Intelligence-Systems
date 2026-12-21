@@ -131,7 +131,21 @@ service cloud.firestore {
             && data.acknowledgementDocumentSizeBytes == 0)
           || (data.acknowledgementDocumentStatus == "uploaded"
             && data.acknowledgementDocumentSizeBytes > 0
-            && data.acknowledgementDocumentPath.matches('^editorialApplications/[A-Za-z0-9-]+/acknowledgement[.](docx|pdf)        && data.invitationStatus in [
+            && data.acknowledgementDocumentPath.matches('^editorialApplications/[A-Za-z0-9-]+/acknowledgement[.](docx|pdf)$')
+            && (
+              (data.acknowledgementDocumentPath.matches('.*[.]docx$')
+                && data.acknowledgementDocumentContentType == "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+              || (data.acknowledgementDocumentPath.matches('.*[.]pdf$')
+                && data.acknowledgementDocumentContentType == "application/pdf")
+            ))
+        )
+        && (
+          (data.invitationStatus == "Formal invitation received — accepted"
+            && data.acknowledgementDocumentStatus == "uploaded")
+          || (data.invitationStatus != "Formal invitation received — accepted"
+            && data.acknowledgementDocumentStatus == "not_required")
+        )
+        && data.invitationStatus in [
           "Self-initiated application — not invited",
           "Formal invitation received — accepted",
           "Formal invitation received — response pending",
