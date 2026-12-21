@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(".").resolve()
 DOMAIN = "https://aegis.siteracademynorge.no"
-GENERATED_DIRECTORIES = {"node_modules", ".git", "lib", ".firebase", ".cache"}
+GENERATED_DIRECTORIES = {"node_modules", ".git", "lib", ".firebase", ".cache", "Backup"}
 LEGACY_REDIRECTS = {
     "aims-scope.html", "archives.html", "editorial-board.html",
     "guidelines.html", "portal.html"
