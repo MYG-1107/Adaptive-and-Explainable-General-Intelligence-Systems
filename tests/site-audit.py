@@ -12,6 +12,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(".").resolve()
 DOMAIN = "https://aegis.siteracademynorge.no"
+GENERATED_DIRECTORIES = {"node_modules", ".git", "lib", ".firebase", ".cache"}
 LEGACY_REDIRECTS = {
     "aims-scope.html", "archives.html", "editorial-board.html",
     "guidelines.html", "portal.html"
@@ -157,7 +158,8 @@ def main():
     warnings = []
     pages = sorted(
         page for page in ROOT.rglob("*.html")
-        if not (
+        if not any(part in GENERATED_DIRECTORIES for part in page.relative_to(ROOT).parts)
+        and not (
             page.parent == ROOT
             and re.fullmatch(r"google[a-f0-9]+\.html", page.name)
             and page.read_text(encoding="utf-8").strip() == f"google-site-verification: {page.name}"
@@ -241,6 +243,8 @@ def main():
 
     # Check local CSS url(...) references.
     for css in ROOT.rglob("*.css"):
+        if any(part in GENERATED_DIRECTORIES for part in css.relative_to(ROOT).parts):
+            continue
         content = css.read_text(encoding="utf-8")
         for match in re.finditer(r"url\(\s*(['\"]?)(.*?)\1\s*\)", content, flags=re.I):
             ref = match.group(2).strip()
@@ -669,7 +673,11 @@ def main():
     for public_page in (editorial_board_page, contact_page):
         if public_page.is_file() and "dr. saju mohanan" in public_page.read_text(encoding="utf-8").lower():
             failures.append(f"{public_page.relative_to(ROOT)}: former named Editor-in-Chief attribution must be removed.")
-    all_public_html = " ".join(page.read_text(encoding="utf-8") for page in ROOT.rglob("*.html"))
+    all_public_html = " ".join(
+        page.read_text(encoding="utf-8")
+        for page in ROOT.rglob("*.html")
+        if not any(part in GENERATED_DIRECTORIES for part in page.relative_to(ROOT).parts)
+    )
     if "dr. saju mohanan" in all_public_html.lower():
         failures.append("A named current Editor-in-Chief attribution remains in public HTML.")
     if "https://aegis.siteracademynorge.no/apply-for-editorial-board/" not in (ROOT / "sitemap.xml").read_text(encoding="utf-8"):
