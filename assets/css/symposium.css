@@ -847,3 +847,28 @@ button,input,select,textarea{font:inherit}
 .s-page-hero h1{line-height:1.05}
 .s-section h3,.s-prose h3,.s-keynote-card h3,.s-theme-card h3{font-family:var(--display);letter-spacing:-.02em}
 .s-prose code{padding:2px 5px;border-radius:4px;background:var(--surface-alt);font-size:.92em}
+
+
+/* Compact symposium footer: small event identity and essential policy links only. */
+.s-footer{padding:20px 0 11px}
+.s-footer-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding-bottom:13px}
+.s-footer-identity{align-items:center;gap:10px}
+.s-footer-identity img{width:118px;max-width:29vw;max-height:40px;padding:3px 5px}
+.s-footer-identity strong{font-family:var(--display);font-size:11px;letter-spacing:.035em}
+.s-footer-identity span{font-size:8px;line-height:1.35;max-width:340px}
+.s-footer-top p{margin:0;font-size:10px}
+.s-footer-grid{display:none!important}
+.s-footer-legal{display:flex;flex-wrap:wrap;align-items:center;gap:6px 17px;padding:12px 0;border-bottom:1px solid rgba(255,254,250,.16)}
+.s-footer-legal a{display:inline-flex;margin:0;font-size:10px;line-height:1.45;text-decoration:none}
+.s-footer-legal a:hover{text-decoration:underline;text-underline-offset:3px}
+.s-footer-bottom{padding-top:10px;font-size:9px}
+@media(max-width:760px){
+  .s-footer{padding:17px 0 10px}
+  .s-footer-top{align-items:flex-start;flex-direction:column;gap:8px;padding-bottom:10px}
+  .s-footer-identity{width:100%;gap:8px}
+  .s-footer-identity img{width:100px;max-width:30vw;max-height:34px}
+  .s-footer-identity span{font-size:8px}
+  .s-footer-legal{gap:7px 13px;padding:10px 0}
+  .s-footer-legal a{font-size:10px}
+  .s-footer-bottom{flex-wrap:wrap;gap:6px 12px}
+}
