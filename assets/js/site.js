@@ -24,6 +24,17 @@ document.addEventListener("DOMContentLoaded", () => {
     hero.style.setProperty("--page-cover-position", journalPhoto === "2.jpg" || journalPhoto === "3.jpg" ? "center 32%" : "center 42%");
     hero.dataset.backgroundAsset = "/27/" + journalPhoto;
   });
+  const portalRoot = document.querySelector("main.portal-shell");
+  if (portalRoot) {
+    const portalImage = /editorial-application-received/.test(journalPagePath) ? "7.jpg" : "6.jpg";
+    portalRoot.style.setProperty("--portal-background-image", 'url("/27/' + portalImage + '")');
+    portalRoot.dataset.backgroundAsset = "/27/" + portalImage;
+    const portalHeading = portalRoot.querySelector(":scope > .portal-heading");
+    if (portalHeading) {
+      portalHeading.style.setProperty("--page-cover-image", 'url("/27/' + (portalImage === "6.jpg" ? "7.jpg" : portalImage) + '")');
+      portalHeading.dataset.backgroundAsset = "/27/" + (portalImage === "6.jpg" ? "7.jpg" : portalImage);
+    }
+  }
 
   const toggle = document.querySelector(".nav-toggle");
   const nav = document.querySelector("#primary-nav");
