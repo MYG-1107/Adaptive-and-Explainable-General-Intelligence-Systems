@@ -3372,6 +3372,10 @@ a[href^="/portal/"], .nav-portal{display:none!important}
 .home-hero-slide:nth-child(2){animation-delay:8s}
 .home-hero-slide:nth-child(3){animation-delay:16s}
 .home-hero-slide:nth-child(4){animation-delay:24s}
+.home-hero-slide[data-hero-topic="explainable-ai"]{background-image:url("/assets/images/hero-explainable-ai.webp")}
+.home-hero-slide[data-hero-topic="ai-cybersecurity"]{background-image:url("/assets/images/hero-ai-cybersecurity.webp")}
+.home-hero-slide[data-hero-topic="ai-healthcare"]{background-image:url("/assets/images/hero-ai-healthcare.webp")}
+.home-hero-slide[data-hero-topic="intelligent-systems"]{background-image:url("/assets/images/hero-intelligent-systems.webp")}
 @keyframes aegisHeroImageFlow{
   0%,3%{opacity:0;transform:translateX(2.5%) scale(1.055)}
   8%,24%{opacity:1;transform:translateX(0) scale(1)}
@@ -3387,7 +3391,7 @@ a[href^="/portal/"], .nav-portal{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){
   .home-hero-slide{animation:none;opacity:0;transform:none}
-  .home-hero-slide.is-ready:first-child{opacity:1}
+  .home-hero-slide:first-child{opacity:1}
 }
 
 /* AEGIS footer refresh: aligned identity, readable policy navigation and a calmer navy finish. */
