@@ -92,8 +92,22 @@ async function run() {
         if (route === "/apply-for-editorial-board/") {
           if (title !== "Apply for Editorial Board | AEGIS") failures.push(`${viewport.label}: editorial application page title is incorrect`);
           if (await page.locator("#editorial-application-form").count() !== 1) failures.push(`${viewport.label}: editorial application form is missing`);
-          if (await page.locator("#app-position option").count() !== 5) failures.push(`${viewport.label}: editorial position selector must show four roles and a placeholder`);
-          if (await page.locator("#editorial-application-form [required]").count() < 15) failures.push(`${viewport.label}: editorial application form is missing required declarations`);
+          const expectedFieldOrder = [
+            "app-full-name", "app-designation", "app-institution", "app-country",
+            "app-institutional-profile", "app-orcid", "app-google-scholar",
+            "app-publication-1", "app-publication-2", "app-publication-3",
+            "app-publication-4", "app-publication-5", "app-research-specialisation",
+            "app-editorial-experience", "app-board-memberships",
+            "app-institutional-email", "app-invitation-status", "app-invitation-response"
+          ];
+          const actualFieldOrder = await page.locator("#editorial-application-form .editorial-form-grid > .field").evaluateAll((fields) =>
+            fields.map((field) => field.querySelector("input,select,textarea")?.id)
+          );
+          if (JSON.stringify(actualFieldOrder) !== JSON.stringify(expectedFieldOrder)) failures.push(`${viewport.label}: editorial application fields are not in the requested order`);
+          if (await page.locator(".editorial-selection-criteria li").count() !== 5) failures.push(`${viewport.label}: exactly five candidate selection criteria must be displayed`);
+          if (await page.locator("#editorial-application-form [required]").count() < 16) failures.push(`${viewport.label}: editorial application form is missing required declarations`);
+          if (await page.locator("#app-publication-4").evaluate((field) => field.required)) failures.push(`${viewport.label}: publication four must be optional`);
+          if (await page.locator("#app-publication-5").evaluate((field) => field.required)) failures.push(`${viewport.label}: publication five must be optional`);
         }
         if (route === "/editorial-board/" || route === "/contact/") {
           const visibleText = await page.locator("main").innerText();

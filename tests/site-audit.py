@@ -588,12 +588,38 @@ def main():
         for marker in ("Apply for Editorial Board", "Editor-in-Chief", "1 position",
                        "Associate Editors", "2 positions", "Editorial Board Members",
                        "4–5 positions", "Editorial Advisory Members", "Optional",
-                       "app-full-name", "app-position", "app-institution", "app-email",
-                       "app-research", "app-publications", "app-editorial", "app-contribution",
-                       "app-conflicts", "app-confidentiality", "app-accuracy", "app-privacy",
+                       "Selection criteria", "Research expertise directly relevant to AEGIS",
+                       "A verifiable academic or research background",
+                       "Recent and meaningful research contributions",
+                       "Experience with peer review or academic publishing",
+                       "Willingness and availability to participate",
+                       "app-full-name", "app-designation", "app-institution", "app-country",
+                       "app-institutional-profile", "app-orcid", "app-google-scholar",
+                       "app-publication-1", "app-publication-2", "app-publication-3",
+                       "app-publication-4", "app-publication-5", "app-research-specialisation",
+                       "app-editorial-experience", "app-board-memberships",
+                       "app-institutional-email", "app-invitation-status", "app-invitation-response",
+                       "app-confidentiality", "app-accuracy", "app-availability", "app-privacy",
                        "editorial-application.js", "service@siteracademynorge.no"):
             if marker not in application_content:
-                failures.append(f"Editorial application page is missing required field or role information: {marker}")
+                failures.append(f"Editorial application page is missing required field, criterion or role information: {marker}")
+        editorial_field_order = (
+            "app-full-name", "app-designation", "app-institution", "app-country",
+            "app-institutional-profile", "app-orcid", "app-google-scholar",
+            "app-publication-1", "app-publication-2", "app-publication-3",
+            "app-publication-4", "app-publication-5", "app-research-specialisation",
+            "app-editorial-experience", "app-board-memberships",
+            "app-institutional-email", "app-invitation-status", "app-invitation-response"
+        )
+        field_positions = [application_content.find(f'id="{field_id}"') for field_id in editorial_field_order]
+        if any(position < 0 for position in field_positions) or field_positions != sorted(field_positions):
+            failures.append("Editorial application fields do not follow the requested order.")
+        if 'id="app-publication-1" name="Recent publication 1" required' not in application_content:
+            failures.append("The first recent publication must be required.")
+        if 'id="app-publication-3" name="Recent publication 3" required' not in application_content:
+            failures.append("The third recent publication must be required.")
+        if 'id="app-publication-4" name="Recent publication 4" required' in application_content or 'id="app-publication-5" name="Recent publication 5" required' in application_content:
+            failures.append("The fourth and fifth recent publications must remain optional.")
         if "https://aegis.siteracademynorge.no/apply-for-editorial-board/" not in application_content:
             failures.append("Editorial application page is missing its canonical URL.")
     for public_page in (editorial_board_page, contact_page):

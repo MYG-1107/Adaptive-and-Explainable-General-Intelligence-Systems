@@ -3629,3 +3629,15 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
 .editorial-msforms-note h2{margin:0 0 7px;font-size:18px}
 .editorial-msforms-note p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
 @media(max-width:700px){.editorial-role-grid{grid-template-columns:1fr}.editorial-role-card{padding:17px 16px}.editorial-form-grid{grid-template-columns:1fr;gap:13px}.editorial-form-grid .field-wide{grid-column:auto}.editorial-application-form{padding:17px}.editorial-role-head h3{font-size:15px}}
+
+
+/* Editorial application field order and selection criteria. */
+.editorial-selection-criteria{display:grid;gap:11px;margin:18px 0 26px;padding-left:25px}
+.editorial-selection-criteria li{padding:13px 16px 13px 7px;border-bottom:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.7}
+.editorial-selection-criteria li::marker{color:var(--forest);font-weight:800}
+.editorial-selection-criteria strong{color:var(--ink)}
+.editorial-application-form .editorial-form-grid{align-items:start}
+.editorial-application-form .field-wide textarea{min-height:100px}
+.editorial-application-form .field textarea[id^="app-publication-"]{min-height:78px}
+.editorial-application-form .field label .subtle{font-weight:500;color:var(--muted)}
+@media(max-width:700px){.editorial-selection-criteria{padding-left:22px;gap:8px}.editorial-selection-criteria li{padding:11px 10px 11px 3px}}

@@ -14,13 +14,13 @@ document.addEventListener("DOMContentLoaded", () => {
       "",
       ...values,
       "",
-      "Please attach your CV and selected publication list, if not already linked above.",
+      "You may attach a CV or other supporting profile document if useful. The first three publication entries are required; publication entries four and five are optional.",
       "",
       "I understand this email will be reviewed by the AEGIS editorial office."
     ].join("\n");
     const status = document.getElementById("editorial-application-status");
     if (status) {
-      status.textContent = "Opening your email application with the details. The application is not submitted or stored until you review and send the email. Attach your CV and publication list before sending.";
+      status.textContent = "Opening your email application with the details in the requested order. The application is not submitted or stored until you review and send the email.";
     }
     window.location.href = `mailto:service@siteracademynorge.no?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
