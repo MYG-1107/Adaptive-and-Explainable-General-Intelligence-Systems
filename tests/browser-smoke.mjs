@@ -179,6 +179,8 @@ async function run() {
               essentialNav.getBoundingClientRect().left > 0 &&
               essentialNav.getBoundingClientRect().right <= window.innerWidth + 1,
             footerColour: footer ? getComputedStyle(footer).backgroundColor : "missing",
+            footerTextColour: footer?.querySelector(".footer-identity-copy p") ? getComputedStyle(footer.querySelector(".footer-identity-copy p")).color : "missing",
+            footerLinkColour: footer?.querySelector(".footer-essential-links a") ? getComputedStyle(footer.querySelector(".footer-essential-links a")).color : "missing",
             identityCopyStructured: !!footer?.querySelector(".footer-identity-copy"),
             hiddenColumns,
             hasPrivacy: essentialLinks.includes("/privacy/"),
@@ -203,7 +205,9 @@ async function run() {
           if (!journalChrome.essentialNavVisible) failures.push(`${viewport.label} ${route}: essential footer navigation is not visible`);
           if (!journalChrome.essentialNavCentered) failures.push(`${viewport.label} ${route}: essential footer links are not contained in the centred layout`);
           if (!journalChrome.identityCopyStructured) failures.push(`${viewport.label} ${route}: publisher identity details are not grouped`);
-          if (journalChrome.footerColour !== "rgb(16, 46, 73)") failures.push(`${viewport.label} ${route}: journal footer is not using the refreshed navy colour`);
+          if (journalChrome.footerColour !== "rgb(255, 255, 255)") failures.push(`${viewport.label} ${route}: journal footer background is not white`);
+          if (journalChrome.footerTextColour !== "rgb(16, 46, 73)") failures.push(`${viewport.label} ${route}: journal footer identity text is not dark enough for a white background`);
+          if (journalChrome.footerLinkColour !== "rgb(32, 56, 78)") failures.push(`${viewport.label} ${route}: journal footer links are not using the accessible dark colour`);
           if (!journalChrome.hiddenColumns) failures.push(`${viewport.label} ${route}: non-essential footer columns are still visible`);
           if (journalChrome.essentialLinks.length !== 7) failures.push(`${viewport.label} ${route}: expected seven essential footer links, found ${journalChrome.essentialLinks.length}`);
           for (const [label, present] of [
@@ -305,12 +309,16 @@ async function run() {
               centred: !!legalNav && legalNav.getBoundingClientRect().left > 0 &&
                 legalNav.getBoundingClientRect().right <= window.innerWidth + 1,
               footerColour: footer ? getComputedStyle(footer).backgroundColor : "missing",
+              footerTextColour: footer?.querySelector(".s-footer-identity strong") ? getComputedStyle(footer.querySelector(".s-footer-identity strong")).color : "missing",
+              footerLinkColour: legalNav?.querySelector("a") ? getComputedStyle(legalNav.querySelector("a")).color : "missing",
               oldGridHidden: !!footerGrid && getComputedStyle(footerGrid).display === "none"
             };
           });
           if (!eventFooter.visible) failures.push(`${viewport.label} ${route}: compact symposium footer navigation is not visible`);
           if (!eventFooter.centred) failures.push(`${viewport.label} ${route}: symposium footer links are not centred within the content width`);
-          if (eventFooter.footerColour !== "rgb(16, 46, 73)") failures.push(`${viewport.label} ${route}: symposium footer is not using the refreshed navy colour`);
+          if (eventFooter.footerColour !== "rgb(255, 255, 255)") failures.push(`${viewport.label} ${route}: symposium footer background is not white`);
+          if (eventFooter.footerTextColour !== "rgb(16, 46, 73)") failures.push(`${viewport.label} ${route}: symposium footer identity text is not dark enough for a white background`);
+          if (eventFooter.footerLinkColour !== "rgb(32, 56, 78)") failures.push(`${viewport.label} ${route}: symposium footer links are not using the accessible dark colour`);
           if (!eventFooter.oldGridHidden) failures.push(`${viewport.label} ${route}: large symposium footer link grid is still visible`);
           if (eventFooter.links.length !== 8) failures.push(`${viewport.label} ${route}: expected eight essential symposium footer links, found ${eventFooter.links.length}`);
         }
