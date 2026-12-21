@@ -45,6 +45,17 @@ async function waitForServer() {
 }
 
 async function stubExternalServices(context) {
+  // The mocked browser test represents the post-activation state after the owner
+  // has enabled Cloud Storage App Check enforcement in Firebase Console.
+  await context.route(`${base}/assets/js/firebase/config.js`, async (route) => {
+    const response = await route.fetch();
+    const source = await response.text();
+    const activated = source.replace(
+      "FIREBASE_STORAGE_APP_CHECK_ENFORCED = false",
+      "FIREBASE_STORAGE_APP_CHECK_ENFORCED = true"
+    );
+    return route.fulfill({ response, body: activated });
+  });
   await context.route("https://commons.wikimedia.org/**", (route) => route.fulfill({
     status: 200,
     contentType: "application/json",
@@ -59,9 +70,9 @@ async function stubExternalServices(context) {
   const firebaseModuleStubs = {
     "firebase-app.js": "export function initializeApp(config){return {options:config};} export function getApps(){return [];}",
     "firebase-auth.js": "export function getAuth(){return {};}",
-    "firebase-firestore.js": "export function getFirestore(){return {};} export async function addDoc(reference,data){window.__firebaseTest ||= {writes:[]}; window.__firebaseTest.writes.push({path:reference.path,data}); return {id:'smoke-application-id'};} export function collection(_db,path){return {path};} export function serverTimestamp(){return {__serverTimestamp:true};}",
+    "firebase-firestore.js": "export function getFirestore(){return {};} export function collection(_db,path){return {path};} export function doc(reference){return {path:reference.path,id:'smoke-application-id'};} export async function setDoc(reference,data){window.__firebaseTest ||= {writes:[]}; window.__firebaseTest.writes.push({path:reference.path,data});} export function serverTimestamp(){return {__serverTimestamp:true};}",
     "firebase-functions.js": "export function getFunctions(){return {};}",
-    "firebase-storage.js": "export function getStorage(){return {};}",
+    "firebase-storage.js": "export function getStorage(){return {};} export function ref(storage,path){return {storage,path};} export async function uploadBytes(reference,file,metadata){window.__firebaseTest ||= {writes:[]}; window.__firebaseTest.uploads ||= []; window.__firebaseTest.uploads.push({path:reference.path,name:file.name,size:file.size,metadata}); return {ref:reference};}",
     "firebase-app-check.js": "export class ReCaptchaEnterpriseProvider{constructor(siteKey){this.siteKey=siteKey;}} export function initializeAppCheck(){return {};} export async function getToken(){window.__firebaseTest ||= {writes:[]}; window.__firebaseTest.tokenRequests=(window.__firebaseTest.tokenRequests||0)+1; return {token:'smoke-token'};}"
   };
   await context.route(/^https:\/\/www\.gstatic\.com\/firebasejs\/13\.5\.1\/[^?]+\.js$/, (route) => {
@@ -116,7 +127,8 @@ async function run() {
             "app-publication-4", "app-publication-5", "app-research-specialisation",
             "app-editorial-experience", "app-board-memberships",
             "app-institutional-email", "app-mobile-number", "app-acknowledgement-email",
-            "app-invitation-status", "app-invitation-response"
+            "app-invitation-status", "app-invitation-response",
+            "app-applicant-response", "app-acknowledgement-file"
           ];
           const actualFieldOrder = await page.locator("#editorial-application-form .editorial-form-grid > .field").evaluateAll((fields) =>
             fields.map((field) => field.querySelector("input,select,textarea")?.id)
@@ -127,7 +139,9 @@ async function run() {
           if (await page.locator("#app-publication-4").evaluate((field) => field.required)) failures.push(`${viewport.label}: publication four must be optional`);
           if (await page.locator("#app-publication-5").evaluate((field) => field.required)) failures.push(`${viewport.label}: publication five must be optional`);
           if (!await page.locator("#editorial-application-submit").isEnabled()) failures.push(`${viewport.label}: Firebase application form should be enabled after App Check enforcement`);
-          if (!(await page.locator("#editorial-application-status").innerText()).includes("Please complete the required fields and declarations")) failures.push(`${viewport.label}: application page must show applicant-facing submission guidance`);
+          if (!(await page.locator("#editorial-application-status").innerText()).includes("Complete all required fields")) failures.push(`${viewport.label}: application page must show applicant-facing submission guidance`);
+          if (!(await page.locator("#app-acknowledgement-file").getAttribute("accept") || "").includes(".docx")) failures.push(`${viewport.label}: acknowledgement upload must accept Word documents`);
+          if (!(await page.locator('a[href="/editorial%20board%20member%20acknowlegdement.docx"]').count())) failures.push(`${viewport.label}: acknowledgement template download link is missing`);
           if (await page.locator('script[type="module"][src="/assets/js/editorial-application.js"]').count() !== 1) failures.push(`${viewport.label}: Firebase application module is not loaded exactly once`);
 
           const sampleValues = {
@@ -144,24 +158,37 @@ async function run() {
             "#app-institutional-email": "test.applicant@example.edu",
             "#app-mobile-number": "+47 9876543210",
             "#app-acknowledgement-email": "test.acknowledgement@example.edu",
-            "#app-invitation-response": "This is a self-initiated application for consideration."
+            "#app-invitation-response": "This is a self-initiated application for consideration.",
+            "#app-applicant-response": "I confirm my interest in the editorial role and accept the stated responsibilities."
           };
           for (const [selector, sampleValue] of Object.entries(sampleValues)) {
             await page.locator(selector).fill(sampleValue);
           }
+          await page.locator("#app-acknowledgement-file").setInputFiles({
+            name: "completed-acknowledgement.docx",
+            mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            buffer: Buffer.from("mock docx test file")
+          });
           await page.locator("#app-invitation-status").selectOption({ label: "Self-initiated application — not invited" });
           for (const checkbox of ["#app-confidentiality", "#app-accuracy", "#app-availability", "#app-privacy"]) {
             await page.locator(checkbox).check();
           }
           await page.locator("#editorial-application-submit").click();
-          await page.locator("#editorial-application-status").waitFor({ state: "visible" });
-          await page.waitForFunction(() => document.querySelector("#editorial-application-status")?.textContent.includes("reference number"));
+          await page.locator("#editorial-application-success").waitFor({ state: "visible" });
+          await page.waitForFunction(() => document.querySelector("#editorial-application-success")?.textContent.includes("Application received successfully"));
           const storedApplication = await page.evaluate(() => window.__firebaseTest?.writes?.[0] || null);
+          const uploadedDocument = await page.evaluate(() => window.__firebaseTest?.uploads?.[0] || null);
           if (storedApplication?.path !== "editorialApplications") failures.push(`${viewport.label}: sample application was not written to the editorialApplications collection`);
           if (storedApplication?.data?.recentPublications?.length !== 3) failures.push(`${viewport.label}: sample application did not preserve the three required publications`);
           if (storedApplication?.data?.mobileNumber !== "+47 9876543210") failures.push(`${viewport.label}: sample mobile number was not saved`);
           if (storedApplication?.data?.acknowledgementEmail !== "test.acknowledgement@example.edu") failures.push(`${viewport.label}: acknowledgement email recipient was not saved`);
           if (storedApplication?.data?.acknowledgementEmailStatus !== "queued") failures.push(`${viewport.label}: acknowledgement email was not queued for delivery`);
+          if (storedApplication?.data?.applicantResponse?.length < 10) failures.push(`${viewport.label}: applicant response was not saved`);
+          if (storedApplication?.data?.acknowledgementDocument?.storagePath !== "editorial-applications/smoke-application-id/completed-acknowledgement.docx") failures.push(`${viewport.label}: acknowledgement document path was not recorded`);
+          if (uploadedDocument?.path !== "editorial-applications/smoke-application-id/completed-acknowledgement.docx") failures.push(`${viewport.label}: acknowledgement form was not uploaded to private storage`);
+          if (uploadedDocument?.metadata?.contentType !== "application/vnd.openxmlformats-officedocument.wordprocessingml.document") failures.push(`${viewport.label}: acknowledgement upload metadata has the wrong content type`);
+          const successText = await page.locator("#editorial-application-success").innerText();
+          if (/reference number|automatic email delivery/i.test(successText)) failures.push(`${viewport.label}: success alert exposed internal reference or email-delivery status`);
           if ("institutionalProfile" in (storedApplication?.data || {})) failures.push(`${viewport.label}: removed institutional profile field was still saved`);
           const appCheckTokenRequests = await page.evaluate(() => window.__firebaseTest?.tokenRequests || 0);
           if (!appCheckTokenRequests) failures.push(`${viewport.label}: App Check token was not requested before writing the application`);
