@@ -52,10 +52,16 @@ Before upgrading:
 - Configure budget alerts and Cloud Run spend caps. Alerts alone do not stop charges.
 - Confirm Storage bucket location and Functions region.
 
-After Blaze is approved and the Storage bucket is provisioned, configure App Check for Cloud Storage in Firebase Console → App Check → APIs → Cloud Storage and enable enforcement after confirming valid AEGIS requests. Deploy the Storage rules and Firestore schema:
+When this form and its updated Firestore schema are merged, deploy the Firestore rules immediately (this remains available on Spark):
 
 ~~~bash
-firebase deploy --only storage,firestore:rules
+firebase deploy --only firestore:rules
+~~~
+
+The private appointment-document upload is a separate Blaze-gated feature. After Blaze is approved and the Storage bucket is provisioned, configure App Check for Cloud Storage in Firebase Console → App Check → APIs → Cloud Storage, monitor valid AEGIS requests, and enable enforcement. Then deploy the Storage rules:
+
+~~~bash
+firebase deploy --only storage
 ~~~
 
 Only after Storage App Check enforcement is active, change `FIREBASE_STORAGE_APP_CHECK_ENFORCED` to `true` in `assets/js/firebase/config.js` and deploy the updated site. Do not set this flag before the Storage API has been enforced. This enables the appointment-acceptance document upload while ordinary Firestore-only applications continue to work on Spark.
