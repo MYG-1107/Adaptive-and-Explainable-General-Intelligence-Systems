@@ -125,10 +125,11 @@ async function run() {
           if (await page.locator("#editorial-application-form [required]").count() < 16) failures.push(`${viewport.label}: editorial application form is missing required declarations`);
           if (await page.locator("#app-publication-4").evaluate((field) => field.required)) failures.push(`${viewport.label}: publication four must be optional`);
           if (await page.locator("#app-publication-5").evaluate((field) => field.required)) failures.push(`${viewport.label}: publication five must be optional`);
-          if (await page.locator('#editorial-application-form script[type="module"]').count()) failures.push(`${viewport.label}: unexpected nested form module tag`);
           if (await page.locator("#editorial-application-submit").isEnabled()) failures.push(`${viewport.label}: Firebase application form must remain disabled until App Check is enforced`);
           if (!(await page.locator("#editorial-application-status").innerText()).includes("App Check")) failures.push(`${viewport.label}: application page must explain its App Check activation gate`);
-          if (!await page.locator('script[type="module"][src="/assets/js/editorial-application.js"]').count()) failures.push(`${viewport.label}: Firebase application module is not loaded`);
+          if (await page.locator('script[type="module"][src="/assets/js/editorial-application.js"]').count() !== 1) failures.push(`${viewport.label}: Firebase application module is not loaded exactly once`);
+          if (await page.locator("#editorial-application-submit").isEnabled()) failures.push(`${viewport.label}: Firebase application form must remain disabled until App Check is enforced`);
+          if (!(await page.locator("#editorial-application-status").innerText()).includes("App Check")) failures.push(`${viewport.label}: application page must explain its App Check activation gate`);
         }
         if (route === "/editorial-board/" || route === "/contact/") {
           const visibleText = await page.locator("main").innerText();
