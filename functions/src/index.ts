@@ -16,6 +16,9 @@ const BOOTSTRAP_ADMIN_EMAIL = defineSecret("AEGIS_BOOTSTRAP_ADMIN_EMAIL");
 const RESEND_API_KEY = defineSecret("AEGIS_RESEND_API_KEY");
 const RESEND_FROM = defineSecret("AEGIS_RESEND_FROM");
 
+// App Check enforcement must be enabled on each callable after the production web app
+// has been registered with reCAPTCHA Enterprise and the client SDK initializes App Check.
+
 type Caller = { uid: string; email: string };
 
 function payloadOf(request: CallableRequest<unknown>): Record<string, unknown> {
