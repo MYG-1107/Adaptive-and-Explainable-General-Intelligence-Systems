@@ -65,10 +65,10 @@ async function stubExternalServices(context) {
   const firebaseModuleStubs = {
     "firebase-app.js": "export function initializeApp(config){return {options:config};} export function getApps(){return [];}",
     "firebase-auth.js": "export function getAuth(){return {};}",
-    "firebase-firestore.js": "export function getFirestore(){return {};} export function doc(){return {id:'smoke-application-id'};} export async function setDoc(reference,data){window.__firebaseTest ||= {writes:[],uploads:[]}; window.__firebaseTest.writes.push({path:'editorialApplications',id:reference.id,data});} export function collection(_db,path){return {path};} export function serverTimestamp(){return {__serverTimestamp:true};}",
+    "firebase-firestore.js": "export function getFirestore(){return {};} export function doc(){return {id:'smoke-application-id'};} export async function setDoc(reference,data){window.__firebaseTest ||= {writes:[],uploads:[]}; window.__firebaseTest.uploads ||= []; window.__firebaseTest.writes.push({path:'editorialApplications',id:reference.id,data});} export function collection(_db,path){return {path};} export function serverTimestamp(){return {__serverTimestamp:true};}",
     "firebase-functions.js": "export function getFunctions(){return {};}",
-    "firebase-storage.js": "export function getStorage(){return {};} export function ref(_storage,path){return {fullPath:path};} export async function uploadBytes(reference,file,metadata){window.__firebaseTest ||= {writes:[],uploads:[]}; window.__firebaseTest.uploads.push({path:reference.fullPath,name:file.name,type:metadata.contentType,size:file.size}); return {};}",
-    "firebase-app-check.js": "export class ReCaptchaEnterpriseProvider{constructor(siteKey){this.siteKey=siteKey;}} export function initializeAppCheck(){return {};} export async function getToken(){window.__firebaseTest ||= {writes:[]}; window.__firebaseTest.tokenRequests=(window.__firebaseTest.tokenRequests||0)+1; return {token:'smoke-token'};}"
+    "firebase-storage.js": "export function getStorage(){return {};} export function ref(_storage,path){return {fullPath:path};} export async function uploadBytes(reference,file,metadata){window.__firebaseTest ||= {writes:[],uploads:[]}; window.__firebaseTest.uploads ||= []; window.__firebaseTest.uploads.push({path:reference.fullPath,name:file.name,type:metadata.contentType,size:file.size}); return {};}",
+    "firebase-app-check.js": "export class ReCaptchaEnterpriseProvider{constructor(siteKey){this.siteKey=siteKey;}} export function initializeAppCheck(){return {};} export async function getToken(){window.__firebaseTest ||= {writes:[],uploads:[]}; window.__firebaseTest.uploads ||= []; window.__firebaseTest.tokenRequests=(window.__firebaseTest.tokenRequests||0)+1; return {token:'smoke-token'};}"
   };
   await context.route(/^https:\/\/www\.gstatic\.com\/firebasejs\/13\.5\.1\/[^?]+\.js$/, (route) => {
     const filename = new URL(route.request().url()).pathname.split("/").pop();
@@ -209,6 +209,7 @@ async function run() {
             await page.locator(checkbox).check();
           }
           await page.locator("#editorial-application-submit").click();
+          await page.waitForFunction(() => (window.__firebaseTest?.writes?.length || 0) >= 2);
           await page.waitForFunction(() => document.querySelector("#editorial-application-status")?.textContent.includes("received successfully"));
           const invitedApplication = await page.evaluate(() => window.__firebaseTest?.writes?.[1] || null);
           const uploadedDocument = await page.evaluate(() => window.__firebaseTest?.uploads?.[0] || null);
