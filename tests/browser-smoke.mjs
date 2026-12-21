@@ -62,7 +62,7 @@ async function stubExternalServices(context) {
     "firebase-firestore.js": "export function getFirestore(){return {};} export function addDoc(){return Promise.resolve({id:'smoke-application-id'});} export function collection(){return {};} export function serverTimestamp(){return new Date();}",
     "firebase-functions.js": "export function getFunctions(){return {};}",
     "firebase-storage.js": "export function getStorage(){return {};}",
-    "firebase-app-check.js": "export class ReCaptchaV3Provider{constructor(siteKey){this.siteKey=siteKey;}} export function initializeAppCheck(){return {};} export async function getToken(){return {token:'smoke-token'};}"
+    "firebase-app-check.js": "export class ReCaptchaEnterpriseProvider{constructor(siteKey){this.siteKey=siteKey;}} export function initializeAppCheck(){return {};} export async function getToken(){return {token:'smoke-token'};}"
   };
   await context.route(/^https:\/\/www\.gstatic\.com\/firebasejs\/13\.5\.1\/[^?]+\.js$/, (route) => {
     const filename = new URL(route.request().url()).pathname.split("/").pop();
