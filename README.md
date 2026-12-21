@@ -80,7 +80,7 @@ The current backend target is Firebase project `aegis-journal-77b8e`. The defaul
 4. In **Firestore Database → Settings**, record the selected database location. The Cloud Functions source currently targets `europe-west1`; confirm the chosen function region is suitable for the Firestore location and journal data-residency requirements before deployment.
 5. Keep the database in production mode. The repository's `firestore.rules` denies unlisted access by default.
 
-The public Firebase Web SDK configuration is stored in `assets/js/firebase/config.js`. Firebase web API keys identify the project and are not administrator credentials; restrict the key to the APIs used by this Firebase app and protect backend data with Security Rules and App Check. Never put a service-account JSON, Admin SDK private key, or Resend secret in browser code.
+The public Firebase Web SDK configuration supplied for this project is stored in `assets/js/firebase/config.js`. Firebase web API keys identify the project and are not administrator credentials. In Google Cloud Console → APIs & Services → Credentials, restrict the key to the AEGIS production domain (and any explicitly approved preview origin) and only the Firebase APIs used by the app. Protect backend data with Security Rules and App Check. Never put a service-account JSON, Admin SDK private key, or Resend secret in browser code.
 
 ### Install the Firebase CLI and deploy Firestore rules
 
