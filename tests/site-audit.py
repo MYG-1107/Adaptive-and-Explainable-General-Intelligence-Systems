@@ -347,6 +347,11 @@ def main():
         failures.append("assets/css/style.css: homepage hero image sequence animation is missing")
     if "/27/" not in hero_styles or "--page-cover-image" not in hero_styles:
         failures.append("assets/css/style.css: journal page cover image treatment is missing")
+    if "portal-shell" not in hero_styles or "portal-background-image" not in hero_styles:
+        failures.append("assets/css/style.css: portal page photo background treatment is missing")
+    journal_script = (ROOT / "assets/js/site.js").read_text(encoding="utf-8")
+    if 'hero.dataset.backgroundAsset = "/27/" + journalPhoto' not in journal_script:
+        failures.append("assets/js/site.js: journal page-specific photo mapping is missing")
 
     symposium_styles = (ROOT / "assets/css/symposium.css").read_text(encoding="utf-8")
     symposium_script = (ROOT / "assets/js/symposium.js").read_text(encoding="utf-8")
