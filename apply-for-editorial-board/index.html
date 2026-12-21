@@ -42,7 +42,7 @@
       </ol>
 
       <div class="section-heading" style="margin-top:48px"><div><p class="eyebrow">Application details</p><h2>Provide your details in the order below.</h2></div></div>
-      <p class="muted">Please complete the fields in sequence. Provide three to five recent publications relevant to AEGIS. The first three publication entries are required; entries four and five are optional. For each publication, include the title, year, venue or journal, and DOI or stable link where available.</p>
+      <p class="muted">Please complete the fields in sequence. Provide three to five recent publications relevant to AEGIS. The first three publication entries are required; entries four and five are optional. For each publication, include the title, year, venue or journal, and DOI or stable link where available. Applications are stored in the AEGIS Firebase database after secure verification. Do not submit passwords, identity documents or unrelated sensitive information. No file attachments are collected through this form.</p>
 
       <form id="editorial-application-form" class="contact-form editorial-application-form">
         <div class="editorial-form-grid">
@@ -76,11 +76,12 @@
         <div class="field-check"><input id="app-availability" name="Willingness and availability" type="checkbox" value="Confirmed" required><label for="app-availability">I am willing and have sufficient availability to participate in the responsibilities associated with the editorial role for which I am considered. *</label></div>
         <div class="field-check"><input id="app-privacy" name="Privacy acknowledgement" type="checkbox" value="Acknowledged" required><label for="app-privacy">I have read the <a href="/privacy/">AEGIS Privacy &amp; Data Protection notice</a> and consent to the editorial office using these details to assess and respond to this application. *</label></div>
 
-        <button class="button button-primary" type="submit">Prepare application email</button>
-        <p id="editorial-application-status" class="form-note" role="status" aria-live="polite">Your information is not sent automatically. Your email application will open with a draft for you to review and send.</p>
+        <div class="editorial-honeypot" aria-hidden="true"><label for="app-website">Leave this field empty</label><input id="app-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <button id="editorial-application-submit" class="button button-primary" type="submit" disabled>Submit application to AEGIS</button>
+        <p id="editorial-application-status" class="form-note" role="status" aria-live="polite">Secure Firebase submission will become available after App Check is configured for this website.</p>
       </form>
 
-      <div class="editorial-msforms-note"><h2>Microsoft Forms application</h2><p>A Microsoft Forms application link can be embedded on this page as soon as it is provided by the journal. The fields above establish the information requested from applicants and can be aligned with the final Microsoft Form.</p></div>
+      <div class="editorial-msforms-note"><h2>Application privacy</h2><p>Submitted applications are stored in Cloud Firestore in the AEGIS Firebase project (European multi-region, EUR3). Application records are not publicly readable. Access is restricted to authorised editorial administrators. See the <a href="/privacy/">Privacy &amp; Data Protection notice</a> for details.</p></div>
 
       <div class="section-cta"><h2>Questions about the recruitment process?</h2><p>Contact the AEGIS editorial office before submitting personal or academic information.</p><a class="button button-secondary" href="mailto:service@siteracademynorge.no?subject=AEGIS%20Editorial%20Board%20Application%20Enquiry">Contact the editorial office</a></div>
     </section>
@@ -92,6 +93,6 @@
     <div class="footer-grid-column footer-workflow-column"><h2>Submission system</h2><a href="/submission-system/">System overview</a><a href="/submission-process/">Author workflow</a><a href="/peer-review/">Peer Review</a><a href="/editorial-workflow/">Editorial workflow</a><a href="/conference-management/">Conference management</a><a href="/institution-registration/">Institution registration</a><a href="/calls-for-papers/">Calls for Papers</a><a href="/publication-workflow/">Publication workflow</a><a href="/notifications/">Notifications</a></div>
   </div><div class="container footer-bottom"><span>© <span data-year></span> SITER Academy. All rights reserved.</span><span>AEGIS · Norway</span><a class="footer-back-to-top" href="#top">Back to top ↑</a></div></footer>
   <script src="/assets/js/site.js" defer></script>
-  <script src="/assets/js/editorial-application.js" defer></script>
+  <script type="module" src="/assets/js/editorial-application.js"></script>
 </body>
 </html>
