@@ -127,7 +127,7 @@ async function run() {
           if (await page.locator("#app-publication-4").evaluate((field) => field.required)) failures.push(`${viewport.label}: publication four must be optional`);
           if (await page.locator("#app-publication-5").evaluate((field) => field.required)) failures.push(`${viewport.label}: publication five must be optional`);
           if (!await page.locator("#editorial-application-submit").isEnabled()) failures.push(`${viewport.label}: Firebase application form should be enabled after App Check enforcement`);
-          if (!(await page.locator("#editorial-application-status").innerText()).includes("stored in the AEGIS Firebase database")) failures.push(`${viewport.label}: application page must explain Firebase storage`);
+          if (!(await page.locator("#editorial-application-status").innerText()).includes("Please complete the required fields and declarations")) failures.push(`${viewport.label}: application page must show applicant-facing submission guidance`);
           if (await page.locator('script[type="module"][src="/assets/js/editorial-application.js"]').count() !== 1) failures.push(`${viewport.label}: Firebase application module is not loaded exactly once`);
 
           const sampleValues = {
