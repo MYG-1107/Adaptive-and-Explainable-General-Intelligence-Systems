@@ -5,18 +5,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Select a supplied Folder 27 image for each journal page banner.
   const journalPagePath = window.location.pathname
-    .replace(/index\\.html$/i, "")
-    .replace(/\\/+$/, "") || "/";
+    .replace(/index\.html$/i, "")
+    .replace(/\/+$/, "") || "/";
   const journalPhotoRules = [
-    [/\\/(?:contact|privacy|terms|accessibility)(?:\\/|$)/, "1.jpg"],
-    [/\\/(?:aims-scope|guidelines|calls-for-papers)(?:\\/|$)/, "2.jpg"],
-    [/\\/(?:peer-review|submission-process|submission-system)(?:\\/|$)/, "3.jpg"],
-    [/\\/(?:journal-policies|publication-ethics)(?:\\/|$)/, "4.jpg"],
-    [/\\/(?:archives|volumes|open-access|publication-workflow|image-credits)(?:\\/|$)/, "5.jpg"],
-    [/\\/(?:system-capabilities|notifications)(?:\\/|$)/, "6.jpg"],
-    [/\\/(?:institution-registration|editorial-application-received)(?:\\/|$)/, "7.jpg"],
-    [/\\/(?:conference-management)(?:\\/|$)/, "8.jpg"],
-    [/\\/(?:editorial-board|editorial-workflow)(?:\\/|$)/, "11.jpg"]
+    [/\/(?:contact|privacy|terms|accessibility)(?:\/|$)/, "1.jpg"],
+    [/\/(?:aims-scope|guidelines|calls-for-papers)(?:\/|$)/, "2.jpg"],
+    [/\/(?:peer-review|submission-process|submission-system)(?:\/|$)/, "3.jpg"],
+    [/\/(?:journal-policies|publication-ethics)(?:\/|$)/, "4.jpg"],
+    [/\/(?:archives|volumes|open-access|publication-workflow|image-credits)(?:\/|$)/, "5.jpg"],
+    [/\/(?:system-capabilities|notifications)(?:\/|$)/, "6.jpg"],
+    [/\/(?:institution-registration|editorial-application-received)(?:\/|$)/, "7.jpg"],
+    [/\/(?:conference-management)(?:\/|$)/, "8.jpg"],
+    [/\/(?:editorial-board|editorial-workflow)(?:\/|$)/, "11.jpg"]
   ];
   const journalPhoto = journalPhotoRules.find(([pattern]) => pattern.test(journalPagePath))?.[1] || "9.jpg";
   document.querySelectorAll("main .page-hero").forEach((hero) => {
