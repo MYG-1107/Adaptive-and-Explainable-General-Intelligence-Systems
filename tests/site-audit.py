@@ -585,12 +585,12 @@ def main():
         failures.append("apply-for-editorial-board/index.html: missing editorial recruitment application page")
     else:
         application_content = editorial_application.read_text(encoding="utf-8")
-        for marker in ("Apply for Editorial Board", "Editor-in-Chief (1 position)",
-                       "Associate Editor (2 positions)", "Editorial Board Member (4–5 positions)",
-                       "Editorial Advisory Member (optional)", "app-full-name", "app-position",
-                       "app-institution", "app-email", "app-research", "app-publications",
-                       "app-editorial", "app-contribution", "app-conflicts",
-                       "app-confidentiality", "app-accuracy", "app-privacy",
+        for marker in ("Apply for Editorial Board", "Editor-in-Chief", "1 position",
+                       "Associate Editors", "2 positions", "Editorial Board Members",
+                       "4–5 positions", "Editorial Advisory Members", "Optional",
+                       "app-full-name", "app-position", "app-institution", "app-email",
+                       "app-research", "app-publications", "app-editorial", "app-contribution",
+                       "app-conflicts", "app-confidentiality", "app-accuracy", "app-privacy",
                        "editorial-application.js", "service@siteracademynorge.no"):
             if marker not in application_content:
                 failures.append(f"Editorial application page is missing required field or role information: {marker}")
