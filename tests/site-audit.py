@@ -391,7 +391,8 @@ def main():
         privacy_content = privacy_page.read_text(encoding="utf-8")
         for required_text in (
             "FormSubmit.co", "30 days", "Wikimedia Commons",
-            "local storage", "placeholder-only", "service@siteracademynorge.no"
+            "local storage", "placeholder-only", "service@siteracademynorge.no",
+            "Cloud Firestore", "reCAPTCHA v3", "eur3", "editorialApplications"
         ):
             if required_text.lower() not in privacy_content.lower():
                 failures.append(f"privacy/index.html: notice is missing disclosure: {required_text}")
@@ -699,6 +700,14 @@ def main():
             failures.append("The fourth and fifth recent publications must remain optional.")
         if "https://aegis.siteracademynorge.no/apply-for-editorial-board/" not in application_content:
             failures.append("Editorial application page is missing its canonical URL.")
+        if 'type="module" src="/assets/js/editorial-application.js"' not in application_content:
+            failures.append("Editorial application page must load the Firebase submission module.")
+        if "Prepare application email" in application_content:
+            failures.append("Editorial application page must not use the email-draft submission workflow.")
+        for marker in ("editorialApplications", "Firebase", "Cloud Firestore", "EUR3", "App Check"):
+            if marker.lower() not in application_content.lower():
+                failures.append(f"Editorial application page is missing its Firebase storage disclosure: {marker}")
+
     for public_page in (editorial_board_page, contact_page):
         if public_page.is_file() and "dr. saju mohanan" in public_page.read_text(encoding="utf-8").lower():
             failures.append(f"{public_page.relative_to(ROOT)}: former named Editor-in-Chief attribution must be removed.")
