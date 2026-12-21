@@ -7,7 +7,7 @@ The default Firestore database in project `aegis-journal-77b8e` has been created
 | Collection / path | Purpose | Who can access |
 |---|---|---|
 | `users/{uid}` | User profile, affiliation, role and approval status | User can read/update approved profile fields; admins can review |
-| `editorialApplications/{id}` | Structured applications and invitation responses | Admin only; created through trusted server code |
+| `editorialApplications/{id}` | Public editorial applications with academic details, selected publications, invitation status and consent declarations | Public create only after App Check; admin read only; no client update/delete |
 | `manuscripts/{id}` | Manuscript title, abstract, keywords, author ID, status and review round | Author owner, assigned reviewer for active round, admin |
 | `manuscripts/{id}/authorPrivate/{id}` | Co-authors, author identity and declarations kept out of blind review | Author owner and admin only |
 | `manuscripts/{id}/versions/{id}` | Version number, private Storage path, upload state and timestamps | Owner, active reviewers and admin |
@@ -19,6 +19,14 @@ The default Firestore database in project `aegis-journal-77b8e` has been created
 | `volumes/{id}`, `issues/{id}` | Journal volume and issue metadata | Public when published; admin otherwise |
 | `publishedArticles/{id}` | Public article metadata and landing-page/PDF references | Public when publicationStatus is `published`; admin otherwise |
 | `system/bootstrap` | One-time first-administrator bootstrap lock | Admin only |
+
+## Public editorial applications
+
+The public Apply for Editorial Board page writes a single validated document to `editorialApplications` using the Firebase Web SDK. The document contains the ordered applicant fields, the three-to-five publication list, consent confirmations, privacy-notice version, `applicationStatus: received`, source marker and a server timestamp. Firestore Rules allow create only for unauthenticated requests with the exact schema, expected field types and size limits. Only administrators can read the collection; public clients cannot read, update or delete application records.
+
+**App Check must be enforced for Cloud Firestore before the public create rule is deployed and the form is enabled.** The web app uses reCAPTCHA v3 App Check; its public site key is configured in `assets/js/firebase/config.js`, while the matching reCAPTCHA secret is registered only in Firebase Console. The application page stays disabled until both the site key is present in code and the Firestore App Check enforcement flag is set to true. App Check reduces abuse but is not a complete spam-prevention guarantee.
+
+Applications are visible to project administrators in Firebase Console → Firestore Database → `editorialApplications`. Do not use real applicant details for test submissions; use the Firebase Emulator Suite for development tests. The current web dashboard does not yet include an editorial-application review screen, and no automatic email acknowledgement is sent.
 
 ## Role model
 

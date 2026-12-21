@@ -3664,3 +3664,19 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   .site-header .brand-logo{height:56px;max-height:56px;max-width:calc(100vw - 100px)}
   .site-footer .footer-logo{height:58px;max-height:58px}
 }
+
+
+/* Keep the anti-spam honeypot out of the visual and keyboard flow. */
+.editorial-honeypot{
+  position:absolute!important;
+  left:-10000px!important;
+  top:auto!important;
+  width:1px!important;
+  height:1px!important;
+  overflow:hidden!important;
+  pointer-events:none!important;
+}
+.editorial-application-form button[disabled]{
+  opacity:.58;
+  cursor:not-allowed;
+}

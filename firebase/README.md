@@ -10,9 +10,24 @@ The Firebase console screenshot confirms that the default Cloud Firestore databa
 2. Add `aegis.siteracademynorge.no` under **Authentication → Settings → Authorized domains**.
 3. In **Firestore Database → Settings**, note the database location. The current Functions/client configuration uses `europe-west1`; before deploying, ensure it is an appropriate region for the selected database location and the journal's data-residency requirements.
 4. Keep Firestore in production mode.
-5. Register the web application with Firebase App Check using reCAPTCHA Enterprise. Add the production domain, test the integration, then turn on enforcement for Firestore and callable functions before public production use.
+5. Register the web application with Firebase App Check using reCAPTCHA v3. Register the reCAPTCHA site key and secret for `aegis.siteracademynorge.no` (and any approved local test domain). The public site key is placed in `assets/js/firebase/config.js`; keep the matching secret in Firebase Console only. Monitor App Check metrics and enable enforcement for Cloud Firestore before allowing the public application form to submit.
 
 The configuration in `assets/js/firebase/config.js` is the public Web SDK configuration supplied for this project. It contains no Admin SDK credentials. Firebase documents that Firebase API keys are project/app identifiers, not secrets; API restrictions, Security Rules and App Check remain essential.
+
+## Activate the public editorial application form
+
+The `/apply-for-editorial-board/` page writes a validated application document directly to the `editorialApplications` Firestore collection. It does not use email or a Cloud Function for this collection, so the application intake can operate on the Spark plan within Firestore quotas.
+
+Do not deploy the public-create Firestore rule or enable the form until App Check is ready:
+
+1. In Google reCAPTCHA Admin Console, create a reCAPTCHA v3 key for `aegis.siteracademynorge.no`. Register `localhost` as an additional domain only if you plan to test the form locally.
+2. In Firebase Console → **Security → App Check**, register the AEGIS web app using reCAPTCHA v3 and the matching secret. Keep the secret out of GitHub and browser code.
+3. Put the public site key in `APP_CHECK_RECAPTCHA_V3_SITE_KEY` in `assets/js/firebase/config.js`.
+4. Deploy the updated site code with `FIRESTORE_APP_CHECK_ENFORCED = false`. The form will obtain App Check tokens but will remain disabled.
+5. In Firebase Console → **App Check → APIs → Cloud Firestore**, monitor requests, then select **Enforce** after confirming the AEGIS app is sending valid tokens.
+6. Only after Firestore App Check enforcement is enabled, set `FIRESTORE_APP_CHECK_ENFORCED = true` in `assets/js/firebase/config.js` and deploy the Firestore rules and site code.
+
+The form is deliberately disabled until the reCAPTCHA site key exists and the enforcement flag is switched on. App Check helps reduce abuse but cannot eliminate every automated submission. Admins can inspect submissions in Firebase Console → Firestore Database → `editorialApplications`. The current site does not yet send an automatic email receipt or provide a web-based application-review dashboard.
 
 ## Deploy Firestore rules and indexes on Spark
 
@@ -29,7 +44,7 @@ This deploys the database access policy and indexes. It does not require creatin
 
 ## Cloud Functions and Storage are gated by Blaze
 
-The project currently uses Spark. Firebase requires Blaze for Cloud Functions deployments and Cloud Storage access, including default Storage buckets. The code and rules are prepared but no function or bucket has been deployed by this repository change.
+The project currently uses Spark. Firebase requires Blaze for Cloud Functions deployments and Cloud Storage access, including default Storage buckets. The manuscript-upload code and rules are prepared but no function or bucket has been deployed by this repository change. Editorial Board application intake is a separate Firestore-only workflow and does not require Cloud Functions or Storage.
 
 Before upgrading:
 - Obtain explicit approval from the Firebase project/billing owner.

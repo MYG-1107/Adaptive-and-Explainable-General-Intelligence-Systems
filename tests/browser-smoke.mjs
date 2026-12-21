@@ -56,6 +56,23 @@ async function stubExternalServices(context) {
     headers: { "access-control-allow-origin": "*" },
     body: "export function createClient(){throw new Error('Supabase should not initialise when placeholder settings are used');}"
   }));
+  const firebaseModuleStubs = {
+    "firebase-app.js": "export function initializeApp(config){return {options:config};} export function getApps(){return [];}",
+    "firebase-auth.js": "export function getAuth(){return {};}",
+    "firebase-firestore.js": "export function getFirestore(){return {};} export function addDoc(){return Promise.resolve({id:'smoke-application-id'});} export function collection(){return {};} export function serverTimestamp(){return new Date();}",
+    "firebase-functions.js": "export function getFunctions(){return {};}",
+    "firebase-storage.js": "export function getStorage(){return {};}",
+    "firebase-app-check.js": "export class ReCaptchaV3Provider{constructor(siteKey){this.siteKey=siteKey;}} export function initializeAppCheck(){return {};} export async function getToken(){return {token:'smoke-token'};}"
+  };
+  await context.route(/^https:\/\/www\.gstatic\.com\/firebasejs\/13\.5\.1\/[^?]+\.js$/, (route) => {
+    const filename = new URL(route.request().url()).pathname.split("/").pop();
+    return route.fulfill({
+      status: firebaseModuleStubs[filename] ? 200 : 404,
+      contentType: "application/javascript",
+      headers: { "access-control-allow-origin": "*" },
+      body: firebaseModuleStubs[filename] || ""
+    });
+  });
 }
 
 async function run() {
@@ -108,6 +125,11 @@ async function run() {
           if (await page.locator("#editorial-application-form [required]").count() < 16) failures.push(`${viewport.label}: editorial application form is missing required declarations`);
           if (await page.locator("#app-publication-4").evaluate((field) => field.required)) failures.push(`${viewport.label}: publication four must be optional`);
           if (await page.locator("#app-publication-5").evaluate((field) => field.required)) failures.push(`${viewport.label}: publication five must be optional`);
+          if (await page.locator("#editorial-application-submit").isEnabled()) failures.push(`${viewport.label}: Firebase application form must remain disabled until App Check is enforced`);
+          if (!(await page.locator("#editorial-application-status").innerText()).includes("App Check")) failures.push(`${viewport.label}: application page must explain its App Check activation gate`);
+          if (await page.locator('script[type="module"][src="/assets/js/editorial-application.js"]').count() !== 1) failures.push(`${viewport.label}: Firebase application module is not loaded exactly once`);
+          if (await page.locator("#editorial-application-submit").isEnabled()) failures.push(`${viewport.label}: Firebase application form must remain disabled until App Check is enforced`);
+          if (!(await page.locator("#editorial-application-status").innerText()).includes("App Check")) failures.push(`${viewport.label}: application page must explain its App Check activation gate`);
         }
         if (route === "/editorial-board/" || route === "/contact/") {
           const visibleText = await page.locator("main").innerText();
