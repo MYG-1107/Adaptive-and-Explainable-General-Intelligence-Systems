@@ -86,7 +86,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     }
   }
   function applyBackground(element,imageName){
-    const selectedFile=/^\\d{1,2}\\.jpg$/i.test(imageName)
+    const selectedFile=/^\d{1,2}\.jpg$/i.test(imageName)
       ? imageName
       : (visualImages[pageVisual] || "10.jpg");
     const imageUrl="/27/"+selectedFile;
