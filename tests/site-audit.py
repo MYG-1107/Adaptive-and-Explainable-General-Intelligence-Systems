@@ -577,6 +577,34 @@ def main():
     if "border-image:none!important" not in symposium_footer_css or "color:#20384E!important" not in symposium_footer_css:
         failures.append("Symposium footer must use dark links and a clean non-gradient divider.")
 
+    # Editorial recruitment page must be public, complete and must not name a current incumbent.
+    editorial_application = ROOT / "apply-for-editorial-board/index.html"
+    editorial_board_page = ROOT / "editorial-board/index.html"
+    contact_page = ROOT / "contact/index.html"
+    if not editorial_application.is_file():
+        failures.append("apply-for-editorial-board/index.html: missing editorial recruitment application page")
+    else:
+        application_content = editorial_application.read_text(encoding="utf-8")
+        for marker in ("Apply for Editorial Board", "Editor-in-Chief (1 position)",
+                       "Associate Editor (2 positions)", "Editorial Board Member (4–5 positions)",
+                       "Editorial Advisory Member (optional)", "app-full-name", "app-position",
+                       "app-institution", "app-email", "app-research", "app-publications",
+                       "app-editorial", "app-contribution", "app-conflicts",
+                       "app-confidentiality", "app-accuracy", "app-privacy",
+                       "editorial-application.js", "service@siteracademynorge.no"):
+            if marker not in application_content:
+                failures.append(f"Editorial application page is missing required field or role information: {marker}")
+        if "https://aegis.siteracademynorge.no/apply-for-editorial-board/" not in application_content:
+            failures.append("Editorial application page is missing its canonical URL.")
+    for public_page in (editorial_board_page, contact_page):
+        if public_page.is_file() and re.search(r"Dr\\.?\\s*Saju\\s+Mohanan", public_page.read_text(encoding="utf-8"), re.I):
+            failures.append(f"{public_page.relative_to(ROOT)}: former named Editor-in-Chief attribution must be removed.")
+    all_public_html = "\\n".join(page.read_text(encoding="utf-8") for page in ROOT.rglob("*.html"))
+    if re.search(r"Dr\\.?\\s*Saju\\s+Mohanan", all_public_html, re.I):
+        failures.append("A named current Editor-in-Chief attribution remains in public HTML.")
+    if "https://aegis.siteracademynorge.no/apply-for-editorial-board/" not in (ROOT / "sitemap.xml").read_text(encoding="utf-8"):
+        failures.append("Sitemap is missing the Apply for Editorial Board route.")
+
     if failures:
         print(f"Static site audit failed with {len(failures)} issue(s):")
         for item in failures:
