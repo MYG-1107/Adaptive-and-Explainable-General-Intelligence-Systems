@@ -89,6 +89,19 @@ async function run() {
 
         const title = await page.title();
         const headingCount = await page.locator("h1").count();
+        if (route.startsWith("/first-symposium-2027/") && !title.includes("International Mega Symposium 2027")) failures.push(`${viewport.label} ${route}: symposium title is not rebranded`);
+        if (route === "/first-symposium-2027/" && (await page.locator("h1").innerText()).replace(/\\s+/g, " ").trim() !== "International Mega Symposium 2027") {
+          failures.push(`${viewport.label} symposium homepage: main heading is incorrect`);
+        }
+        if (route === "/first-symposium-2027/submission/" && await page.locator('a[href^="mailto:service@siteracademynorge.no"][href*="Paper%20Submission"]').count() === 0) {
+          failures.push("symposium paper submission page is missing its email submission action");
+        }
+        if (route === "/first-symposium-2027/review/" && await page.locator('a[href^="mailto:service@siteracademynorge.no"][href*="Reviewer%20Interest"]').count() === 0) {
+          failures.push("symposium reviewer page is missing its email interest action");
+        }
+        if (route === "/editorial-board/" && await page.locator('a[href^="mailto:service@siteracademynorge.no"][href*="Editorial%20Board%20Interest"]').count() === 0) {
+          failures.push("AEGIS Editorial Board page is missing its email application action");
+        }
         if (!title.trim()) failures.push(`${viewport.label} ${route}: title is empty`);
         if (headingCount !== 1) failures.push(`${viewport.label} ${route}: expected one H1, found ${headingCount}`);
 
