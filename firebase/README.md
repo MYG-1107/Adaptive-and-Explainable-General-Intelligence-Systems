@@ -55,7 +55,7 @@ Before upgrading:
 After Blaze is approved and the Storage bucket is provisioned, install the Functions package dependencies (including the TypeScript compiler) from the repository root before deploying. This avoids the `tsc: command not found` predeploy error:
 
 ~~~bash
-npm --prefix functions ci --include=dev
+npm --prefix functions install --include=dev
 ~~~
 
 Then set the required server-only secrets:
