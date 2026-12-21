@@ -3421,3 +3421,78 @@ a[href^="/portal/"], .nav-portal{display:none!important}
   .site-footer .footer-essential-links a{font-size:11px}
   .site-footer .footer-bottom{flex-wrap:wrap;justify-content:flex-start;gap:7px 18px;font-size:10px}
 }
+
+
+/* Folder 27 photography: consistent editorial image banners across the journal. */
+.page-hero{background-color:#102E49;border-bottom-color:#82D4C5}
+.page-hero:before{
+  z-index:-1;inset:0;content:"";
+  background-image:
+    linear-gradient(90deg,rgba(7,27,40,.93) 0%,rgba(8,31,45,.83) 50%,rgba(8,31,45,.70) 100%),
+    linear-gradient(0deg,rgba(5,23,35,.25),rgba(5,23,35,.08)),
+    var(--page-cover-image,url("/27/5.jpg"));
+  background-position:center,center,var(--page-cover-position,center 42%);
+  background-size:cover,cover,cover;background-repeat:no-repeat;opacity:1;filter:none;mix-blend-mode:normal;
+}
+.page-hero>.container{position:relative;z-index:1}
+.page-hero .eyebrow{color:#A9E1D8}
+.page-hero h1,.page-hero .hero-lead{text-shadow:0 2px 16px rgba(0,0,0,.28)}
+.page-hero .hero-lead{color:rgba(255,255,255,.91)}
+.page-hero .button-secondary{color:#fff;border-color:rgba(255,255,255,.78);background:rgba(10,34,49,.28);backdrop-filter:blur(4px)}
+.page-hero .button-secondary:hover{background:rgba(255,255,255,.14);color:#fff}
+@media(max-width:640px){
+  .page-hero:before{
+    background-image:
+      linear-gradient(90deg,rgba(7,27,40,.94),rgba(8,31,45,.82)),
+      linear-gradient(0deg,rgba(5,23,35,.24),rgba(5,23,35,.08)),
+      var(--page-cover-image,url("/27/5.jpg"));
+    background-position:center,center,var(--page-cover-position,center 40%);
+  }
+  .page-hero{padding-block:48px 44px}
+}
+
+/* Homepage carousel: use the supplied Folder 27 research and collaboration photographs. */
+.home-hero-slide[data-hero-topic="explainable-ai"]{background-image:url("/27/2.jpg")}
+.home-hero-slide[data-hero-topic="ai-cybersecurity"]{background-image:url("/27/4.jpg")}
+.home-hero-slide[data-hero-topic="ai-healthcare"]{background-image:url("/27/5.jpg")}
+.home-hero-slide[data-hero-topic="intelligent-systems"]{background-image:url("/27/6.jpg")}
+.home-hero-visual:before{background:linear-gradient(90deg,rgba(7,29,44,.94) 0%,rgba(7,29,44,.84) 48%,rgba(7,29,44,.72) 100%)}
+@media(max-width:760px){.home-hero-visual:before{background:linear-gradient(90deg,rgba(7,29,44,.95),rgba(7,29,44,.86))}}
+
+
+/* Portal routes also use Folder 27 while keeping account forms on solid surfaces. */
+.portal-shell{
+  --portal-background-image:url("/27/6.jpg");
+  background-image:linear-gradient(rgba(9,31,45,.64),rgba(9,31,45,.52)),var(--portal-background-image);
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
+}
+.portal-heading{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:27px 28px 24px;
+  border:1px solid rgba(255,255,255,.2);
+  border-bottom:4px solid #82D4C5;
+  border-radius:8px;
+  background-color:#102E49;
+  color:#fff;
+}
+.portal-heading:before{
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  content:"";
+  background-image:linear-gradient(90deg,rgba(7,27,40,.94),rgba(8,31,45,.80)),var(--page-cover-image,url("/27/7.jpg"));
+  background-position:center,center 38%;
+  background-size:cover,cover;
+  background-repeat:no-repeat;
+}
+.portal-heading .eyebrow{color:#A9E1D8}
+.portal-heading h1{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.3)}
+.portal-heading p{color:rgba(255,255,255,.9)}
+@media(max-width:640px){
+  .portal-shell{background-attachment:scroll;padding-top:30px}
+  .portal-heading{padding:22px 18px 20px}
+}

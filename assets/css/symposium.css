@@ -901,3 +901,32 @@ button,input,select,textarea{font:inherit}
   .s-footer-legal a{font-size:11px}
   .s-footer-bottom{justify-content:flex-start;flex-direction:row;font-size:10px}
 }
+
+
+/* Folder 27 photography: clear, high-contrast symposium page banners. */
+.s-page-hero{background-color:#102E49;border-bottom-color:#82D4C5}
+.s-page-hero:before{
+  z-index:-1;inset:0;content:"";
+  background-image:
+    linear-gradient(90deg,rgba(7,27,40,.94) 0%,rgba(8,31,45,.82) 52%,rgba(8,31,45,.70) 100%),
+    linear-gradient(0deg,rgba(5,23,35,.24),rgba(5,23,35,.06)),
+    var(--page-cover-image,url("/27/8.jpg"));
+  background-position:center,center,var(--page-cover-position,center 42%);
+  background-size:cover,cover,cover;background-repeat:no-repeat;opacity:1;filter:none;mix-blend-mode:normal;
+}
+.s-page-hero>.s-wrap{position:relative;z-index:1}
+.s-page-hero h1,.s-page-hero p:last-child{text-shadow:0 2px 16px rgba(0,0,0,.30)}
+.s-page-hero p:last-child{color:rgba(255,255,255,.91)}
+.s-hero-image{opacity:.56;filter:saturate(.88) contrast(1.04)}
+.s-hero:before{background:linear-gradient(90deg,rgba(7,27,40,.94) 0%,rgba(8,31,45,.84) 53%,rgba(8,31,45,.69) 100%)}
+@media(max-width:760px){
+  .s-page-hero{padding:48px 0 43px}
+  .s-page-hero:before{
+    background-image:
+      linear-gradient(90deg,rgba(7,27,40,.95),rgba(8,31,45,.86)),
+      linear-gradient(0deg,rgba(5,23,35,.24),rgba(5,23,35,.06)),
+      var(--page-cover-image,url("/27/8.jpg"));
+    background-position:center,center,var(--page-cover-position,center 38%);
+  }
+  .s-hero:before{background:linear-gradient(90deg,rgba(7,27,40,.95),rgba(8,31,45,.84))}
+}

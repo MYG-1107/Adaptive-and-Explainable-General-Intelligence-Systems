@@ -3,6 +3,39 @@ document.addEventListener("DOMContentLoaded", () => {
     node.textContent = String(new Date().getFullYear());
   });
 
+  // Select a supplied Folder 27 image for each journal page banner.
+  const journalPagePath = window.location.pathname
+    .replace(/index\.html$/i, "")
+    .replace(/\/+$/, "") || "/";
+  const journalPhotoRules = [
+    [/\/(?:contact|privacy|terms|accessibility)(?:\/|$)/, "1.jpg"],
+    [/\/(?:aims-scope|guidelines|calls-for-papers)(?:\/|$)/, "2.jpg"],
+    [/\/(?:peer-review|submission-process|submission-system)(?:\/|$)/, "3.jpg"],
+    [/\/(?:journal-policies|publication-ethics)(?:\/|$)/, "4.jpg"],
+    [/\/(?:archives|volumes|open-access|publication-workflow|image-credits)(?:\/|$)/, "5.jpg"],
+    [/\/(?:system-capabilities|notifications)(?:\/|$)/, "6.jpg"],
+    [/\/(?:institution-registration|editorial-application-received)(?:\/|$)/, "7.jpg"],
+    [/\/(?:conference-management)(?:\/|$)/, "8.jpg"],
+    [/\/(?:editorial-board|editorial-workflow)(?:\/|$)/, "11.jpg"]
+  ];
+  const journalPhoto = journalPhotoRules.find(([pattern]) => pattern.test(journalPagePath))?.[1] || "9.jpg";
+  document.querySelectorAll("main .page-hero").forEach((hero) => {
+    hero.style.setProperty("--page-cover-image", 'url("/27/' + journalPhoto + '")');
+    hero.style.setProperty("--page-cover-position", journalPhoto === "2.jpg" || journalPhoto === "3.jpg" ? "center 32%" : "center 42%");
+    hero.dataset.backgroundAsset = "/27/" + journalPhoto;
+  });
+  const portalRoot = document.querySelector("main.portal-shell");
+  if (portalRoot) {
+    const portalImage = /editorial-application-received/.test(journalPagePath) ? "7.jpg" : "6.jpg";
+    portalRoot.style.setProperty("--portal-background-image", 'url("/27/' + portalImage + '")');
+    portalRoot.dataset.backgroundAsset = "/27/" + portalImage;
+    const portalHeading = portalRoot.querySelector(":scope > .portal-heading");
+    if (portalHeading) {
+      portalHeading.style.setProperty("--page-cover-image", 'url("/27/' + (portalImage === "6.jpg" ? "7.jpg" : portalImage) + '")');
+      portalHeading.dataset.backgroundAsset = "/27/" + (portalImage === "6.jpg" ? "7.jpg" : portalImage);
+    }
+  }
+
   const toggle = document.querySelector(".nav-toggle");
   const nav = document.querySelector("#primary-nav");
   const mobileQuery = window.matchMedia("(max-width: 1180px)");
