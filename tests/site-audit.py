@@ -413,6 +413,9 @@ def main():
                 failures.append(f"apply-for-editorial-board: missing acknowledgement document feature: {marker}")
         if "Applicants who are applying independently" not in application_content:
             failures.append("apply-for-editorial-board: appointment acknowledgement must be distinguished from a self-initiated application")
+        for internal_copy in ("Cloud Firestore", "Firebase App Check", "Until that function is deployed", "automatic acknowledgement email is not sent"):
+            if internal_copy.lower() in application_content.lower():
+                failures.append(f"apply-for-editorial-board: technical backend status should not appear in applicant-facing copy: {internal_copy}")
 
     application_script = ROOT / "assets/js/editorial-application.js"
     if application_script.is_file():
