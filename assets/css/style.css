@@ -1684,11 +1684,6 @@ h1,h2,h3,h4{color:var(--ink)}
 .home-hero .button-secondary{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.46);color:#fff}
 .home-hero .button-secondary:hover{background:rgba(255,255,255,.14);border-color:#fff}
 .home-identity-panel{position:relative;padding:28px 30px 25px;border:1px solid rgba(255,255,255,.23);border-radius:14px;background:linear-gradient(155deg,rgba(255,255,255,.14),rgba(255,255,255,.065));box-shadow:0 22px 56px rgba(0,0,0,.13);backdrop-filter:blur(8px);color:#fff}
-.identity-mark{display:flex;align-items:center;gap:7px;height:40px;margin-bottom:19px;color:#9AE0D4}
-.identity-mark span{font:500 39px/.8 var(--serif);letter-spacing:-.08em}
-.identity-mark i{display:block;width:7px;height:7px;border:1px solid currentColor;border-radius:50%}
-.identity-mark i:nth-child(3){width:15px;height:15px}
-.identity-mark i:nth-child(4){width:25px;height:25px}
 .panel-kicker{margin:0 0 6px;color:#A9E1D8;font-size:10px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
 .home-identity-panel h2{margin:0;color:#fff;font:500 38px/1 var(--serif);letter-spacing:-.04em}
 .identity-full-name{max-width:330px;margin:10px 0 18px;color:#E6EFF5;font-size:14px;line-height:1.55}
@@ -3513,7 +3508,6 @@ a[href^="/portal/"], .nav-portal{display:none!important}
   backdrop-filter:blur(12px);
   color:#fff!important;
 }
-.home-hero .home-identity-panel .identity-mark{color:#A1E4D8!important}
 .home-hero .home-identity-panel .panel-kicker{color:#D9EEEA!important}
 .home-hero .home-identity-panel h2{color:#fff!important}
 .home-hero .home-identity-panel .identity-full-name{color:#E6EFF5!important}
