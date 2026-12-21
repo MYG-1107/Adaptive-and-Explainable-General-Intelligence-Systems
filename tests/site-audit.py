@@ -392,10 +392,66 @@ def main():
         for required_text in (
             "FormSubmit.co", "30 days", "Wikimedia Commons",
             "local storage", "placeholder-only", "service@siteracademynorge.no",
-            "Cloud Firestore", "reCAPTCHA Enterprise", "eur3", "editorialApplications"
+            "Cloud Firestore", "reCAPTCHA Enterprise", "eur3", "editorialApplications",
+            "Cloud Storage", "appointment-acceptance document"
         ):
             if required_text.lower() not in privacy_content.lower():
                 failures.append(f"privacy/index.html: notice is missing disclosure: {required_text}")
+
+    # Appointment acceptance is distinct from an initial editorial-board application.
+    application_page = ROOT / "apply-for-editorial-board/index.html"
+    if application_page.is_file():
+        application_content = application_page.read_text(encoding="utf-8")
+        for marker in (
+            'href="/editorial%20board%20member%20acknowlegdement.docx" download',
+            'id="app-acknowledgement-upload-field"',
+            'id="app-acknowledgement-document"',
+            'Formal invitation received — accepted',
+            'type="file"'
+        ):
+            if marker not in application_content:
+                failures.append(f"apply-for-editorial-board: missing acknowledgement document feature: {marker}")
+        if "Applicants who are applying independently" not in application_content:
+            failures.append("apply-for-editorial-board: appointment acknowledgement must be distinguished from a self-initiated application")
+
+    application_script = ROOT / "assets/js/editorial-application.js"
+    if application_script.is_file():
+        application_js = application_script.read_text(encoding="utf-8")
+        if "Your application has been received successfully!" not in application_js:
+            failures.append("editorial-application.js: friendly application success alert is missing")
+        for internal_detail in ("reference number is", "Automatic email delivery will begin once"):
+            if internal_detail.lower() in application_js.lower():
+                failures.append(f"editorial-application.js: applicant-facing confirmation exposes internal status: {internal_detail}")
+        for marker in ("acknowledgementDocumentStatus", "FIREBASE_STORAGE_APP_CHECK_ENFORCED", "uploadBytes"):
+            if marker not in application_js:
+                failures.append(f"editorial-application.js: conditional acknowledgement upload is missing {marker}")
+
+    storage_rules_file = ROOT / "storage.rules"
+    if storage_rules_file.is_file():
+        storage_content = storage_rules_file.read_text(encoding="utf-8")
+        for marker in (
+            "match /editorialApplications/{uploadId}/{fileName}",
+            "request.app != null",
+            "request.resource.size <= 10 * 1024 * 1024",
+            "allow read: if isAdmin();",
+            "allow update, delete: if false;"
+        ):
+            if marker not in storage_content:
+                failures.append(f"storage.rules: appointment acknowledgement upload lacks protection: {marker}")
+
+    firestore_rules_file = ROOT / "firestore.rules"
+    if firestore_rules_file.is_file():
+        firestore_content = firestore_rules_file.read_text(encoding="utf-8")
+        for marker in (
+            "acknowledgementDocumentPath",
+            "acknowledgementDocumentContentType",
+            "acknowledgementDocumentSizeBytes",
+            "data.invitationStatus == \"Formal invitation received — accepted\"",
+            "data.acknowledgementDocumentStatus == \"uploaded\""
+        ):
+            if marker not in firestore_content:
+                failures.append(f"firestore.rules: appointment acknowledgement metadata validation is missing {marker}")
+
     portal_page = ROOT / "portal/index.html"
     if portal_page.is_file():
         portal_content = portal_page.read_text(encoding="utf-8")
