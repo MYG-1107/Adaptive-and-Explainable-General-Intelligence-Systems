@@ -696,9 +696,11 @@ def main():
                    "initializeAppCheck", "ReCaptchaEnterpriseProvider"):
         if marker not in firebase_config:
             failures.append(f"Firebase App Check configuration is missing: {marker}")
-    for marker in ('addDoc(collection(firestore, "editorialApplications")',
+    for marker in ('doc(collection(firestore, "editorialApplications"))',
+                   "await setDoc(applicationReference, application)",
                    "serverTimestamp()", "recentPublications", "privacyAcknowledged",
-                   "applicationStatus: \"received\""):
+                   "applicationStatus: \"received\"",
+                   "acknowledgementDocumentStatus", "uploadBytes"):
         if marker not in editorial_application_script:
             failures.append(f"Editorial application script is missing Firebase submission component: {marker}")
     for marker in ("allow create: if validPublicEditorialApplication();",
@@ -784,9 +786,12 @@ def main():
             failures.append("Editorial application page must load the Firebase submission module.")
         if "Prepare application email" in application_content:
             failures.append("Editorial application page must not use the email-draft submission workflow.")
-        for marker in ("editorialApplications", "Firebase", "Cloud Firestore", "EUR3", "App Check"):
-            if marker.lower() not in application_content.lower():
-                failures.append(f"Editorial application page is missing its Firebase storage disclosure: {marker}")
+        for internal_detail in ("Cloud Firestore", "Firebase App Check", "EUR3", "Automatic email delivery will begin"):
+            if internal_detail.lower() in application_content.lower():
+                failures.append(f"Editorial application page exposes technical backend status: {internal_detail}")
+        for user_facing_detail in ("Application privacy", "authorised AEGIS editorial administrators", "Privacy &amp; Data Protection notice"):
+            if user_facing_detail.lower() not in application_content.lower():
+                failures.append(f"Editorial application page is missing its applicant-facing privacy guidance: {user_facing_detail}")
 
     for public_page in (editorial_board_page, contact_page):
         if public_page.is_file() and "dr. saju mohanan" in public_page.read_text(encoding="utf-8").lower():
