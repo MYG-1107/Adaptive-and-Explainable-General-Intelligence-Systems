@@ -944,3 +944,27 @@ button,input,select,textarea{font:inherit}
 .s-page-hero h1{color:#fff!important;text-shadow:0 2px 16px rgba(0,0,0,.34)!important}
 .s-page-hero p:last-child{color:#F4F7FB!important;text-shadow:0 1px 12px rgba(0,0,0,.32)!important}
 .s-page-hero:before{opacity:1!important}
+
+
+/* White footer treatment for the symposium, matching the journal footer. */
+.s-footer{
+  background:#FFFFFF!important;
+  color:#102E49!important;
+  border-top:4px solid #2F827A!important;
+}
+.s-footer-top,
+.s-footer-bottom{background:transparent!important}
+.s-footer-top{border-bottom:1px solid #D5E0E9!important}
+.s-footer-identity strong{color:#102E49!important}
+.s-footer-identity span{color:#435B73!important}
+.s-footer-top p{color:#435B73!important}
+.s-footer-top p a{color:#245B80!important}
+.s-footer-top p a:hover{color:#102E49!important}
+.s-footer-legal{
+  border-bottom:1px solid #D5E0E9!important;
+}
+.s-footer-legal a{color:#20384E!important}
+.s-footer-legal a:hover{color:#245B80!important}
+.s-footer-bottom{color:#5C6874!important}
+.s-footer-bottom a{color:#245B80!important}
+.s-footer-bottom a:hover{color:#102E49!important}
