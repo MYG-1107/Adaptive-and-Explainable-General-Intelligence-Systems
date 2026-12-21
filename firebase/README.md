@@ -1,0 +1,66 @@
+# Firebase setup notes for AEGIS
+
+Firebase project: `aegis-journal-77b8e`
+
+The Firebase console screenshot confirms that the default Cloud Firestore database exists and is empty. This is expected. Collections appear automatically after the first successful document write; do not seed dummy records or weaken rules by using test mode.
+
+## Console work still required
+
+1. Enable **Authentication → Sign-in method → Email/Password**.
+2. Add `aegis.siteracademynorge.no` under **Authentication → Settings → Authorized domains**.
+3. In **Firestore Database → Settings**, note the database location. The current Functions/client configuration uses `europe-west1`; before deploying, ensure it is an appropriate region for the selected database location and the journal's data-residency requirements.
+4. Keep Firestore in production mode.
+5. Register the web application with Firebase App Check using reCAPTCHA Enterprise. Add the production domain, test the integration, then turn on enforcement for Firestore and callable functions before public production use.
+
+The configuration in `assets/js/firebase/config.js` is the public Web SDK configuration supplied for this project. It contains no Admin SDK credentials. Firebase documents that Firebase API keys are project/app identifiers, not secrets; API restrictions, Security Rules and App Check remain essential.
+
+## Deploy Firestore rules and indexes on Spark
+
+Install Node.js 22+ and the Firebase CLI, then run from the repository root:
+
+~~~bash
+npm install --global firebase-tools@15.40.0
+firebase login
+firebase use aegis-journal-77b8e
+firebase deploy --only firestore:rules,firestore:indexes
+~~~
+
+This deploys the database access policy and indexes. It does not require creating collections manually.
+
+## Cloud Functions and Storage are gated by Blaze
+
+The project currently uses Spark. Firebase requires Blaze for Cloud Functions deployments and Cloud Storage access, including default Storage buckets. The code and rules are prepared but no function or bucket has been deployed by this repository change.
+
+Before upgrading:
+- Obtain explicit approval from the Firebase project/billing owner.
+- Link a billing account.
+- Configure budget alerts and Cloud Run spend caps. Alerts alone do not stop charges.
+- Confirm Storage bucket location and Functions region.
+
+After Blaze is approved and the Storage bucket is provisioned, set the required server-only secrets:
+
+~~~bash
+firebase functions:secrets:set AEGIS_BOOTSTRAP_ADMIN_EMAIL
+firebase functions:secrets:set AEGIS_RESEND_API_KEY
+firebase functions:secrets:set AEGIS_RESEND_FROM
+~~~
+
+Then deploy:
+
+~~~bash
+firebase deploy --only storage,functions
+~~~
+
+The first secret is the exact email address of the intended first administrator. The second is the Resend API key. The third is a verified sender identity for the journal. These values belong in Firebase Secret Manager only; never paste them into GitHub or browser JavaScript.
+
+## First administrator
+
+After Functions are deployed, create an author account in the Firebase Authentication flow, verify its email, and ensure its `users/{uid}` profile exists. Sign in with that verified account and invoke the `bootstrapFirstAdmin` callable once. The function compares the signed-in address with the server-side bootstrap secret and creates a one-time lock document at `system/bootstrap`. Sign out and sign in again to refresh the administrator claim.
+
+Do not edit a user's role field directly in Firestore Console or from browser code. Only trusted Admin SDK functions may assign roles.
+
+## Current implementation boundary
+
+This commit adds Firebase configuration, Auth helper functions, Firestore and Storage Rules, indexes, schema notes and the first server-side editorial functions. The current author/reviewer/admin dashboards still call the old Supabase client. They are intentionally not switched to Firebase in this step because a partial cutover would break dashboard operations while Cloud Functions and Storage are unavailable on Spark.
+
+The Firebase portal migration must be completed and tested before the public portal is re-enabled. Do not accept production manuscripts until signup, email verification, private PDF upload/download, round-based reviewer access, two-reviewer decision controls, published article visibility, backup/restore and role-based rules have passed end-to-end tests.
