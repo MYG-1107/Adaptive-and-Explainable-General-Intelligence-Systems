@@ -1,0 +1,55 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.role == "admin";
+    }
+
+    function ownsManuscript(authorUid, manuscriptId) {
+      return signedIn()
+        && request.auth.uid == authorUid
+        && firestore.get(/databases/(default)/documents/manuscripts/$(manuscriptId)).data.authorId == authorUid;
+    }
+
+    function isCurrentReviewer(manuscriptId) {
+      let manuscript = firestore.get(/databases/(default)/documents/manuscripts/$(manuscriptId)).data;
+      let reviewer = firestore.get(/databases/(default)/documents/manuscripts/$(manuscriptId)/currentReviewers/$(request.auth.uid)).data;
+      return signedIn()
+        && request.auth.token.role == "reviewer"
+        && reviewer.roundNumber == manuscript.reviewRound
+        && manuscript.status == "Under Review";
+    }
+
+    match /manuscripts/{authorUid}/{manuscriptId}/{fileName} {
+      allow read: if isAdmin()
+        || ownsManuscript(authorUid, manuscriptId)
+        || isCurrentReviewer(manuscriptId);
+
+      allow create, update: if isAdmin()
+        || (
+          ownsManuscript(authorUid, manuscriptId)
+          && request.resource != null
+          && request.resource.size > 0
+          && request.resource.size <= 15 * 1024 * 1024
+          && request.resource.contentType == "application/pdf"
+          && fileName.matches(".*\\.pdf")
+        );
+
+      // Submitted manuscript versions are retained for auditability.
+      allow delete: if false;
+    }
+
+    match /published/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
