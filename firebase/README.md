@@ -58,7 +58,7 @@ After the billing owner approves Blaze:
 4. Deploy the private bucket rules from the repository root:
 
 ~~~bash
-firebase deploy --only storage
+firebase deploy --only firestore:rules,storage
 ~~~
 
 The rules allow an unauthenticated applicant to create only one fixed-name .docx object per generated application ID, with the expected Word MIME type and a maximum size of 5 MB. Only users with the administrator custom claim can read these files. Updates and deletes are denied. The Storage upload must succeed before the Firestore application record is created; the success message is shown only after both operations complete.
