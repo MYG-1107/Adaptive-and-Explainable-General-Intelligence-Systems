@@ -20,10 +20,18 @@ jobs:
       - name: Check browser JavaScript module syntax
         run: |
           set -eu
-          for file in assets/js/*.js; do
+          find assets/js -type f -name '*.js' -print0 | sort -z | while IFS= read -r -d '' file; do
             echo "Checking $file"
             node --input-type=module --check < "$file"
           done
+      - name: Build Firebase Cloud Functions
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compile Firebase Cloud Functions
+        run: |
+          npm --prefix functions install --ignore-scripts --no-audit --no-fund
+          npm --prefix functions run build
       - name: Validate HTML and required project files
         run: |
           python - <<'PY'
@@ -49,6 +57,12 @@ jobs:
               "assets/js/auth.js", "assets/js/public-data.js",
               "assets/js/author.js", "assets/js/reviewer.js",
               "assets/js/admin.js", "supabase/schema.sql",
+              ".firebaserc", "firebase.json", "firestore.rules",
+              "firestore.indexes.json", "storage.rules",
+              "assets/js/firebase/config.js", "assets/js/firebase/auth.js",
+              "assets/js/firebase/callables.js", "firebase/FIRESTORE_SCHEMA.md",
+              "firebase/README.md", "functions/package.json",
+              "functions/tsconfig.json", "functions/src/index.ts",
               "volumes/v1i1/article-template.html", "editorial-application-received/index.html",
               "assets/css/symposium.css", "assets/js/symposium.js",
               "first-symposium-2027/index.html",
