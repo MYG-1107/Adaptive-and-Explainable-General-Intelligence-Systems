@@ -66,7 +66,7 @@ async function stubExternalServices(context) {
   };
   await context.route(/^https:\/\/www\.gstatic\.com\/firebasejs\/13\.5\.1\/[^?]+\.js$/, (route) => {
     const filename = new URL(route.request().url()).pathname.split("/").pop();
-    route.fulfill({
+    return route.fulfill({
       status: firebaseModuleStubs[filename] ? 200 : 404,
       contentType: "application/javascript",
       headers: { "access-control-allow-origin": "*" },
