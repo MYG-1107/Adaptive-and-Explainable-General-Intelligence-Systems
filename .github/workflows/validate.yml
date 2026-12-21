@@ -175,7 +175,7 @@ jobs:
               if marker not in programme:
                   raise SystemExit("International Mega Symposium 2027 programme keynote is not aligned to the journal scope: " + marker)
           homepage = Path("first-symposium-2027/index.html").read_text(encoding="utf-8")
-          if "International Symposium on" not in homepage or "data-commons-background" not in homepage or "data-commons-query" not in homepage:
+          if "International Mega Symposium 2027" not in homepage or "data-commons-background" not in homepage or "data-commons-query" not in homepage:
               raise SystemExit("International Mega Symposium 2027 homepage is missing its event identity or image API visuals.")
 
           tracks_page = Path("first-symposium-2027/tracks/index.html").read_text(encoding="utf-8")
