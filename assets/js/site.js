@@ -3,26 +3,49 @@ document.addEventListener("DOMContentLoaded", () => {
     node.textContent = String(new Date().getFullYear());
   });
 
-  // Select a supplied Folder 27 image for each journal page banner.
+  // Explicit page-to-image map: every page banner receives an inline local image.
   const journalPagePath = window.location.pathname
     .replace(/index\.html$/i, "")
     .replace(/\/+$/, "") || "/";
-  const journalPhotoRules = [
-    [/\/(?:contact|privacy|terms|accessibility)(?:\/|$)/, "1.jpg"],
-    [/\/(?:aims-scope|guidelines|calls-for-papers)(?:\/|$)/, "2.jpg"],
-    [/\/(?:peer-review|submission-process|submission-system)(?:\/|$)/, "3.jpg"],
-    [/\/(?:journal-policies|publication-ethics)(?:\/|$)/, "4.jpg"],
-    [/\/(?:archives|volumes|open-access|publication-workflow|image-credits)(?:\/|$)/, "5.jpg"],
-    [/\/(?:system-capabilities|notifications)(?:\/|$)/, "6.jpg"],
-    [/\/(?:institution-registration|editorial-application-received)(?:\/|$)/, "7.jpg"],
-    [/\/(?:conference-management)(?:\/|$)/, "8.jpg"],
-    [/\/(?:editorial-board|editorial-workflow)(?:\/|$)/, "11.jpg"]
-  ];
-  const journalPhoto = journalPhotoRules.find(([pattern]) => pattern.test(journalPagePath))?.[1] || "9.jpg";
+  const journalPageSlug = journalPagePath.split("/").filter(Boolean).pop() || "home";
+  const folder27PageImages = {
+    "editorial-board": "11.jpg",
+    "editorial-workflow": "7.jpg",
+    "guidelines": "2.jpg",
+    "archives": "9.jpg",
+    "submission-system": "8.jpg",
+    "submission-process": "3.jpg",
+    "peer-review": "3.jpg",
+    "contact": "1.jpg",
+    "accessibility": "6.jpg",
+    "publication-ethics": "4.jpg",
+    "open-access": "5.jpg",
+    "image-credits": "10.jpg",
+    "aims-scope": "2.jpg",
+    "calls-for-papers": "5.jpg",
+    "journal-policies": "4.jpg",
+    "publication-workflow": "8.jpg",
+    "system-capabilities": "6.jpg",
+    "institution-registration": "7.jpg",
+    "conference-management": "8.jpg",
+    "notifications": "6.jpg",
+    "privacy": "1.jpg",
+    "terms": "1.jpg",
+    "home": "9.jpg"
+  };
+  const journalPhoto = folder27PageImages[journalPageSlug] || "9.jpg";
+  const journalPhotoPosition = ["2.jpg", "3.jpg", "8.jpg", "11.jpg"].includes(journalPhoto) ? "center 34%" : "center 46%";
   document.querySelectorAll("main .page-hero").forEach((hero) => {
-    hero.style.setProperty("--page-cover-image", 'url("/27/' + journalPhoto + '")');
-    hero.style.setProperty("--page-cover-position", journalPhoto === "2.jpg" || journalPhoto === "3.jpg" ? "center 32%" : "center 42%");
-    hero.dataset.backgroundAsset = "/27/" + journalPhoto;
+    const imageUrl = "/27/" + journalPhoto;
+    hero.style.backgroundImage =
+      "linear-gradient(90deg,rgba(7,27,40,.91) 0%,rgba(8,31,45,.79) 54%,rgba(8,31,45,.67) 100%)," +
+      "linear-gradient(0deg,rgba(5,23,35,.20),rgba(5,23,35,.06))," +
+      'url("' + imageUrl + '")';
+    hero.style.backgroundSize = "cover,cover,cover";
+    hero.style.backgroundPosition = "center,center," + journalPhotoPosition;
+    hero.style.backgroundRepeat = "no-repeat";
+    hero.style.backgroundColor = "#102E49";
+    hero.dataset.backgroundAsset = imageUrl;
   });
   const portalRoot = document.querySelector("main.portal-shell");
   if (portalRoot) {
@@ -31,8 +54,9 @@ document.addEventListener("DOMContentLoaded", () => {
     portalRoot.dataset.backgroundAsset = "/27/" + portalImage;
     const portalHeading = portalRoot.querySelector(":scope > .portal-heading");
     if (portalHeading) {
-      portalHeading.style.setProperty("--page-cover-image", 'url("/27/' + (portalImage === "6.jpg" ? "7.jpg" : portalImage) + '")');
-      portalHeading.dataset.backgroundAsset = "/27/" + (portalImage === "6.jpg" ? "7.jpg" : portalImage);
+      const headingImage = portalImage === "6.jpg" ? "7.jpg" : portalImage;
+      portalHeading.style.setProperty("--page-cover-image", 'url("/27/' + headingImage + '")');
+      portalHeading.dataset.backgroundAsset = "/27/" + headingImage;
     }
   }
 
