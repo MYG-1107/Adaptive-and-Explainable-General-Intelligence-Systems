@@ -570,6 +570,12 @@ def main():
     for marker in ("s-footer-group", "Explore the symposium", "Participate", "People & information"):
         if marker not in symposium_script:
             failures.append(f"Symposium footer is missing navigation group: {marker}")
+    if "border-image:none!important" not in journal_footer_css or "color:#20384E!important" not in journal_footer_css:
+        failures.append("Journal footer must suppress legacy gradient borders and force dark navigation links.")
+    if "grid-template-columns:minmax(0,1fr)!important" not in journal_footer_css:
+        failures.append("Journal publisher identity details must use a single readable column.")
+    if "border-image:none!important" not in symposium_footer_css or "color:#20384E!important" not in symposium_footer_css:
+        failures.append("Symposium footer must use dark links and a clean non-gradient divider.")
 
     if failures:
         print(f"Static site audit failed with {len(failures)} issue(s):")
