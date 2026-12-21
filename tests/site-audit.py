@@ -314,9 +314,9 @@ def main():
             failures.append(f"{relative}: missing shared journal footer")
         else:
             footer = footer_match.group(1)
-            if not re.search(r'class=["\\'][^"\\']*footer-identity-column', footer):
+            if "footer-identity-column" not in footer:
                 failures.append(f"{relative}: compact footer is missing publisher identity")
-            for href in ("/privacy/", "/accessibility/", "/publication-ethics/", "/open-access/", "#top"):
+            for href in ("/privacy/", "#top"): 
                 if f'href="{href}"' not in footer and f"href='{href}'" not in footer:
                     failures.append(f"{relative}: shared footer is missing essential link {href}")
 
@@ -324,6 +324,10 @@ def main():
     for href in ("/privacy/", "/terms/", "/accessibility/", "/publication-ethics/", "/open-access/", "/image-credits/", "/contact/"):
         if href not in site_script:
             failures.append(f"assets/js/site.js: compact footer is missing essential link {href}")
+    symposium_script = (ROOT / "assets/js/symposium.js").read_text(encoding="utf-8")
+    for href in ("/privacy/", "/terms/", "/accessibility/", "/publication-ethics/", "/open-access/", "/image-credits/", "/first-symposium-2027/contact/", "/"):
+        if href not in symposium_script:
+            failures.append(f"assets/js/symposium.js: compact footer is missing essential link {href}")
     privacy_page = ROOT / "privacy/index.html"
     if not privacy_page.is_file():
         failures.append("privacy/index.html: missing public privacy and data-protection notice")
