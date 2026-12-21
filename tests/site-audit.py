@@ -154,18 +154,17 @@ def resolve_local(path, ref):
 def main():
     failures = []
     warnings = []
-    pages = sorted(ROOT.rglob("*.html"))
+    pages = sorted(
+        page for page in ROOT.rglob("*.html")
+        if not (
+            page.parent == ROOT
+            and re.fullmatch(r"google[a-f0-9]+\.html", page.name)
+            and page.read_text(encoding="utf-8").strip() == f"google-site-verification: {page.name}"
+        )
+    )
     for page in pages:
         relative = page.relative_to(ROOT).as_posix()
         content = page.read_text(encoding="utf-8")
-        # Google Search Console verification files are intentionally plain-text tokens,
-        # not public webpages. Preserve and skip them in page-structure checks.
-        if (
-            page.parent == ROOT
-            and re.fullmatch(r"google[a-f0-9]+\.html", page.name)
-            and content.strip() == f"google-site-verification: {page.name}"
-        ):
-            continue
         parser = PageParser()
         parser.feed(content)
         parser.close()
