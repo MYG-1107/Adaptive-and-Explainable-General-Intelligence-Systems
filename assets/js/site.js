@@ -255,7 +255,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }, true);
 
-  // Keep the public journal footer compact and consistent across every page.
+  // Organise the journal footer as an identity block followed by three clear navigation groups.
   const journalFooter = document.querySelector(".site-footer");
   const journalFooterGrid = journalFooter?.querySelector(".footer-grid");
   const footerIdentity = journalFooter?.querySelector(".footer-identity-column");
@@ -271,30 +271,36 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     footerIdentity.append(identityCopy);
   }
-  if (journalFooter && journalFooterGrid) {
-    let essentialNav = journalFooter.querySelector(".footer-essential-links");
-    if (!essentialNav) {
-      essentialNav = document.createElement("nav");
-      essentialNav.className = "container footer-essential-links";
-      essentialNav.setAttribute("aria-label", "Essential website and journal information");
-      journalFooterGrid.insertAdjacentElement("afterend", essentialNav);
-    }
-    const essentialPages = [
-      ["Privacy", "/privacy/"],
-      ["Terms", "/terms/"],
-      ["Accessibility", "/accessibility/"],
-      ["Publication ethics", "/publication-ethics/"],
-      ["Open access", "/open-access/"],
-      ["Image licensing", "/image-credits/"],
-      ["Contact", "/contact/"]
+  if (journalFooterGrid && footerIdentity) {
+    journalFooterGrid.querySelector(".footer-navigation")?.remove();
+    const navigation = document.createElement("div");
+    navigation.className = "footer-navigation";
+    navigation.setAttribute("aria-label", "Journal navigation");
+    const groups = [
+      { title: "Explore", links: [["Aims & scope","/aims-scope/"],["Editorial board","/editorial-board/"],["Journal archives","/archives/"],["Author guidelines","/guidelines/"]] },
+      { title: "Publish with AEGIS", links: [["Submission system","/submission-system/"],["Submission process","/submission-process/"],["Peer review","/peer-review/"],["Editorial workflow","/editorial-workflow/"],["Publication workflow","/publication-workflow/"]] },
+      { title: "Policies & support", links: [["Journal policies","/journal-policies/"],["Publication ethics","/publication-ethics/"],["Open access","/open-access/"],["Accessibility","/accessibility/"],["Privacy","/privacy/"],["Terms","/terms/"],["Image credits","/image-credits/"],["Contact","/contact/"]] }
     ];
-    for (const [label, href] of essentialPages) {
-      if (essentialNav.querySelector('a[href="' + href + '"]')) continue;
-      const link = document.createElement("a");
-      link.href = href;
-      link.textContent = label;
-      essentialNav.append(link);
+    for (const group of groups) {
+      const section = document.createElement("section");
+      section.className = "footer-nav-group";
+      const heading = document.createElement("h2");
+      heading.textContent = group.title;
+      section.append(heading);
+      const list = document.createElement("ul");
+      for (const [label, href] of group.links) {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = label;
+        item.append(link);
+        list.append(item);
+      }
+      section.append(list);
+      navigation.append(section);
     }
+    footerIdentity.insertAdjacentElement("afterend", navigation);
+    journalFooter.querySelector(".footer-essential-links")?.remove();
   }
 
 });
