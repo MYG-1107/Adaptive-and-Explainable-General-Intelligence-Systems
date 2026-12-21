@@ -156,7 +156,8 @@ async function run() {
           const storedApplication = await page.evaluate(() => window.__firebaseTest?.writes?.[0] || null);
           if (storedApplication?.path !== "editorialApplications") failures.push(`${viewport.label}: sample application was not written to the editorialApplications collection`);
           if (storedApplication?.data?.recentPublications?.length !== 3) failures.push(`${viewport.label}: sample application did not preserve the three required publications`);
-          if (!window.__firebaseTest?.tokenRequests) failures.push(`${viewport.label}: App Check token was not requested before writing the application`);
+          const appCheckTokenRequests = await page.evaluate(() => window.__firebaseTest?.tokenRequests || 0);
+          if (!appCheckTokenRequests) failures.push(`${viewport.label}: App Check token was not requested before writing the application`);
         }
         if (route === "/editorial-board/" || route === "/contact/") {
           const visibleText = await page.locator("main").innerText();
