@@ -43,6 +43,23 @@ service firebase.storage {
       allow delete: if false;
     }
 
+    // Appointment acknowledgement documents are private and can only be read by admins.
+    // Public uploads are restricted by App Check enforcement in Firebase Console and these rules.
+    match /editorialApplications/{uploadId}/{fileName} {
+      allow read: if isAdmin();
+      allow create: if request.auth == null
+        && request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 10 * 1024 * 1024
+        && (
+          (fileName == "acknowledgement.docx"
+            && request.resource.contentType == "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+          || (fileName == "acknowledgement.pdf"
+            && request.resource.contentType == "application/pdf")
+        );
+      allow update, delete: if false;
+    }
+
     match /published/{allPaths=**} {
       allow read: if true;
       allow write: if isAdmin();
