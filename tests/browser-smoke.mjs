@@ -180,6 +180,8 @@ async function run() {
             footerColour: footer ? getComputedStyle(footer).backgroundColor : "missing",
             footerTextColour: footer?.querySelector(".footer-identity-copy p") ? getComputedStyle(footer.querySelector(".footer-identity-copy p")).color : "missing",
             footerLinkColour: footer?.querySelector(".footer-nav-group a") ? getComputedStyle(footer.querySelector(".footer-nav-group a")).color : "missing",
+            footerBorderImage: footer ? getComputedStyle(footer).borderImageSource : "missing",
+            identitySingleColumn: !!footer?.querySelector(".footer-identity-copy") && getComputedStyle(footer.querySelector(".footer-identity-copy")).gridTemplateColumns.split(" ").length === 1,
             identityCopyStructured: !!footer?.querySelector(".footer-identity-copy"),
             hasPrivacy: footerLinks.includes("/privacy/"),
             hasTerms: footerLinks.includes("/terms/"),
@@ -204,7 +206,9 @@ async function run() {
           if (!journalChrome.identityCopyStructured) failures.push(`${viewport.label} ${route}: publisher identity details are not grouped`);
           if (journalChrome.footerColour !== "rgb(255, 255, 255)") failures.push(`${viewport.label} ${route}: journal footer background is not white`);
           if (journalChrome.footerTextColour !== "rgb(16, 46, 73)") failures.push(`${viewport.label} ${route}: journal footer identity text is not dark enough for a white background`);
-          if (journalChrome.footerLinkColour !== "rgb(67, 91, 115)") failures.push(`${viewport.label} ${route}: journal footer links are not using the accessible muted navy colour`);
+          if (journalChrome.footerLinkColour !== "rgb(32, 56, 78)") failures.push(`${viewport.label} ${route}: journal footer links do not have strong contrast on white`);
+          if (journalChrome.footerBorderImage !== "none") failures.push(`${viewport.label} ${route}: journal footer still has a decorative gradient border`);
+          if (!journalChrome.identitySingleColumn) failures.push(`${viewport.label} ${route}: publisher identity details must stack in one column`);
           
           if (journalChrome.footerLinks.length < 15) failures.push(`${viewport.label} ${route}: expected grouped journal navigation links, found ${journalChrome.footerLinks.length}`);
           for (const [label, present] of [
@@ -315,7 +319,7 @@ async function run() {
           if (!eventFooter.centred) failures.push(`${viewport.label} ${route}: symposium footer links are not centred within the content width`);
           if (eventFooter.footerColour !== "rgb(255, 255, 255)") failures.push(`${viewport.label} ${route}: symposium footer background is not white`);
           if (eventFooter.footerTextColour !== "rgb(16, 46, 73)") failures.push(`${viewport.label} ${route}: symposium footer identity text is not dark enough for a white background`);
-          if (eventFooter.footerLinkColour !== "rgb(67, 91, 115)") failures.push(`${viewport.label} ${route}: symposium footer links are not using the accessible muted navy colour`);
+          if (eventFooter.footerLinkColour !== "rgb(32, 56, 78)") failures.push(`${viewport.label} ${route}: symposium footer links do not have strong contrast on white`);
           if (!eventFooter.gridVisible || eventFooter.groupCount !== 3) failures.push(`${viewport.label} ${route}: symposium footer must show three organized navigation groups`);
           if (eventFooter.links.length !== 6) failures.push(`${viewport.label} ${route}: expected six legal/policy links, found ${eventFooter.links.length}`);
         }
