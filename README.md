@@ -132,7 +132,7 @@ where id = (select id from auth.users where email = 'YOUR_ADMIN_EMAIL' limit 1);
 
 ### Editorial Board applicants
 
-Applicants use /portal/?mode=editorial-apply and submit the academic profile form. The form sends the application to service@siteracademynorge.no through FormSubmit.co. It is an email-based application only: it does not create a Supabase profile or enter a pending queue in the Editorial Portal. The editorial office reviews applications from its mailbox. FormSubmit states that submissions are retained for 30 days; review its [help information](https://formsubmit.co/help) and [documentation](https://formsubmit.co/documentation). The applicant-facing form links to the website's [Privacy & Data Protection notice](/privacy/).
+Public editorial-member interest is handled by direct email to `service@siteracademynorge.no` using the subject `AEGIS Journal | Editorial Board Interest`. The public Editorial Board page explains the academic profile information to include. The editorial office reviews expressions of interest manually; applications do not create an account or a portal queue. The Editorial Portal route remains in the repository for authorised workflow access but is intentionally omitted from public navigation.
 
 The application contains two distinct choices: required consent for use of the submitted information to evaluate/respond to the application, and a separate optional consent for public display of selected profile details if appointed. An appointment alone is not permission to publish a person's profile. The Supabase approval function therefore defaults `public_profile` to false; a public listing must wait until the optional consent is recorded and verified by the editorial office.
 
@@ -234,7 +234,7 @@ Implementation status labels on the pages are transcribed carefully from the sup
 
 ## 10. Editorial Board application email form
 
-The Editorial Board application on `/portal/?mode=editorial-apply` is an application form, not an account-registration workflow. It sends the applicant's academic profile to `service@siteracademynorge.no` through FormSubmit.co. Applicants do not create a password or Supabase profile through this form. Author account registration and sign-in continue to use Supabase Auth.
+AEGIS editorial-member expressions of interest are received directly at `service@siteracademynorge.no` from the public Editorial Board page. The portal's author, reviewer and administrator application/authentication components remain in the repository; the portal is no longer linked from public navigation and remains `noindex,nofollow`. Author account registration and sign-in continue to use Supabase Auth when the project is configured.
 
 **One-time activation required:** FormSubmit sends an activation request to the recipient mailbox when the form is first used. The mailbox owner must open that email and confirm the form before normal submissions are forwarded. After activation, test the form from the live website. Keep FormSubmit's CAPTCHA enabled. The form includes a honeypot field and redirects to `/editorial-application-received/`.
 
@@ -242,9 +242,9 @@ The application collects name, academic title, role requested, institution, depa
 
 FormSubmit is a third-party service. Its official help page and documentation state that it retains submission data for 30 days. Disclose the external processing in the application text and review the provider's current help information before using the service. Do not collect sensitive personal data through this form. See [FormSubmit help](https://formsubmit.co/help) and [FormSubmit documentation](https://formsubmit.co/documentation).
 
-## 11. IS-AEGIS 2027 International Symposium microsite
+## 11. International Mega Symposium 2027 microsite
 
-A separate event microsite is available under `/first-symposium-2027/`. Its title is **International Symposium on Adaptive and Explainable General Intelligence Systems (IS-AEGIS 2027)**. The proposed two-day dates are **27–28 January 2027** and the planned format is virtual.
+A separate event microsite is available under `/first-symposium-2027/`. Its public title is **International Mega Symposium 2027**, an AEGIS-aligned international research forum on adaptive, explainable and trustworthy intelligent systems. The proposed two-day dates are **27–28 January 2027** and the planned format is virtual.
 
 Microsite routes:
 - `/first-symposium-2027/` — event overview and landing page.
@@ -252,7 +252,7 @@ Microsite routes:
 - `/first-symposium-2027/call-for-papers/` — draft call and proposed paper requirements.
 - `/first-symposium-2027/important-dates/` — proposed submission/review/presentation schedule.
 - `/first-symposium-2027/tracks/` — proposed research themes.
-- `/first-symposium-2027/submission/` — author workflow and submission-portal status.
+- `/first-symposium-2027/submission/` — email-based author instructions, anonymisation and required declarations.
 - `/first-symposium-2027/review/` — double-blind peer review.
 - `/first-symposium-2027/presentation/` — invitation-to-present and online presentation plan.
 - `/first-symposium-2027/publication/` — selected proceedings and no-publication-charge policy.
@@ -260,9 +260,9 @@ Microsite routes:
 - `/first-symposium-2027/institutions/` — proposed institutional outreach list, not confirmed partners.
 - `/first-symposium-2027/contact/` — event enquiries.
 
-The five institutions listed are outreach candidates only. Do not use their logos or describe them as co-hosts, sponsors, endorsed partners or committee institutions without written confirmation. The event title is IS-AEGIS 2027. The proposed dates are 27–28 January 2027; detailed timings, speakers, panel membership, tracks, institutional participation and schedule remain subject to organiser approval.
+The five institutions listed are outreach candidates only. Do not use their logos or describe them as co-hosts, sponsors, endorsed partners or committee institutions without written confirmation. The event title is International Mega Symposium 2027. The proposed dates are 27–28 January 2027; detailed timings, speakers, panel membership, tracks, institutional participation and schedule remain subject to organiser approval.
 
-The conference workflow in the project documents uses Word documents for initial and camera-ready submission, while the existing AEGIS journal portal accepts anonymised PDF files. The microsite distinguishes these flows. Its paper submission portal is not active yet; do not accept manuscripts by email as a substitute for a secure, trackable system.
+The symposium currently receives paper submissions by email at `service@siteracademynorge.no`, using the anonymised manuscript and separate author-details file described on the Submission page. The email route is a manual intake process: the organising office must acknowledge receipt, maintain the paper correspondence thread, verify required declarations, and assign a paper reference before review. This symposium email route is separate from the AEGIS journal's planned portal, which accepts anonymised PDF files when its Supabase backend is configured and tested. Do not represent email intake as an automated submission-management system.
 
 **Publication promise:** no publication charge will be applied to selected papers published on the symposium website. Publication is selective and follows acceptance, presentation, final revisions, originality/format checks and editorial approval. Participation or registration fees have not been confirmed. The symposium proceedings must not be represented as an AEGIS journal issue or as DOI/ISBN/indexed proceedings unless those arrangements are formally established. The microsite retrieves contextual images from the Wikimedia Commons API and displays image-source, creator and licence information where supplied by the API.
 
