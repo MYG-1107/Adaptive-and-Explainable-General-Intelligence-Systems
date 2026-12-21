@@ -1,27 +1,131 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const form = document.getElementById("editorial-application-form");
-  if (!form) return;
+import { addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getToken } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
+import { firebaseAppCheck, firestore, isFirebaseConfigured } from "./firebase/config.js";
 
-  form.addEventListener("submit", (event) => {
+const form = document.getElementById("editorial-application-form");
+const statusNode = document.getElementById("editorial-application-status");
+const submitButton = document.getElementById("editorial-application-submit");
+const field = (id) => document.getElementById(id);
+const value = (id) => String(field(id)?.value || "").trim();
+
+function setStatus(message, kind = "") {
+  if (!statusNode) return;
+  statusNode.textContent = message;
+  statusNode.className = `form-note ${kind}`.trim();
+}
+
+function setBusy(busy) {
+  if (!submitButton) return;
+  submitButton.disabled = busy || !isFirebaseConfigured || !firebaseAppCheck;
+  submitButton.textContent = busy ? "Submitting application…" : "Submit application to AEGIS";
+}
+
+function isHttpsUrl(input) {
+  if (!input) return true;
+  try {
+    return new URL(input).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function collectApplication() {
+  const recentPublications = [
+    value("app-publication-1"),
+    value("app-publication-2"),
+    value("app-publication-3"),
+    value("app-publication-4"),
+    value("app-publication-5")
+  ].filter(Boolean);
+
+  const data = {
+    fullName: value("app-full-name"),
+    academicDesignation: value("app-designation"),
+    institution: value("app-institution"),
+    country: value("app-country"),
+    institutionalProfile: value("app-institutional-profile"),
+    orcidProfile: value("app-orcid"),
+    googleScholarProfile: value("app-google-scholar"),
+    recentPublications,
+    researchSpecialisation: value("app-research-specialisation"),
+    editorialExperience: value("app-editorial-experience"),
+    otherEditorialMemberships: value("app-board-memberships"),
+    institutionalEmail: value("app-institutional-email").toLowerCase(),
+    invitationStatus: value("app-invitation-status"),
+    invitationResponse: value("app-invitation-response"),
+    confidentialityConfirmed: Boolean(field("app-confidentiality")?.checked),
+    accuracyConfirmed: Boolean(field("app-accuracy")?.checked),
+    availabilityConfirmed: Boolean(field("app-availability")?.checked),
+    privacyAcknowledged: Boolean(field("app-privacy")?.checked),
+    privacyNoticeVersion: "2026-12-21",
+    applicationStatus: "received",
+    source: "apply-for-editorial-board",
+    submittedAt: serverTimestamp()
+  };
+
+  if (!isHttpsUrl(data.institutionalProfile) ||
+      !isHttpsUrl(data.orcidProfile) ||
+      !isHttpsUrl(data.googleScholarProfile)) {
+    throw new Error("Institutional, ORCID and Google Scholar profile links must use HTTPS.");
+  }
+  if (recentPublications.length < 3 || recentPublications.length > 5) {
+    throw new Error("Enter at least three recent publications. You may provide up to five.");
+  }
+  if (!data.confidentialityConfirmed || !data.accuracyConfirmed ||
+      !data.availabilityConfirmed || !data.privacyAcknowledged) {
+    throw new Error("Please confirm all required declarations before submitting.");
+  }
+  return data;
+}
+
+if (form && submitButton) {
+  if (!isFirebaseConfigured) {
+    setStatus("The AEGIS application database is not configured. Please contact the editorial office.", "error");
+    submitButton.disabled = true;
+  } else if (!firebaseAppCheck) {
+    setStatus("Secure submission is being configured. Applications can be submitted after reCAPTCHA App Check is configured for this website.", "error");
+    submitButton.disabled = true;
+  } else {
+    setStatus("Your application will be stored in the AEGIS Firebase database. Only authorised editorial administrators can read submitted applications.");
+    setBusy(false);
+  }
+
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!form.reportValidity()) return;
 
-    const values = [...new FormData(form).entries()]
-      .map(([label, value]) => `${label}: ${String(value).trim() || "Not supplied"}`);
-    const subject = "AEGIS Journal | Editorial Board Application";
-    const body = [
-      "AEGIS EDITORIAL BOARD APPLICATION",
-      "",
-      ...values,
-      "",
-      "You may attach a CV or other supporting profile document if useful. The first three publication entries are required; publication entries four and five are optional.",
-      "",
-      "I understand this email will be reviewed by the AEGIS editorial office."
-    ].join("\n");
-    const status = document.getElementById("editorial-application-status");
-    if (status) {
-      status.textContent = "Opening your email application with the details in the requested order. The application is not submitted or stored until you review and send the email.";
+    if (value("app-website")) {
+      setStatus("Thank you. Your application could not be processed. Please contact the editorial office if you need assistance.", "error");
+      return;
     }
-    window.location.href = `mailto:service@siteracademynorge.no?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    if (!isFirebaseConfigured || !firebaseAppCheck) {
+      setStatus("Secure Firebase submission is not available yet. No application has been sent or stored. Please contact service@siteracademynorge.no.", "error");
+      return;
+    }
+
+    setBusy(true);
+    setStatus("Verifying the request and submitting your application…");
+    try {
+      await getToken(firebaseAppCheck, false);
+      const application = collectApplication();
+      const result = await addDoc(collection(firestore, "editorialApplications"), application);
+      form.reset();
+      setStatus(
+        `Your application has been received and stored by AEGIS. Your reference number is ${result.id}. Please keep this reference for future correspondence.`,
+        "success"
+      );
+    } catch (error) {
+      const code = String(error?.code || "");
+      if (code.includes("permission-denied") || code.includes("app-check")) {
+        setStatus("The secure submission check could not be completed. Please retry later or contact service@siteracademynorge.no. No application was confirmed.", "error");
+      } else if (code.includes("unavailable") || code.includes("network")) {
+        setStatus("The Firebase service is temporarily unavailable. Please retry later. No application was confirmed.", "error");
+      } else {
+        setStatus(error?.message || "Your application could not be submitted. Please contact the AEGIS editorial office.", "error");
+      }
+    } finally {
+      setBusy(false);
+    }
   });
-});
+}
