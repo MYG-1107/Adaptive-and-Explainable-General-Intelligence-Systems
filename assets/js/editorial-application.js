@@ -201,6 +201,7 @@ if (form && submitButton) {
       const storagePath = "editorial-applications/" + applicationRef.id + "/completed-acknowledgement.docx";
       const fileRef = storageRef(firebaseStorage, storagePath);
 
+      const application = collectApplication(acknowledgementFile, storagePath);
       await uploadBytes(fileRef, acknowledgementFile, {
         contentType: ACKNOWLEDGEMENT_MIME,
         cacheControl: "private, max-age=0, no-store",
@@ -211,7 +212,6 @@ if (form && submitButton) {
       });
       documentUploaded = true;
 
-      const application = collectApplication(acknowledgementFile, storagePath);
       await setDoc(applicationRef, application);
       showSuccess();
     } catch (error) {
