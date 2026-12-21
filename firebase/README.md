@@ -52,7 +52,13 @@ Before upgrading:
 - Configure budget alerts and Cloud Run spend caps. Alerts alone do not stop charges.
 - Confirm Storage bucket location and Functions region.
 
-After Blaze is approved and the Storage bucket is provisioned, set the required server-only secrets:
+After Blaze is approved and the Storage bucket is provisioned, install the Functions package dependencies (including the TypeScript compiler) from the repository root before deploying. This avoids the `tsc: command not found` predeploy error:
+
+~~~bash
+npm --prefix functions install --include=dev
+~~~
+
+Then set the required server-only secrets:
 
 ~~~bash
 firebase functions:secrets:set AEGIS_BOOTSTRAP_ADMIN_EMAIL

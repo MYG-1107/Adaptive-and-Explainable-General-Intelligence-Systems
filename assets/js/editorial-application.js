@@ -101,7 +101,7 @@ if (form && submitButton) {
     setStatus("Security verification is registered but not yet enforced. AEGIS will enable applications after Firestore App Check enforcement is confirmed.", "error");
     submitButton.disabled = true;
   } else {
-    setStatus("Your application will be stored in the AEGIS Firebase database. Only authorised editorial administrators can read submitted applications.");
+    setStatus("Please complete the required fields and declarations. A confirmation reference will appear after your application is successfully received.");
     setBusy(false);
   }
 
