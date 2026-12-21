@@ -2,6 +2,7 @@
 """Repository-wide static checks for the AEGIS GitHub Pages site."""
 
 from collections import Counter
+import json
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -576,6 +577,49 @@ def main():
         failures.append("Journal publisher identity details must use a single readable column.")
     if "border-image:none!important" not in symposium_footer_css or "color:#20384E!important" not in symposium_footer_css:
         failures.append("Symposium footer must use dark links and a clean non-gradient divider.")
+
+    # Firebase project wiring, public web configuration and backend security foundation.
+    firebase_project = json.loads((ROOT / ".firebaserc").read_text(encoding="utf-8"))
+    firebase_settings = json.loads((ROOT / "firebase.json").read_text(encoding="utf-8"))
+    firebase_indexes = json.loads((ROOT / "firestore.indexes.json").read_text(encoding="utf-8"))
+    firebase_package = json.loads((ROOT / "functions/package.json").read_text(encoding="utf-8"))
+    firebase_config = (ROOT / "assets/js/firebase/config.js").read_text(encoding="utf-8")
+    firebase_auth = (ROOT / "assets/js/firebase/auth.js").read_text(encoding="utf-8")
+    firebase_functions = (ROOT / "functions/src/index.ts").read_text(encoding="utf-8")
+    firestore_rules = (ROOT / "firestore.rules").read_text(encoding="utf-8")
+    storage_rules = (ROOT / "storage.rules").read_text(encoding="utf-8")
+    if firebase_project.get("projects", {}).get("default") != "aegis-journal-77b8e":
+        failures.append("Firebase CLI project alias must target aegis-journal-77b8e.")
+    if 'projectId: "aegis-journal-77b8e"' not in firebase_config or "aegis-journal-77b8e.firebasestorage.app" not in firebase_config:
+        failures.append("Firebase Web SDK configuration does not match the supplied AEGIS project.")
+    if "AIzaSyA3jNQTJJYG1uPe3XoUQofuaNb5wqC7uI8" not in firebase_config or 'measurementId: "G-4BMWL0JJGD"' not in firebase_config:
+        failures.append("Firebase Web SDK configuration is missing the supplied app identifiers.")
+    if "private_key" in firebase_config.lower() or "service_account" in firebase_config.lower() or "service_role" in firebase_config.lower():
+        failures.append("Firebase browser configuration must not contain server credentials.")
+    if firebase_settings.get("firestore", {}).get("rules") != "firestore.rules":
+        failures.append("firebase.json must deploy the repository Firestore Rules.")
+    if firebase_settings.get("storage", {}).get("rules") != "storage.rules":
+        failures.append("firebase.json must deploy the repository Storage Rules.")
+    if firebase_settings.get("functions", [{}])[0].get("runtime") != "nodejs22":
+        failures.append("Firebase Functions must use the supported Node.js 22 runtime.")
+    if not firebase_indexes.get("indexes"):
+        failures.append("Firestore composite indexes are missing.")
+    if firebase_package.get("engines", {}).get("node") != "22":
+        failures.append("Firebase Functions package must target Node.js 22.")
+    for marker in ("bootstrapFirstAdmin", "adminCreateReviewer", "assignReviewers",
+                   "submitReviewerReview", "recordEditorialDecision",
+                   "AEGIS_BOOTSTRAP_ADMIN_EMAIL", "AEGIS_RESEND_API_KEY",
+                   "AEGIS_RESEND_FROM", "requireAdmin", "requireReviewer"):
+        if marker not in firebase_functions:
+            failures.append(f"Firebase editorial functions are missing security or workflow component: {marker}")
+    if "match /{document=**}" not in firestore_rules or "allow read, write: if false" not in firestore_rules:
+        failures.append("Firestore Rules must retain the final deny-by-default catch-all.")
+    if "allow delete: if false" not in storage_rules or "15 * 1024 * 1024" not in storage_rules:
+        failures.append("Storage Rules must deny manuscript deletion and enforce the 15 MB PDF limit.")
+    if "signInWithEmailAndPassword" not in firebase_auth or "sendEmailVerification" not in firebase_auth:
+        failures.append("Firebase Auth helpers must support email/password sign-in and verification.")
+    if "migration" not in (ROOT / "portal/index.html").read_text(encoding="utf-8").lower():
+        failures.append("The portal must clearly indicate that the Firebase migration is not yet complete.")
 
     # Editorial recruitment page must be public, complete and must not name a current incumbent.
     editorial_application = ROOT / "apply-for-editorial-board/index.html"
