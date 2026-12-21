@@ -27,7 +27,7 @@ Do not deploy the public-create Firestore rule or enable the form until App Chec
 5. In Firebase Console → **App Check → APIs → Cloud Firestore**, monitor requests, then select **Enforce** after confirming the AEGIS app is sending valid tokens.
 6. After Firestore App Check enforcement is enabled and the corrected Firestore rules have been deployed successfully, set `FIRESTORE_APP_CHECK_ENFORCED = true` in `assets/js/firebase/config.js` and deploy the site code.
 
-The form was held disabled until the Enterprise site key was configured and Firestore App Check enforcement was switched on. The current repository configuration has been activated after the owner confirmed enforcement and successfully deployed the corrected Firestore rules. App Check helps reduce abuse but cannot eliminate every automated submission. Admins can inspect submissions in Firebase Console → Firestore Database → `editorialApplications`. The current site does not yet send an automatic email receipt or provide a web-based application-review dashboard.
+The form was held disabled until the Enterprise site key was configured and Firestore App Check enforcement was switched on. The current repository configuration has been activated after the owner confirmed enforcement and successfully deployed the corrected Firestore rules. App Check helps reduce abuse but cannot eliminate every automated submission. Admins can inspect submissions in Firebase Console → Firestore Database → `editorialApplications`. The acknowledgement trigger source is prepared but is not deployed while the project is on Spark. Until Blaze is approved, the Resend secrets are configured and `sendEditorialApplicationAcknowledgement` is deployed, new application documents remain queued and no automatic email letter is sent. The current site does not yet provide a web-based application-review dashboard.
 
 ## Deploy Firestore rules and indexes on Spark
 
@@ -67,6 +67,22 @@ firebase deploy --only storage,functions
 ~~~
 
 The first secret is the exact email address of the intended first administrator. The second is the Resend API key. The third is a verified sender identity for the journal. These values belong in Firebase Secret Manager only; never paste them into GitHub or browser JavaScript.
+
+## Deploy the editorial application acknowledgement letter
+
+The public application form stores a separate `acknowledgementEmail` recipient, the applicant's `mobileNumber`, and `acknowledgementEmailStatus: queued`. A trusted Firestore create trigger, `sendEditorialApplicationAcknowledgement`, is prepared in `functions/src/index.ts`.
+
+This trigger sends a formal receipt letter through Resend. It confirms receipt only and does not imply appointment. It uses a stable Resend idempotency key for retry safety. Resend documents idempotency keys for email requests and Firebase documents at-least-once delivery for retried event-driven functions. Keep the letter body and payload stable for retries.
+
+**The trigger cannot be deployed on the current Spark plan.** After the project owner approves Blaze and configures the verified Resend sender:
+
+~~~bash
+firebase functions:secrets:set AEGIS_RESEND_API_KEY
+firebase functions:secrets:set AEGIS_RESEND_FROM
+firebase deploy --only functions:sendEditorialApplicationAcknowledgement
+~~~
+
+The sender secret should be a verified Resend identity, for example `AEGIS Editorial Office <service@siteracademynorge.no>`. Never put the Resend API key in browser JavaScript or GitHub. After deployment, monitor Cloud Functions logs and check that new documents change from `acknowledgementEmailStatus: queued` to `sent`. Applications submitted before the trigger is deployed remain queued; they are not automatically replayed by an `onDocumentCreated` trigger. The editorial office will need a controlled resend/backfill procedure for any earlier pending records.
 
 ## First administrator
 
