@@ -90,7 +90,7 @@ async function run() {
         const title = await page.title();
         const headingCount = await page.locator("h1").count();
         if (route.startsWith("/first-symposium-2027/") && !title.includes("International Mega Symposium 2027")) failures.push(`${viewport.label} ${route}: symposium title is not rebranded`);
-        if (route === "/first-symposium-2027/" && (await page.locator("h1").innerText()).replace(/\\s+/g, " ").trim() !== "International Mega Symposium 2027") {
+        if (route === "/first-symposium-2027/" && (await page.locator("h1").innerText()).replace(/\s+/g, " ").trim() !== "International Mega Symposium 2027") {
           failures.push(`${viewport.label} symposium homepage: main heading is incorrect`);
         }
         if (route === "/first-symposium-2027/submission/" && await page.locator('a[href^="mailto:service@siteracademynorge.no"][href*="Paper%20Submission"]').count() === 0) {
