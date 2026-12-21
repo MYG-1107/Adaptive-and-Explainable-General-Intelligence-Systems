@@ -67,7 +67,7 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    function validPublicEditorialApplication() {
+    function validPublicEditorialApplication(applicationId) {
       let data = request.resource.data;
       return request.auth == null
         && data.keys().hasAll([
@@ -144,7 +144,7 @@ service cloud.firestore {
 
     match /editorialApplications/{applicationId} {
       // Public create only; exact schema, mobile/contact details and queue status are validated above.
-      allow create: if validPublicEditorialApplication();
+      allow create: if validPublicEditorialApplication(applicationId);
       allow get, list: if isAdmin();
       allow update, delete: if false;
     }
