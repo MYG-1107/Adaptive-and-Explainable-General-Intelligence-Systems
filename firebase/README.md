@@ -16,7 +16,7 @@ The configuration in `assets/js/firebase/config.js` is the public Web SDK config
 
 ## Activate the public editorial application form
 
-The `/apply-for-editorial-board/` page writes a validated application document directly to the `editorialApplications` Firestore collection. It does not use email or a Cloud Function for this collection, so the application intake can operate on the Spark plan within Firestore quotas.
+The `/apply-for-editorial-board/` page stores validated application details in the `editorialApplications` Firestore collection and uploads the applicant's completed AEGIS acknowledgement form to a private Cloud Storage path. The full application flow requires both Firestore and Cloud Storage. Firestore-only writes can work on Spark, but Cloud Storage access requires the Blaze plan, so the file-upload form remains disabled until Storage is available and Storage App Check enforcement is enabled.
 
 Do not deploy the public-create Firestore rule or enable the form until App Check is ready:
 
@@ -27,7 +27,7 @@ Do not deploy the public-create Firestore rule or enable the form until App Chec
 5. In Firebase Console → **App Check → APIs → Cloud Firestore**, monitor requests, then select **Enforce** after confirming the AEGIS app is sending valid tokens.
 6. After Firestore App Check enforcement is enabled and the corrected Firestore rules have been deployed successfully, set `FIRESTORE_APP_CHECK_ENFORCED = true` in `assets/js/firebase/config.js` and deploy the site code.
 
-The form was held disabled until the Enterprise site key was configured and Firestore App Check enforcement was switched on. The current repository configuration has been activated after the owner confirmed enforcement and successfully deployed the corrected Firestore rules. App Check helps reduce abuse but cannot eliminate every automated submission. Admins can inspect submissions in Firebase Console → Firestore Database → `editorialApplications`. The acknowledgement trigger source is prepared but is not deployed while the project is on Spark. Until Blaze is approved, the Resend secrets are configured and `sendEditorialApplicationAcknowledgement` is deployed, new application documents remain queued and no automatic email letter is sent. The current site does not yet provide a web-based application-review dashboard.
+The form is gated until the Enterprise site key is configured and both Firestore and Cloud Storage App Check enforcement are enabled. Firestore App Check enforcement has been confirmed by the project owner; Storage enforcement must be enabled separately before the completed-document upload can be activated. App Check helps reduce abuse but cannot eliminate every automated submission. Admins can inspect application records in Firebase Console → Firestore Database → `editorialApplications` and retrieve attached acknowledgement documents from the private Storage bucket using an authorised administrator account. The completed Word form is stored at `editorial-applications/{applicationId}/completed-acknowledgement.docx`; no public download URL is created. The acknowledgement trigger source is prepared but is not deployed while the project is on Spark. Until Blaze is approved, the Resend secrets are configured and `sendEditorialApplicationAcknowledgement` is deployed, new application documents remain queued and no automatic email letter is sent. The current site does not yet provide a web-based application-review dashboard.
 
 ## Deploy Firestore rules and indexes on Spark
 
@@ -44,7 +44,26 @@ This deploys the database access policy and indexes. It does not require creatin
 
 ## Cloud Functions and Storage are gated by Blaze
 
-The project currently uses Spark. Firebase requires Blaze for Cloud Functions deployments and Cloud Storage access, including default Storage buckets. The manuscript-upload code and rules are prepared but no function or bucket has been deployed by this repository change. Editorial Board application intake is a separate Firestore-only workflow and does not require Cloud Functions or Storage.
+The project currently uses Spark. Firebase requires Blaze for Cloud Functions deployments and Cloud Storage access, including default Storage buckets. The manuscript-upload code and rules are prepared but no function or bucket has been deployed by this repository change. Editorial Board application intake stores its form data in Firestore, but the completed acknowledgement document requires Cloud Storage; the full upload flow therefore requires Blaze.
+
+### Activate private editorial application document uploads
+
+The public application form requires the applicant to download, complete and upload the AEGIS acknowledgement .docx form. Uploads are stored privately; the public browser never receives a download URL.
+
+After the billing owner approves Blaze:
+
+1. Open Firebase Console → **Build → Storage** and provision the default bucket for aegis-journal-77b8e. Keep the selected region consistent with the journal's data-residency decision.
+2. Open Firebase Console → **App Check → APIs → Cloud Storage**, monitor valid requests from the AEGIS site, then select **Enforce**. This is separate from Firestore App Check enforcement.
+3. After Storage App Check enforcement is active, change FIREBASE_STORAGE_APP_CHECK_ENFORCED to true in assets/js/firebase/config.js and deploy the site. The application form deliberately remains disabled while this flag is false.
+4. Deploy the private bucket rules from the repository root:
+
+~~~bash
+firebase deploy --only storage
+~~~
+
+The rules allow an unauthenticated applicant to create only one fixed-name .docx object per generated application ID, with the expected Word MIME type and a maximum size of 5 MB. Only users with the administrator custom claim can read these files. Updates and deletes are denied. The Storage upload must succeed before the Firestore application record is created; the success message is shown only after both operations complete.
+
+Do not make the bucket or applicant documents public. Do not disable App Check to troubleshoot upload failures. On Spark, Cloud Storage calls fail; upgrade and provision the bucket before activating the form.
 
 Before upgrading:
 - Obtain explicit approval from the Firebase project/billing owner.
