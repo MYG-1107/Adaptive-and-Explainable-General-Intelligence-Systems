@@ -48,7 +48,6 @@ service firebase.storage {
     match /editorialApplications/{uploadId}/{fileName} {
       allow read: if isAdmin();
       allow create: if request.auth == null
-        && request.app != null
         && request.resource != null
         && request.resource.size > 0
         && request.resource.size <= 10 * 1024 * 1024
