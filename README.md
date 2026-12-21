@@ -25,7 +25,7 @@ The publisher has confirmed the following information for the public journal web
 - DOI registration: not yet established
 - APC / submission-fee policy: under consideration; do not advertise a fee or claim that publication is free until the publisher approves and publishes the policy
 - Editorial Board: recruitment and appointments are in progress
-- Firebase project: `aegis-journal-77b8e` created; the default Firestore database exists and is currently empty. Firebase client configuration, initial security rules and server-function foundations are being prepared. The portal is not yet migrated or operational. The project is currently on Spark, so Cloud Storage and Cloud Functions cannot be deployed until billing is upgraded to Blaze.
+- Firebase project: `aegis-journal-77b8e` created; the default Firestore database exists in `eur3`. Firestore rules and indexes have been deployed. The public Editorial Board application form is being connected to a create-only Firestore collection protected by App Check. The author/reviewer/admin portal remains in migration. The project is currently on Spark, so Cloud Storage and Cloud Functions cannot be deployed until billing is upgraded to Blaze.
 
 The public Contact page is available at `/contact/`. Editorial leadership and board appointments are being recruited; only verified and accepted appointments may be published with the individual's consent. Do not invent an ISSN, DOI prefix, fee waiver, publication history, index listing, or board appointment.
 
@@ -201,9 +201,10 @@ Open http://localhost:5500. Public static pages render independently of Firebase
 
 - [x] Create the Firebase project and provision its default Firestore database.
 - [x] Add the Firebase Web SDK configuration, Firestore Rules, Storage Rules and initial Cloud Functions source to the repository.
-- [ ] Enable Firebase Email/Password Authentication and add the production domain to Authorized domains.
-- [ ] Confirm the Firestore database location and deploy Firestore rules/indexes.
+- [x] Enable Firebase Email/Password Authentication and add the production domain to Authorized domains.
+- [x] Confirm the Firestore database location (`eur3`) and deploy Firestore rules/indexes.
 - [ ] Obtain billing-owner approval before upgrading to Blaze and provisioning Cloud Storage / deploying Cloud Functions.
+- [ ] Register reCAPTCHA v3 with Firebase App Check, enforce App Check for Firestore, then enable the public editorial application form.
 - [ ] Migrate the author, reviewer and admin portal modules to Firebase, then complete end-to-end security tests before launch.
 - [ ] Verify the two-reviewer assignment RPC and decision RPC using two separate reviewer accounts; verify direct API calls cannot bypass the minimum.
 - [ ] Verify each reviewer must explicitly declare that no disqualifying conflict exists before submitting a report.
