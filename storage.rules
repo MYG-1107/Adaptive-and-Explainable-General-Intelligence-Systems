@@ -47,7 +47,8 @@ service firebase.storage {
     // Public uploads are restricted by App Check enforcement in Firebase Console and these rules.
     match /editorialApplications/{uploadId}/{fileName} {
       allow read: if isAdmin();
-      allow create: if request.resource != null
+      allow create: if request.auth == null
+        && request.resource != null
         && request.resource.size > 0
         && request.resource.size <= 10 * 1024 * 1024
         && request.resource.metadata.documentPurpose == "editorial-board-member-appointment-acknowledgement"
