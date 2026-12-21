@@ -36,7 +36,7 @@ const hasAppCheckSiteKey =
 
 export const firebaseAppCheck = hasAppCheckSiteKey
   ? initializeAppCheck(firebaseApp, {
-      provider: new ReCaptchaV3Provider(APP_CHECK_RECAPTCHA_ENTERPRISE_SITE_KEY),
+      provider: new ReCaptchaEnterpriseProvider(APP_CHECK_RECAPTCHA_ENTERPRISE_SITE_KEY),
       isTokenAutoRefreshEnabled: true
     })
   : null;
