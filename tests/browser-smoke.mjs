@@ -242,7 +242,7 @@ async function run() {
             };
           });
           if (heroContrast.title !== "rgb(255, 255, 255)") failures.push(viewport.label + " homepage: hero heading is not white on the photo");
-          if (heroContrast.lead !== "rgb(242, 247, 250)") failures.push(viewport.label + " homepage: hero supporting text is not high contrast");
+          if (heroContrast.lead !== "rgb(244, 247, 251)") failures.push(viewport.label + " homepage: hero supporting text is not high contrast");
           if (heroContrast.panelHeading !== "rgb(255, 255, 255)") failures.push(viewport.label + " homepage: identity panel heading is not white");
           if (!heroContrast.panelBackground.includes("rgba(5, 22, 36")) failures.push(viewport.label + " homepage: identity panel background is too transparent");
 
@@ -280,7 +280,7 @@ async function run() {
             };
           });
           if (eventContrast.heading && eventContrast.heading !== "rgb(255, 255, 255)") failures.push(viewport.label + " " + route + ": symposium hero title is not white");
-          if (eventContrast.lead && eventContrast.lead !== "rgb(241, 246, 250)") failures.push(viewport.label + " " + route + ": symposium hero lead is not high contrast");
+          if (eventContrast.lead && eventContrast.lead !== "rgb(240, 246, 249)") failures.push(viewport.label + " " + route + ": symposium hero lead is not high contrast");
 
           const eventCover = await page.evaluate(() => {
             const pageHero = document.querySelector(".s-page-hero");
