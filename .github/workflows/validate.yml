@@ -224,13 +224,13 @@ jobs:
                         ".start-here-grid", ".start-here-card", ".portal-grid", ".status-message.success"):
               if marker not in journal_css:
                   raise SystemExit("Journal public-information design system is missing: " + marker)
-          for marker in ("IS-AEGIS readable-first design system — aligned with the AEGIS journal.",
+          for marker in ("International Mega Symposium 2027 readable-first design system — aligned with the AEGIS journal.",
                         "--paper:#F7F9FC", "--forest:#2C6085", "--clay:#2F827A",
                         "font-family:var(--sans)!important", "font-size:16px;line-height:1.8",
                         ".s-prose", ".s-theme-card", ".s-agenda-list", ".s-footer-grid"):
               if marker not in symposium_css:
                   raise SystemExit("Symposium readable-first design system is missing: " + marker)
-          for marker in ("IS-AEGIS public-information design system aligned with the AEGIS journal.",
+          for marker in ("International Mega Symposium 2027 public-information design system aligned with the AEGIS journal.",
                         "--forest:#4A1F35", "--interaction:#005B9A",
                         ".s-hero-panel", ".s-page-hero", ".s-agenda-list", ".s-footer-grid"):
               if marker not in symposium_css:
