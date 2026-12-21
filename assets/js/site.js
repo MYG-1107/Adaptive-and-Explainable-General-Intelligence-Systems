@@ -198,26 +198,33 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }, true);
 
-  // Add a direct route to the policy hub on legacy pages whose footer predates it.
-  // The homepage and new policy pages already include this link in static markup.
-  const standardsColumn = document.querySelector(".footer-standards-column");
-  if (standardsColumn && !standardsColumn.querySelector('a[href="/journal-policies/"]')) {
-    const policyLink = document.createElement("a");
-    policyLink.href = "/journal-policies/";
-    policyLink.textContent = "Journal policies & governance";
-    standardsColumn.append(policyLink);
-  }
-  if (standardsColumn && !standardsColumn.querySelector('a[href="/accessibility/"]')) {
-    const accessibilityLink = document.createElement("a");
-    accessibilityLink.href = "/accessibility/";
-    accessibilityLink.textContent = "Accessibility";
-    standardsColumn.append(accessibilityLink);
-  }
-  if (standardsColumn && !standardsColumn.querySelector('a[href="/terms/"]')) {
-    const termsLink = document.createElement("a");
-    termsLink.href = "/terms/";
-    termsLink.textContent = "Website terms of use";
-    standardsColumn.append(termsLink);
+  // Keep the public journal footer compact and consistent across every page.
+  const journalFooter = document.querySelector(".site-footer");
+  const journalFooterGrid = journalFooter?.querySelector(".footer-grid");
+  if (journalFooter && journalFooterGrid) {
+    let essentialNav = journalFooter.querySelector(".footer-essential-links");
+    if (!essentialNav) {
+      essentialNav = document.createElement("nav");
+      essentialNav.className = "footer-essential-links";
+      essentialNav.setAttribute("aria-label", "Essential website and journal information");
+      journalFooterGrid.insertAdjacentElement("afterend", essentialNav);
+    }
+    const essentialPages = [
+      ["Privacy", "/privacy/"],
+      ["Terms", "/terms/"],
+      ["Accessibility", "/accessibility/"],
+      ["Publication ethics", "/publication-ethics/"],
+      ["Open access", "/open-access/"],
+      ["Image licensing", "/image-credits/"],
+      ["Contact", "/contact/"]
+    ];
+    for (const [label, href] of essentialPages) {
+      if (essentialNav.querySelector('a[href="' + href + '"]')) continue;
+      const link = document.createElement("a");
+      link.href = href;
+      link.textContent = label;
+      essentialNav.append(link);
+    }
   }
 
 });

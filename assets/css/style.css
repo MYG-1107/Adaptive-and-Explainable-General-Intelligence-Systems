@@ -3336,3 +3336,26 @@ button:disabled{cursor:not-allowed;opacity:.58}
 /* The editorial portal remains deployed at its direct route for authorised
    backend access, but public navigation must not advertise or expose it. */
 a[href^="/portal/"], .nav-portal{display:none!important}
+
+
+/* Compact journal footer: publisher identity plus essential legal and contact links. */
+.site-footer{padding:22px 0 12px}
+.site-footer .footer-grid{display:block;gap:0}
+.site-footer .footer-grid-column:not(.footer-identity-column){display:none!important}
+.site-footer .footer-identity-column{display:flex;flex-wrap:wrap;align-items:center;gap:7px 18px;min-width:0}
+.site-footer .footer-brand{display:inline-flex;flex:0 0 auto;margin:0;padding:4px 6px;border-radius:4px}
+.site-footer .footer-logo{height:42px;max-height:42px;max-width:min(220px,34vw)}
+.site-footer .footer-identity-column p{margin:0;color:#D5E0E9;font-size:11px;line-height:1.45;max-width:100%;overflow-wrap:anywhere}
+.site-footer .footer-essential-links{display:flex;flex-wrap:wrap;align-items:center;gap:5px 18px;margin-top:14px;padding-top:11px;border-top:1px solid rgba(255,254,250,.16)}
+.site-footer .footer-essential-links a{display:inline-flex;width:auto;margin:0;color:#D5E0E9;font-size:11px;line-height:1.5;text-decoration:none}
+.site-footer .footer-essential-links a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.site-footer .footer-bottom{margin-top:12px;padding-top:10px;font-size:10px}
+@media(max-width:640px){
+  .site-footer{padding:18px 0 10px}
+  .site-footer .footer-identity-column{gap:6px 12px}
+  .site-footer .footer-logo{height:36px;max-height:36px;max-width:180px}
+  .site-footer .footer-identity-column p{font-size:10px}
+  .site-footer .footer-essential-links{gap:7px 13px;margin-top:11px;padding-top:9px}
+  .site-footer .footer-essential-links a{font-size:10px}
+  .site-footer .footer-bottom{margin-top:10px;gap:6px 12px;flex-wrap:wrap}
+}

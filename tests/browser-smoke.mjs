@@ -126,26 +126,28 @@ async function run() {
           const nav = header.querySelector("#primary-nav");
           const toggle = header.querySelector(".nav-toggle");
           const footer = document.querySelector(".site-footer");
-          const footerGrid = footer?.querySelector(".footer-grid");
+          const essentialNav = footer?.querySelector(".footer-essential-links");
+          const essentialLinks = [...(essentialNav?.querySelectorAll("a[href]") || [])].map((link) => link.getAttribute("href"));
           const brand = header.querySelector(".brand");
-          const navLinks = [...(nav?.querySelectorAll("a[href]") || [])].map((link) => link.getAttribute("href"));
-          const footerLinks = [...(footer?.querySelectorAll("a[href]") || [])].map((link) => link.getAttribute("href"));
-          const gridColumns = footerGrid
-            ? getComputedStyle(footerGrid).gridTemplateColumns.trim().split(/\s+/).length
-            : 0;
           const brandRight = brand?.getBoundingClientRect().right || 0;
           const navLeft = nav?.getBoundingClientRect().left || 0;
+          const hiddenColumns = [...(footer?.querySelectorAll(".footer-grid-column:not(.footer-identity-column)") || [])].every((column) => getComputedStyle(column).display === "none");
           return {
-            navLinks,
+            navLinks: [...(nav?.querySelectorAll("a[href]") || [])].map((link) => link.getAttribute("href")),
             navDisplay: nav ? getComputedStyle(nav).display : "missing",
             toggleDisplay: toggle ? getComputedStyle(toggle).display : "missing",
-            footerColumnCount: footerGrid?.querySelectorAll(":scope > .footer-grid-column").length || 0,
-            footerGridColumns: gridColumns,
-            hasPrivacy: footerLinks.includes("/privacy/"),
-            hasImageCredits: footerLinks.includes("/image-credits/"),
-            hasPortal: footerLinks.includes("/portal/"),
+            essentialLinks,
+            essentialNavVisible: !!essentialNav && getComputedStyle(essentialNav).display !== "none",
+            hiddenColumns,
+            hasPrivacy: essentialLinks.includes("/privacy/"),
+            hasTerms: essentialLinks.includes("/terms/"),
+            hasAccessibility: essentialLinks.includes("/accessibility/"),
+            hasPublicationEthics: essentialLinks.includes("/publication-ethics/"),
+            hasOpenAccess: essentialLinks.includes("/open-access/"),
+            hasImageCredits: essentialLinks.includes("/image-credits/"),
+            hasContact: essentialLinks.includes("/contact/"),
+            hasBackToTop: !!footer?.querySelector('.footer-back-to-top[href="#top"]'),
             portalLinksHidden: [...document.querySelectorAll('a[href^="/portal/"]')].every((link) => getComputedStyle(link).display === "none"),
-            hasBackToTop: footerLinks.includes("#top"),
             brandRight,
             navLeft
           };
@@ -156,15 +158,17 @@ async function run() {
             failures.push(`${viewport.label} ${route}: journal header navigation is inconsistent`);
           }
           if (!journalChrome.portalLinksHidden) failures.push(`${viewport.label} ${route}: public editorial portal links are not hidden`);
-          if (journalChrome.footerColumnCount !== 4) failures.push(`${viewport.label} ${route}: footer does not have four shared content columns`);
-          const expectedColumns = viewport.label === "desktop" ? 4 : viewport.label === "tablet" ? 2 : 1;
-          if (journalChrome.footerGridColumns !== expectedColumns) {
-            failures.push(`${viewport.label} ${route}: expected ${expectedColumns} footer grid columns, found ${journalChrome.footerGridColumns}`);
-          }
+          if (!journalChrome.essentialNavVisible) failures.push(`${viewport.label} ${route}: essential footer navigation is not visible`);
+          if (!journalChrome.hiddenColumns) failures.push(`${viewport.label} ${route}: non-essential footer columns are still visible`);
+          if (journalChrome.essentialLinks.length !== 7) failures.push(`${viewport.label} ${route}: expected seven essential footer links, found ${journalChrome.essentialLinks.length}`);
           for (const [label, present] of [
             ["Privacy", journalChrome.hasPrivacy],
-            ["Image Licensing", journalChrome.hasImageCredits],
-            ["Editorial Portal", journalChrome.hasPortal],
+            ["Terms", journalChrome.hasTerms],
+            ["Accessibility", journalChrome.hasAccessibility],
+            ["Publication ethics", journalChrome.hasPublicationEthics],
+            ["Open access", journalChrome.hasOpenAccess],
+            ["Image licensing", journalChrome.hasImageCredits],
+            ["Contact", journalChrome.hasContact],
             ["Back to top", journalChrome.hasBackToTop]
           ]) if (!present) failures.push(`${viewport.label} ${route}: footer is missing ${label}`);
           if (viewport.label === "desktop") {
@@ -177,6 +181,21 @@ async function run() {
           } else if (journalChrome.navDisplay !== "none" || journalChrome.toggleDisplay === "none") {
             failures.push(`${viewport.label} ${route}: responsive navigation should be collapsed behind its menu toggle`);
           }
+        }
+        if (route.startsWith("/first-symposium-2027/")) {
+          const eventFooter = await page.evaluate(() => {
+            const footer = document.querySelector(".s-footer");
+            const legalNav = footer?.querySelector(".s-footer-legal");
+            const footerGrid = footer?.querySelector(".s-footer-grid");
+            return {
+              visible: !!legalNav && getComputedStyle(legalNav).display !== "none",
+              links: [...(legalNav?.querySelectorAll("a[href]") || [])].map((link) => link.getAttribute("href")),
+              oldGridHidden: !!footerGrid && getComputedStyle(footerGrid).display === "none"
+            };
+          });
+          if (!eventFooter.visible) failures.push(`${viewport.label} ${route}: compact symposium footer navigation is not visible`);
+          if (!eventFooter.oldGridHidden) failures.push(`${viewport.label} ${route}: large symposium footer link grid is still visible`);
+          if (eventFooter.links.length !== 8) failures.push(`${viewport.label} ${route}: expected eight essential symposium footer links, found ${eventFooter.links.length}`);
         }
       }
 

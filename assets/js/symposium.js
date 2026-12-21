@@ -105,28 +105,32 @@ document.addEventListener("DOMContentLoaded",()=>{
     }catch(error){console.warn("Topic image unavailable:",query,error)}
   }
   const pageVisual=document.body.dataset.visual,pageHero=document.querySelector(".s-page-hero");
-  const symposiumFooter=document.querySelector(".s-footer-grid");
-  if(symposiumFooter){
-    let column=symposiumFooter.querySelector(".s-legal-column");
-    if(!column){
-      column=document.createElement("div");
-      column.className="s-legal-column";
-      const heading=document.createElement("h2");
-      heading.textContent="Legal & transparency";
-      column.append(heading);
-      symposiumFooter.append(column);
+  const symposiumFooter=document.querySelector(".s-footer");
+  const symposiumFooterTop=symposiumFooter?.querySelector(".s-footer-top");
+  if(symposiumFooter&&symposiumFooterTop){
+    let legalNav=symposiumFooter.querySelector(".s-footer-legal");
+    if(!legalNav){
+      legalNav=document.createElement("nav");
+      legalNav.className="s-footer-legal";
+      legalNav.setAttribute("aria-label","Essential legal and contact information");
+      symposiumFooterTop.insertAdjacentElement("afterend",legalNav);
     }
-    if(!column.querySelector('a[href="/privacy/"]')){
-      const privacyLink=document.createElement("a");
-      privacyLink.href="/privacy/";
-      privacyLink.textContent="Privacy & data protection";
-      column.append(privacyLink);
-    }
-    if(!column.querySelector('a[href="/image-credits/"]')){
-      const imageLink=document.createElement("a");
-      imageLink.href="/image-credits/";
-      imageLink.textContent="Image licensing";
-      column.append(imageLink);
+    const essentialPages=[
+      ["Privacy","/privacy/"],
+      ["Terms","/terms/"],
+      ["Accessibility","/accessibility/"],
+      ["Publication ethics","/publication-ethics/"],
+      ["Open access","/open-access/"],
+      ["Image licensing","/image-credits/"],
+      ["Contact","/first-symposium-2027/contact/"],
+      ["AEGIS Journal","/"]
+    ];
+    for(const [label,href] of essentialPages){
+      if(legalNav.querySelector('a[href="' + href + '"]'))continue;
+      const link=document.createElement("a");
+      link.href=href;
+      link.textContent=label;
+      legalNav.append(link);
     }
   }
   if(pageHero&&visualQueries[pageVisual])pageHero.dataset.commonsBackground=visualQueries[pageVisual];
