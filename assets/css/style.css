@@ -2498,19 +2498,6 @@ button:disabled{cursor:not-allowed;opacity:.58}
   box-shadow:var(--shadow-soft);
   backdrop-filter:none;
 }
-.identity-mark{
-  display:flex;
-  align-items:center;
-  gap:7px;
-  width:68px;
-  height:45px;
-  margin-bottom:14px;
-  color:var(--brand);
-}
-.identity-mark span{font:750 37px/.85 var(--sans);letter-spacing:-.09em}
-.identity-mark i{display:block;width:6px;height:6px;border:1px solid currentColor;border-radius:50%}
-.identity-mark i:nth-child(3){width:12px;height:12px}
-.identity-mark i:nth-child(4){width:19px;height:19px}
 .panel-kicker{
   margin:0 0 6px;
   color:var(--brand);
