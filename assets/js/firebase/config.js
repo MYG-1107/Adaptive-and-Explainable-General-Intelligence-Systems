@@ -6,7 +6,7 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth
 import { getFirestore } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { getFunctions } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-functions.js";
 import { getStorage } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
-import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
 
 export const firebaseConfig = Object.freeze({
   apiKey: "AIzaSyA3jNQTJJYG1uPe3XoUQofuaNb5wqC7uI8",
@@ -27,16 +27,16 @@ export const firebaseApp = getApps().length ? getApps()[0] : initializeApp(fireb
 
 // Public web site key only. Register the matching secret in Firebase App Check;
 // never commit or publish the secret key. The application form stays disabled until configured.
-export const APP_CHECK_RECAPTCHA_V3_SITE_KEY = "YOUR_RECAPTCHA_V3_SITE_KEY";
+export const APP_CHECK_RECAPTCHA_ENTERPRISE_SITE_KEY = "6LedFE0uAAAAAJekQVVQOzqOqbzlpfm67SUcus7B";
 // Keep false until Firestore App Check enforcement has been enabled in Firebase Console.
 export const FIRESTORE_APP_CHECK_ENFORCED = false;
 const hasAppCheckSiteKey =
-  Boolean(APP_CHECK_RECAPTCHA_V3_SITE_KEY) &&
-  !APP_CHECK_RECAPTCHA_V3_SITE_KEY.startsWith("YOUR_");
+  Boolean(APP_CHECK_RECAPTCHA_ENTERPRISE_SITE_KEY) &&
+  !APP_CHECK_RECAPTCHA_ENTERPRISE_SITE_KEY.startsWith("YOUR_");
 
 export const firebaseAppCheck = hasAppCheckSiteKey
   ? initializeAppCheck(firebaseApp, {
-      provider: new ReCaptchaV3Provider(APP_CHECK_RECAPTCHA_V3_SITE_KEY),
+      provider: new ReCaptchaEnterpriseProvider(APP_CHECK_RECAPTCHA_ENTERPRISE_SITE_KEY),
       isTokenAutoRefreshEnabled: true
     })
   : null;

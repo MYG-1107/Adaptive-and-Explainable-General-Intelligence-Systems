@@ -392,7 +392,7 @@ def main():
         for required_text in (
             "FormSubmit.co", "30 days", "Wikimedia Commons",
             "local storage", "placeholder-only", "service@siteracademynorge.no",
-            "Cloud Firestore", "reCAPTCHA v3", "eur3", "editorialApplications"
+            "Cloud Firestore", "reCAPTCHA Enterprise", "eur3", "editorialApplications"
         ):
             if required_text.lower() not in privacy_content.lower():
                 failures.append(f"privacy/index.html: notice is missing disclosure: {required_text}")
@@ -623,8 +623,8 @@ def main():
         failures.append("Firestore Rules contain an unused userProfile helper that should be removed.")
     editorial_application_page = (ROOT / "apply-for-editorial-board/index.html").read_text(encoding="utf-8")
     editorial_application_script = (ROOT / "assets/js/editorial-application.js").read_text(encoding="utf-8")
-    for marker in ("APP_CHECK_RECAPTCHA_V3_SITE_KEY", "FIRESTORE_APP_CHECK_ENFORCED",
-                   "initializeAppCheck", "ReCaptchaV3Provider"):
+    for marker in ("APP_CHECK_RECAPTCHA_ENTERPRISE_SITE_KEY", "FIRESTORE_APP_CHECK_ENFORCED",
+                   "initializeAppCheck", "ReCaptchaEnterpriseProvider"):
         if marker not in firebase_config:
             failures.append(f"Firebase App Check configuration is missing: {marker}")
     for marker in ('addDoc(collection(firestore, "editorialApplications")',

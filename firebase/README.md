@@ -10,7 +10,7 @@ The Firebase console screenshot confirms that the default Cloud Firestore databa
 2. Add `aegis.siteracademynorge.no` under **Authentication → Settings → Authorized domains**.
 3. In **Firestore Database → Settings**, note the database location. The current Functions/client configuration uses `europe-west1`; before deploying, ensure it is an appropriate region for the selected database location and the journal's data-residency requirements.
 4. Keep Firestore in production mode.
-5. Register the web application with Firebase App Check using reCAPTCHA v3. Register the reCAPTCHA site key and secret for `aegis.siteracademynorge.no` (and any approved local test domain). The public site key is placed in `assets/js/firebase/config.js`; keep the matching secret in Firebase Console only. Monitor App Check metrics and enable enforcement for Cloud Firestore before allowing the public application form to submit.
+5. Register the web application with Firebase App Check using **reCAPTCHA Enterprise / Google Cloud Fraud Defense**. Create a Web-type site key in Google Cloud Fraud Defense for `aegis.siteracademynorge.no`, then enter that site key in the Firebase App Check app registration. The public site key is placed in `assets/js/firebase/config.js`; do not put any Google Cloud service-account key or credential in browser code. Monitor App Check metrics and enable enforcement for Cloud Firestore before allowing the public application form to submit.
 
 The configuration in `assets/js/firebase/config.js` is the public Web SDK configuration supplied for this project. It contains no Admin SDK credentials. Firebase documents that Firebase API keys are project/app identifiers, not secrets; API restrictions, Security Rules and App Check remain essential.
 
@@ -20,9 +20,9 @@ The `/apply-for-editorial-board/` page writes a validated application document d
 
 Do not deploy the public-create Firestore rule or enable the form until App Check is ready:
 
-1. In Google reCAPTCHA Admin Console, create a reCAPTCHA v3 key for `aegis.siteracademynorge.no`. Register `localhost` as an additional domain only if you plan to test the form locally.
-2. In Firebase Console → **Security → App Check**, register the AEGIS web app using reCAPTCHA v3 and the matching secret. Keep the secret out of GitHub and browser code.
-3. Put the public site key in `APP_CHECK_RECAPTCHA_V3_SITE_KEY` in `assets/js/firebase/config.js`.
+1. In Google Cloud Console → **Security → Fraud Defense** (formerly reCAPTCHA Enterprise), make sure the project picker is set to `aegis-journal-77b8e`. Enable the reCAPTCHA Enterprise API if prompted. Create a **Web** score-based key for `aegis.siteracademynorge.no`. Do not add `localhost` to a production key, and leave **Use checkbox challenge** unselected.
+2. In Firebase Console → **Security → App Check**, register the AEGIS web app with **Fraud Defense / reCAPTCHA Enterprise** and paste the Web site key from step 1 into the **reCAPTCHA Enterprise site key** field. The Firebase App Check registration uses the site key; do not paste a service-account credential here.
+3. Put the same public site key in `APP_CHECK_RECAPTCHA_ENTERPRISE_SITE_KEY` in `assets/js/firebase/config.js`.
 4. Deploy the updated site code with `FIRESTORE_APP_CHECK_ENFORCED = false`. The form will obtain App Check tokens but will remain disabled.
 5. In Firebase Console → **App Check → APIs → Cloud Firestore**, monitor requests, then select **Enforce** after confirming the AEGIS app is sending valid tokens.
 6. Only after Firestore App Check enforcement is enabled, set `FIRESTORE_APP_CHECK_ENFORCED = true` in `assets/js/firebase/config.js` and deploy the Firestore rules and site code.
