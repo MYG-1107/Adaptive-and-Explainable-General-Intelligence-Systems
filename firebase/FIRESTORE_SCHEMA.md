@@ -22,11 +22,19 @@ The default Firestore database in project `aegis-journal-77b8e` has been created
 
 ## Public editorial applications
 
-The public Apply for Editorial Board page writes a single validated document to `editorialApplications` using the Firebase Web SDK. The document contains the ordered applicant fields, the three-to-five publication list, consent confirmations, privacy-notice version, `applicationStatus: received`, source marker and a server timestamp. Firestore Rules allow create only for unauthenticated requests with the exact schema, expected field types and size limits. Only administrators can read the collection; public clients cannot read, update or delete application records.
+The public Apply for Editorial Board page writes a single validated document to `editorialApplications` using the Firebase Web SDK. The document contains the ordered applicant fields, mobile number, separate acknowledgement-letter email address, the three-to-five publication list, consent confirmations, privacy-notice version, `applicationStatus: received`, `acknowledgementEmailStatus: queued`, source marker and a server timestamp. The removed official institutional profile URL is not collected. Firestore Rules allow create only for unauthenticated requests with the exact schema, expected field types and size limits. Only administrators can read the collection; public clients cannot read, update or delete application records.
 
 **App Check must be enforced for Cloud Firestore before the public create rule is deployed and the form is enabled.** The web app uses the reCAPTCHA Enterprise App Check provider (Google Cloud Fraud Defense); its public Web site key is configured in `assets/js/firebase/config.js` and registered in Firebase App Check. The application page is enabled only while the site key is present in code and the Firestore App Check enforcement flag is set to true. The project owner has confirmed that Firestore App Check is enforced. App Check reduces abuse but is not a complete spam-prevention guarantee.
 
-Applications are visible to project administrators in Firebase Console → Firestore Database → `editorialApplications`. Do not use real applicant details for test submissions; use the Firebase Emulator Suite for development tests. The current web dashboard does not yet include an editorial-application review screen, and no automatic email acknowledgement is sent.
+Applications are visible to project administrators in Firebase Console → Firestore Database → `editorialApplications`. Do not use real applicant details for test submissions; use the Firebase Emulator Suite for development tests. A Firestore `onDocumentCreated` function named `sendEditorialApplicationAcknowledgement` sends a formal receipt letter to the separately supplied acknowledgement email using Resend. It marks the record as `sent` after confirmed delivery and uses a Resend idempotency key for safe retries. The function source is prepared but cannot be deployed while the project remains on Spark; until it is deployed on Blaze with the Resend secrets configured, records remain queued and no automatic letter is delivered. The current web dashboard does not yet include an editorial-application review screen.
+
+## Acknowledgement letter delivery
+
+Each submitted record stores `mobileNumber`, `acknowledgementEmail` and `acknowledgementEmailStatus: queued`. The mobile number is for editorial-office contact only; no SMS is sent. The separate acknowledgement email may match the official institutional email or be another address supplied by the applicant.
+
+The trusted Cloud Function `sendEditorialApplicationAcknowledgement` listens for new application documents and sends a formal receipt letter through Resend. It confirms receipt only and explicitly states that it is not an appointment or selection decision. After a successful provider response, the function updates the document to `acknowledgementEmailStatus: sent` and records a server timestamp. The function uses a stable Resend idempotency key to avoid duplicate letters during retries.
+
+This trigger requires Firebase Blaze, a verified Resend sender, and the `AEGIS_RESEND_API_KEY` and `AEGIS_RESEND_FROM` Functions secrets. Until the trigger has been deployed, new application documents stay queued and applicants receive only the on-screen reference confirmation.
 
 ## Role model
 
