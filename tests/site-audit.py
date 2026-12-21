@@ -158,6 +158,14 @@ def main():
     for page in pages:
         relative = page.relative_to(ROOT).as_posix()
         content = page.read_text(encoding="utf-8")
+        # Google Search Console verification files are intentionally plain-text tokens,
+        # not public webpages. Preserve and skip them in page-structure checks.
+        if (
+            page.parent == ROOT
+            and re.fullmatch(r"google[a-f0-9]+\.html", page.name)
+            and content.strip() == f"google-site-verification: {page.name}"
+        ):
+            continue
         parser = PageParser()
         parser.feed(content)
         parser.close()
