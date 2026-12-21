@@ -320,6 +320,26 @@ def main():
                 if f'href="{href}"' not in footer and f"href='{href}'" not in footer:
                     failures.append(f"{relative}: shared footer is missing essential link {href}")
 
+    homepage = ROOT / "index.html"
+    if homepage.is_file():
+        homepage_content = homepage.read_text(encoding="utf-8")
+        for topic in ("explainable-ai", "ai-cybersecurity", "ai-healthcare", "intelligent-systems"):
+            if f'data-hero-topic="{topic}"' not in homepage_content:
+                failures.append(f"index.html: missing homepage hero image topic {topic}")
+        if "/assets/js/home-hero-images.js" not in homepage_content:
+            failures.append("index.html: missing homepage hero image loader")
+    hero_script_path = ROOT / "assets/js/home-hero-images.js"
+    if not hero_script_path.is_file():
+        failures.append("assets/js/home-hero-images.js: homepage image loader is missing")
+    else:
+        hero_script = hero_script_path.read_text(encoding="utf-8")
+        for marker in ("commons.wikimedia.org/w/api.php", "LicenseShortName", "aegisImageCreditsV1", "origin"):
+            if marker not in hero_script:
+                failures.append(f"assets/js/home-hero-images.js: missing free-image or licensing marker {marker}")
+    hero_styles = (ROOT / "assets/css/style.css").read_text(encoding="utf-8")
+    if "aegisHeroImageFlow" not in hero_styles:
+        failures.append("assets/css/style.css: homepage hero image sequence animation is missing")
+
     site_script = (ROOT / "assets/js/site.js").read_text(encoding="utf-8")
     for href in ("/privacy/", "/terms/", "/accessibility/", "/publication-ethics/", "/open-access/", "/image-credits/", "/contact/"):
         if href not in site_script:
