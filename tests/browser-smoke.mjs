@@ -48,7 +48,25 @@ async function stubExternalServices(context) {
   await context.route("https://commons.wikimedia.org/**", (route) => route.fulfill({
     status: 200,
     contentType: "application/json",
-    body: JSON.stringify({ query: { pages: [] } })
+    body: JSON.stringify({
+      query: {
+        pages: {
+          "1": {
+            title: "File:AEGIS-test-research-image.jpg",
+            imageinfo: [{
+              thumburl: "https://upload.wikimedia.org/wikipedia/commons/mock-aegis-image.jpg",
+              url: "https://upload.wikimedia.org/wikipedia/commons/mock-aegis-image.jpg",
+              descriptionurl: "https://commons.wikimedia.org/wiki/File:AEGIS-test-research-image.jpg",
+              extmetadata: {
+                Artist: { value: "AEGIS browser test fixture" },
+                LicenseShortName: { value: "CC BY-SA 4.0" },
+                LicenseUrl: { value: "https://creativecommons.org/licenses/by-sa/4.0/" }
+              }
+            }]
+          }
+        }
+      }
+    })
   }));
   await context.route(/^https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2\/\+esm(?:\?.*)?$/, (route) => route.fulfill({
     status: 200,
@@ -138,6 +156,11 @@ async function run() {
             toggleDisplay: toggle ? getComputedStyle(toggle).display : "missing",
             essentialLinks,
             essentialNavVisible: !!essentialNav && getComputedStyle(essentialNav).display !== "none",
+            essentialNavCentered: !!essentialNav && essentialNav.classList.contains("container") &&
+              essentialNav.getBoundingClientRect().left > 0 &&
+              essentialNav.getBoundingClientRect().right <= window.innerWidth + 1,
+            footerColour: footer ? getComputedStyle(footer).backgroundColor : "missing",
+            identityCopyStructured: !!footer?.querySelector(".footer-identity-copy"),
             hiddenColumns,
             hasPrivacy: essentialLinks.includes("/privacy/"),
             hasTerms: essentialLinks.includes("/terms/"),
@@ -159,6 +182,9 @@ async function run() {
           }
           if (!journalChrome.portalLinksHidden) failures.push(`${viewport.label} ${route}: public editorial portal links are not hidden`);
           if (!journalChrome.essentialNavVisible) failures.push(`${viewport.label} ${route}: essential footer navigation is not visible`);
+          if (!journalChrome.essentialNavCentered) failures.push(`${viewport.label} ${route}: essential footer links are not contained in the centred layout`);
+          if (!journalChrome.identityCopyStructured) failures.push(`${viewport.label} ${route}: publisher identity details are not grouped`);
+          if (journalChrome.footerColour !== "rgb(16, 46, 73)") failures.push(`${viewport.label} ${route}: journal footer is not using the refreshed navy colour`);
           if (!journalChrome.hiddenColumns) failures.push(`${viewport.label} ${route}: non-essential footer columns are still visible`);
           if (journalChrome.essentialLinks.length !== 7) failures.push(`${viewport.label} ${route}: expected seven essential footer links, found ${journalChrome.essentialLinks.length}`);
           for (const [label, present] of [
@@ -182,6 +208,25 @@ async function run() {
             failures.push(`${viewport.label} ${route}: responsive navigation should be collapsed behind its menu toggle`);
           }
         }
+        if (route === "/") {
+          await page.locator(".home-hero-slide.is-ready").nth(3).waitFor({ state: "attached", timeout: 6000 }).catch(() => {});
+          const heroSlides = await page.evaluate(() => {
+            const slides = [...document.querySelectorAll(".home-hero-slide")];
+            return {
+              count: slides.length,
+              ready: slides.filter(slide => slide.classList.contains("is-ready")).length,
+              topics: slides.map(slide => slide.dataset.heroTopic),
+              animation: slides[0] ? getComputedStyle(slides[0]).animationName : "missing"
+            };
+          });
+          if (heroSlides.count !== 4) failures.push(viewport.label + " homepage: expected four hero image slides, found " + heroSlides.count);
+          if (heroSlides.ready !== 4) failures.push(viewport.label + " homepage: expected all four Commons images to load, found " + heroSlides.ready);
+          if (JSON.stringify(heroSlides.topics) !== JSON.stringify(["explainable-ai", "ai-cybersecurity", "ai-healthcare", "intelligent-systems"])) {
+            failures.push(viewport.label + " homepage: hero image topics are missing or out of order");
+          }
+          if (heroSlides.animation !== "aegisHeroImageFlow") failures.push(viewport.label + " homepage: hero images are not animated in sequence");
+        }
+
         if (route.startsWith("/first-symposium-2027/")) {
           const eventFooter = await page.evaluate(() => {
             const footer = document.querySelector(".s-footer");
@@ -190,10 +235,15 @@ async function run() {
             return {
               visible: !!legalNav && getComputedStyle(legalNav).display !== "none",
               links: [...(legalNav?.querySelectorAll("a[href]") || [])].map((link) => link.getAttribute("href")),
+              centred: !!legalNav && legalNav.getBoundingClientRect().left > 0 &&
+                legalNav.getBoundingClientRect().right <= window.innerWidth + 1,
+              footerColour: footer ? getComputedStyle(footer).backgroundColor : "missing",
               oldGridHidden: !!footerGrid && getComputedStyle(footerGrid).display === "none"
             };
           });
           if (!eventFooter.visible) failures.push(`${viewport.label} ${route}: compact symposium footer navigation is not visible`);
+          if (!eventFooter.centred) failures.push(`${viewport.label} ${route}: symposium footer links are not centred within the content width`);
+          if (eventFooter.footerColour !== "rgb(16, 46, 73)") failures.push(`${viewport.label} ${route}: symposium footer is not using the refreshed navy colour`);
           if (!eventFooter.oldGridHidden) failures.push(`${viewport.label} ${route}: large symposium footer link grid is still visible`);
           if (eventFooter.links.length !== 8) failures.push(`${viewport.label} ${route}: expected eight essential symposium footer links, found ${eventFooter.links.length}`);
         }
