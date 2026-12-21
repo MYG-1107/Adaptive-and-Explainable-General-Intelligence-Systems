@@ -809,3 +809,28 @@ button,input,select,textarea{font:inherit}
   html{scroll-behavior:auto}
   *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Symposium page shell: prevent the dedicated event footer from collapsing
+   or being clipped on short pages and mobile layouts. */
+@media screen {
+  html, body { min-height: 100%; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  body > main {
+    flex: 1 0 auto;
+    min-width: 0;
+  }
+  body > .s-footer {
+    display: block !important;
+    flex: 0 0 auto;
+    position: relative;
+    visibility: visible;
+    opacity: 1;
+    width: 100%;
+  }
+}
