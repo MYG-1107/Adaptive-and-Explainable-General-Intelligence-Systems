@@ -84,7 +84,8 @@ service cloud.firestore {
           "fullName", "academicDesignation", "institution", "country",
           "orcidProfile", "googleScholarProfile",
           "recentPublications", "researchSpecialisation", "editorialExperience",
-          "otherEditorialMemberships", "institutionalEmail", "invitationStatus",
+          "otherEditorialMemberships", "institutionalEmail", "mobileNumber",
+          "acknowledgementEmail", "acknowledgementEmailStatus", "invitationStatus",
           "invitationResponse", "confidentialityConfirmed", "accuracyConfirmed",
           "availabilityConfirmed", "privacyAcknowledged", "privacyNoticeVersion",
           "applicationStatus", "source", "submittedAt"
