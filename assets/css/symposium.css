@@ -1006,3 +1006,22 @@ button,input,select,textarea{font:inherit}
 .s-footer .s-footer-legal a:hover{
   color:#2F827A!important;
 }
+
+
+/* Enlarge symposium header and footer wordmarks to match the AEGIS journal identity. */
+.s-head-inner{min-height:98px}
+.s-brand img{width:220px;max-width:30vw;max-height:78px}
+.s-footer-identity img{width:225px;max-width:40vw;max-height:76px}
+@media(max-width:960px){
+  .s-head-inner{min-height:88px}
+  .s-brand img{width:190px;max-width:35vw;max-height:68px}
+}
+@media(max-width:760px){
+  .s-head-inner{min-height:80px}
+  .s-brand img{width:155px;max-width:42vw;max-height:58px}
+  .s-footer-identity img{width:155px;max-width:42vw;max-height:54px}
+}
+@media(max-width:460px){
+  .s-brand img{width:145px;max-width:43vw;max-height:54px}
+  .s-footer-identity img{width:140px;max-width:42vw;max-height:50px}
+}
