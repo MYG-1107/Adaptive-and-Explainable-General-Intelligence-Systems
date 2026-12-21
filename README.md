@@ -25,7 +25,7 @@ The publisher has confirmed the following information for the public journal web
 - DOI registration: not yet established
 - APC / submission-fee policy: under consideration; do not advertise a fee or claim that publication is free until the publisher approves and publishes the policy
 - Editorial Board: recruitment and appointments are in progress
-- Firebase project: `aegis-journal-77b8e` created; the default Firestore database exists in `eur3`. Firestore rules and indexes have been deployed. The public Editorial Board application form is being connected to a create-only Firestore collection protected by App Check. The author/reviewer/admin portal remains in migration. The project is currently on Spark, so Cloud Storage and Cloud Functions cannot be deployed until billing is upgraded to Blaze.
+- Firebase project: `aegis-journal-77b8e` created; the default Firestore database exists in `eur3`. Firestore rules and indexes have been deployed. The public Editorial Board application form writes to a create-only Firestore collection protected by App Check. It now collects a mobile number and a separate acknowledgement-letter email address; the acknowledgement email trigger is prepared but waits for Blaze and Resend configuration. The author/reviewer/admin portal remains in migration. The project is currently on Spark, so Cloud Storage and Cloud Functions cannot be deployed until billing is upgraded to Blaze.
 
 The public Contact page is available at `/contact/`. Editorial leadership and board appointments are being recruited; only verified and accepted appointments may be published with the individual's consent. Do not invent an ISSN, DOI prefix, fee waiver, publication history, index listing, or board appointment.
 
