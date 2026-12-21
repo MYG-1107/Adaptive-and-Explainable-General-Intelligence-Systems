@@ -3625,7 +3625,7 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
 .editorial-application-form .field-check label{font-size:12px;font-weight:500;line-height:1.6}
 .editorial-application-form .field-check input{width:18px;min-height:18px;flex:0 0 auto;margin:2px 0 0;accent-color:var(--interaction)}
 .editorial-application-form .form-note{font-size:12px;line-height:1.65}
-.editorial-msforms-note{margin:24px 0;padding:20px 22px;border:1px dashed #A9BAC9;background:var(--surface-alt)}
+.editorial-msforms-note{margin:24px 0;padding:20px 22px;border:1px dashed #C9D6E1;background:var(--surface-alt)}
 .editorial-msforms-note h2{margin:0 0 7px;font-size:18px}
 .editorial-msforms-note p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
 @media(max-width:700px){.editorial-role-grid{grid-template-columns:1fr}.editorial-role-card{padding:17px 16px}.editorial-form-grid{grid-template-columns:1fr;gap:13px}.editorial-form-grid .field-wide{grid-column:auto}.editorial-application-form{padding:17px}.editorial-role-head h3{font-size:15px}}
