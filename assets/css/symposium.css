@@ -319,7 +319,7 @@ img.s-image-unavailable{display:none}
 }
 
 
-/* IS-AEGIS readable-first design system — aligned with the AEGIS journal. */
+/* International Mega Symposium 2027 readable-first design system — aligned with the AEGIS journal. */
 :root{
   color-scheme:light;
   --paper:#F7F9FC;
@@ -521,7 +521,7 @@ a:hover{color:var(--clay)}
 .s-section-dark .s-keynote-card p{color:var(--muted)}
 
 
-/* Larger IS-AEGIS header and footer wordmarks on desktop. */
+/* Larger International Mega Symposium 2027 header and footer wordmarks on desktop. */
 @media(min-width:1101px){
   .s-head-inner{min-height:94px}
   .s-brand img{width:220px;max-width:27vw;max-height:74px}
@@ -530,7 +530,7 @@ a:hover{color:var(--clay)}
 
 
 /* ==========================================================================
-   IS-AEGIS public-information design system aligned with the AEGIS journal.
+   International Mega Symposium 2027 public-information design system aligned with the AEGIS journal.
    Shared NAV/UDI-inspired structure: quiet surfaces, clear wayfinding, usable
    event information and accessible controls. Existing event image API remains.
    ========================================================================== */
