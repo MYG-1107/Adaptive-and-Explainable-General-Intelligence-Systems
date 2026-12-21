@@ -555,6 +555,14 @@ def main():
     if not (ROOT / "404.html").is_file():
         failures.append("404.html: missing custom not-found page")
 
+    # Both public-facing footers must use white backgrounds and dark readable text.
+    journal_footer_css = (ROOT / "assets/css/style.css").read_text(encoding="utf-8")
+    symposium_footer_css = (ROOT / "assets/css/symposium.css").read_text(encoding="utf-8")
+    if ".site-footer{\n  background:#FFFFFF!important;" not in journal_footer_css:
+        failures.append("Journal footer must use a white background.")
+    if ".s-footer{\n  background:#FFFFFF!important;" not in symposium_footer_css:
+        failures.append("Symposium footer must use a white background.")
+
     if failures:
         print(f"Static site audit failed with {len(failures)} issue(s):")
         for item in failures:
