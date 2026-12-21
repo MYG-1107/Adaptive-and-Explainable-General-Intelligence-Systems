@@ -3499,11 +3499,11 @@ a[href^="/portal/"], .nav-portal{display:none!important}
 
 
 /* Folder 27 contrast correction: light typography on photo-led home hero. */
-.home-hero .home-hero-copy .eyebrow,.home-hero .eyebrow{color:#BDEFE5!important}
+.home-hero .home-hero-copy .eyebrow,.home-hero .eyebrow{color:#D9EEEA!important}
 .home-hero .home-hero-copy h1{color:#fff!important}
-.home-hero .home-hero-copy h1 em{color:#A7E8DB!important;font-style:italic;font-weight:500}
-.home-hero .home-hero-copy .hero-lead{color:#F2F7FA!important}
-.home-hero .home-hero-copy .microcopy{color:#D6E5EE!important}
+.home-hero .home-hero-copy h1 em{color:#A1E4D8!important;font-style:italic;font-weight:500}
+.home-hero .home-hero-copy .hero-lead{color:#F4F7FB!important}
+.home-hero .home-hero-copy .microcopy{color:#D5E0E9!important}
 .home-hero .button-secondary{color:#fff!important;border-color:rgba(255,255,255,.75)!important;background:rgba(7,26,40,.42)!important}
 .home-hero .button-secondary:hover{color:#fff!important;background:rgba(255,255,255,.14)!important}
 .home-hero .home-identity-panel{
@@ -3513,14 +3513,14 @@ a[href^="/portal/"], .nav-portal{display:none!important}
   backdrop-filter:blur(12px);
   color:#fff!important;
 }
-.home-hero .home-identity-panel .identity-mark{color:#A9E8DC!important}
-.home-hero .home-identity-panel .panel-kicker{color:#BDEFE5!important}
+.home-hero .home-identity-panel .identity-mark{color:#A1E4D8!important}
+.home-hero .home-identity-panel .panel-kicker{color:#D9EEEA!important}
 .home-hero .home-identity-panel h2{color:#fff!important}
-.home-hero .home-identity-panel .identity-full-name{color:#E6F0F5!important}
-.home-hero .home-identity-panel .identity-facts dt{color:#C4D6E1!important}
+.home-hero .home-identity-panel .identity-full-name{color:#E6EFF5!important}
+.home-hero .home-identity-panel .identity-facts dt{color:#C3D0DC!important}
 .home-hero .home-identity-panel .identity-facts dd{color:#fff!important}
 .home-hero .home-identity-panel .identity-rule{background:rgba(255,255,255,.26)!important}
-.home-hero .home-identity-panel .identity-link{color:#BDEFE5!important;border-color:rgba(255,255,255,.24)!important}
+.home-hero .home-identity-panel .identity-link{color:#D9EEEA!important;border-color:rgba(255,255,255,.24)!important}
 .home-hero .home-identity-panel .identity-link:hover{color:#fff!important}
 
 /* Journal banner images are painted directly on the section by site.js. */
@@ -3533,9 +3533,9 @@ main .page-hero{
 }
 main .page-hero:before{display:none!important;content:none!important}
 main .page-hero>.container{position:relative;z-index:1}
-main .page-hero .eyebrow{color:#BDEFE5!important}
+main .page-hero .eyebrow{color:#D9EEEA!important}
 main .page-hero h1{color:#fff!important;text-shadow:0 2px 16px rgba(0,0,0,.34)!important}
-main .page-hero .hero-lead{color:#F2F7FA!important;text-shadow:0 1px 12px rgba(0,0,0,.32)!important}
+main .page-hero .hero-lead{color:#F4F7FB!important;text-shadow:0 1px 12px rgba(0,0,0,.32)!important}
 main .page-hero .button-secondary{color:#fff!important;border-color:rgba(255,255,255,.82)!important;background:rgba(5,24,38,.56)!important}
 main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!important;color:#fff!important}
 @media(max-width:640px){
