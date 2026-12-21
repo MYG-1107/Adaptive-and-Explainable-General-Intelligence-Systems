@@ -48,25 +48,7 @@ async function stubExternalServices(context) {
   await context.route("https://commons.wikimedia.org/**", (route) => route.fulfill({
     status: 200,
     contentType: "application/json",
-    body: JSON.stringify({
-      query: {
-        pages: {
-          "1": {
-            title: "File:AEGIS-test-research-image.jpg",
-            imageinfo: [{
-              thumburl: "https://upload.wikimedia.org/wikipedia/commons/mock-aegis-image.jpg",
-              url: "https://upload.wikimedia.org/wikipedia/commons/mock-aegis-image.jpg",
-              descriptionurl: "https://commons.wikimedia.org/wiki/File:AEGIS-test-research-image.jpg",
-              extmetadata: {
-                Artist: { value: "AEGIS browser test fixture" },
-                LicenseShortName: { value: "CC BY-SA 4.0" },
-                LicenseUrl: { value: "https://creativecommons.org/licenses/by-sa/4.0/" }
-              }
-            }]
-          }
-        }
-      }
-    })
+    body: JSON.stringify({ query: { pages: [] } })
   }));
   await context.route(/^https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2\/\+esm(?:\?.*)?$/, (route) => route.fulfill({
     status: 200,
@@ -209,20 +191,25 @@ async function run() {
           }
         }
         if (route === "/") {
-          await page.locator(".home-hero-slide.is-ready").nth(3).waitFor({ state: "attached", timeout: 6000 }).catch(() => {});
           const heroSlides = await page.evaluate(() => {
             const slides = [...document.querySelectorAll(".home-hero-slide")];
             return {
               count: slides.length,
-              ready: slides.filter(slide => slide.classList.contains("is-ready")).length,
               topics: slides.map(slide => slide.dataset.heroTopic),
+              backgrounds: slides.map(slide => getComputedStyle(slide).backgroundImage),
               animation: slides[0] ? getComputedStyle(slides[0]).animationName : "missing"
             };
           });
+          const expectedTopics = ["explainable-ai", "ai-cybersecurity", "ai-healthcare", "intelligent-systems"];
+          const expectedImages = ["hero-explainable-ai.webp", "hero-ai-cybersecurity.webp", "hero-ai-healthcare.webp", "hero-intelligent-systems.webp"];
           if (heroSlides.count !== 4) failures.push(viewport.label + " homepage: expected four hero image slides, found " + heroSlides.count);
-          if (heroSlides.ready !== 4) failures.push(viewport.label + " homepage: expected all four Commons images to load, found " + heroSlides.ready);
-          if (JSON.stringify(heroSlides.topics) !== JSON.stringify(["explainable-ai", "ai-cybersecurity", "ai-healthcare", "intelligent-systems"])) {
+          if (JSON.stringify(heroSlides.topics) !== JSON.stringify(expectedTopics)) {
             failures.push(viewport.label + " homepage: hero image topics are missing or out of order");
+          }
+          for (const image of expectedImages) {
+            if (!heroSlides.backgrounds.some(background => background.includes(image))) {
+              failures.push(viewport.label + " homepage: missing local hero background " + image);
+            }
           }
           if (heroSlides.animation !== "aegisHeroImageFlow") failures.push(viewport.label + " homepage: hero images are not animated in sequence");
         }
