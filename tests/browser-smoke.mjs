@@ -167,7 +167,7 @@ async function run() {
           await page.waitForFunction(() => document.querySelector("#editorial-application-status")?.textContent.includes("received successfully"));
           const successMessage = await page.locator("#editorial-application-status").innerText();
           if (!successMessage.includes("Thank you for your interest in contributing to AEGIS")) failures.push(`${viewport.label}: application success message is not the expected friendly confirmation`);
-          if (/reference number|test\\.acknowledgement@example\\.edu|automatic email delivery/i.test(successMessage)) failures.push(`${viewport.label}: application confirmation exposes internal reference, email address, or email delivery status`);
+          if (successMessage.toLowerCase().includes("reference number") || successMessage.includes("test.acknowledgement@example.edu") || successMessage.toLowerCase().includes("automatic email delivery")) failures.push(`${viewport.label}: application confirmation exposes internal reference, email address, or email delivery status`);
           if (!await page.locator("#editorial-application-status").evaluate((node) => node.classList.contains("success"))) failures.push(`${viewport.label}: successful application confirmation is not styled as a success alert`);
           const storedApplication = await page.evaluate(() => window.__firebaseTest?.writes?.[0] || null);
           if (storedApplication?.path !== "editorialApplications") failures.push(`${viewport.label}: sample application was not written to the editorialApplications collection`);
