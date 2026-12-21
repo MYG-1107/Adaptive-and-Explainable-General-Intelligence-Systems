@@ -97,7 +97,7 @@ async function run() {
         }
         if (route === "/editorial-board/" || route === "/contact/") {
           const visibleText = await page.locator("main").innerText();
-          if (/Dr\\.\\s*Saju\\s+Mohanan/i.test(visibleText)) failures.push(`${viewport.label} ${route}: former named Editor-in-Chief attribution must not appear`);
+          if (/Dr\.\s*Saju\s+Mohanan/i.test(visibleText)) failures.push(`${viewport.label} ${route}: former named Editor-in-Chief attribution must not appear`);
         }
         if (route === "/editorial-board/" && await page.locator('a[href="/apply-for-editorial-board/"]').count() === 0) failures.push(`${viewport.label}: Editorial Board page is missing the application link`);
         if (route.startsWith("/first-symposium-2027/") && !title.includes("International Mega Symposium 2027")) failures.push(`${viewport.label} ${route}: symposium title is not rebranded`);
