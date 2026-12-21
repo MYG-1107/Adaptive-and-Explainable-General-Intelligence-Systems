@@ -56,12 +56,18 @@ async function stubExternalServices(context) {
     headers: { "access-control-allow-origin": "*" },
     body: "export function createClient(){throw new Error('Supabase should not initialise when placeholder settings are used');}"
   }));
+  await context.route("**/assets/js/firebase/config.js", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/javascript",
+    headers: { "access-control-allow-origin": "*" },
+    body: "export const firebaseAppCheck = {}; export const firebaseStorage = {}; export const firestore = {}; export const isFirebaseConfigured = true; export const FIRESTORE_APP_CHECK_ENFORCED = true; export const FIREBASE_STORAGE_APP_CHECK_ENFORCED = true; export const FIREBASE_STORAGE_REQUIRES_BLAZE = false;"
+  }));
   const firebaseModuleStubs = {
     "firebase-app.js": "export function initializeApp(config){return {options:config};} export function getApps(){return [];}",
     "firebase-auth.js": "export function getAuth(){return {};}",
-    "firebase-firestore.js": "export function getFirestore(){return {};} export async function addDoc(reference,data){window.__firebaseTest ||= {writes:[]}; window.__firebaseTest.writes.push({path:reference.path,data}); return {id:'smoke-application-id'};} export function collection(_db,path){return {path};} export function serverTimestamp(){return {__serverTimestamp:true};}",
+    "firebase-firestore.js": "export function getFirestore(){return {};} export function doc(){return {id:'smoke-application-id'};} export async function setDoc(reference,data){window.__firebaseTest ||= {writes:[],uploads:[]}; window.__firebaseTest.writes.push({path:'editorialApplications',id:reference.id,data});} export function collection(_db,path){return {path};} export function serverTimestamp(){return {__serverTimestamp:true};}",
     "firebase-functions.js": "export function getFunctions(){return {};}",
-    "firebase-storage.js": "export function getStorage(){return {};}",
+    "firebase-storage.js": "export function getStorage(){return {};} export function ref(_storage,path){return {fullPath:path};} export async function uploadBytes(reference,file,metadata){window.__firebaseTest ||= {writes:[],uploads:[]}; window.__firebaseTest.uploads.push({path:reference.fullPath,name:file.name,type:metadata.contentType,size:file.size}); return {};}",
     "firebase-app-check.js": "export class ReCaptchaEnterpriseProvider{constructor(siteKey){this.siteKey=siteKey;}} export function initializeAppCheck(){return {};} export async function getToken(){window.__firebaseTest ||= {writes:[]}; window.__firebaseTest.tokenRequests=(window.__firebaseTest.tokenRequests||0)+1; return {token:'smoke-token'};}"
   };
   await context.route(/^https:\/\/www\.gstatic\.com\/firebasejs\/13\.5\.1\/[^?]+\.js$/, (route) => {
@@ -116,7 +122,7 @@ async function run() {
             "app-publication-4", "app-publication-5", "app-research-specialisation",
             "app-editorial-experience", "app-board-memberships",
             "app-institutional-email", "app-mobile-number", "app-acknowledgement-email",
-            "app-invitation-status", "app-invitation-response"
+            "app-invitation-status", "app-invitation-response", "app-acknowledgement-document"
           ];
           const actualFieldOrder = await page.locator("#editorial-application-form .editorial-form-grid > .field").evaluateAll((fields) =>
             fields.map((field) => field.querySelector("input,select,textarea")?.id)
@@ -128,6 +134,9 @@ async function run() {
           if (await page.locator("#app-publication-5").evaluate((field) => field.required)) failures.push(`${viewport.label}: publication five must be optional`);
           if (!await page.locator("#editorial-application-submit").isEnabled()) failures.push(`${viewport.label}: Firebase application form should be enabled after App Check enforcement`);
           if (!(await page.locator("#editorial-application-status").innerText()).includes("Please complete the required fields and declarations")) failures.push(`${viewport.label}: application page must show applicant-facing submission guidance`);
+          if (!await page.locator("#app-acknowledgement-upload-field").isHidden()) failures.push(`${viewport.label}: appointment acknowledgement upload must be hidden until formal acceptance is selected`);
+          if (await page.locator("#app-acknowledgement-document").isEnabled()) failures.push(`${viewport.label}: appointment acknowledgement upload must initially be disabled`);
+          if (await page.locator('a[download="AEGIS-Editorial-Board-Member-Acknowledgement.docx"]').count() !== 1) failures.push(`${viewport.label}: acknowledgement DOCX download is missing`);
           if (await page.locator('script[type="module"][src="/assets/js/editorial-application.js"]').count() !== 1) failures.push(`${viewport.label}: Firebase application module is not loaded exactly once`);
 
           const sampleValues = {
@@ -155,7 +164,11 @@ async function run() {
           }
           await page.locator("#editorial-application-submit").click();
           await page.locator("#editorial-application-status").waitFor({ state: "visible" });
-          await page.waitForFunction(() => document.querySelector("#editorial-application-status")?.textContent.includes("reference number"));
+          await page.waitForFunction(() => document.querySelector("#editorial-application-status")?.textContent.includes("received successfully"));
+          const successMessage = await page.locator("#editorial-application-status").innerText();
+          if (!successMessage.includes("Thank you for your interest in contributing to AEGIS")) failures.push(`${viewport.label}: application success message is not the expected friendly confirmation`);
+          if (/reference number|test\\.acknowledgement@example\\.edu|automatic email delivery/i.test(successMessage)) failures.push(`${viewport.label}: application confirmation exposes internal reference, email address, or email delivery status`);
+          if (!await page.locator("#editorial-application-status").evaluate((node) => node.classList.contains("success"))) failures.push(`${viewport.label}: successful application confirmation is not styled as a success alert`);
           const storedApplication = await page.evaluate(() => window.__firebaseTest?.writes?.[0] || null);
           if (storedApplication?.path !== "editorialApplications") failures.push(`${viewport.label}: sample application was not written to the editorialApplications collection`);
           if (storedApplication?.data?.recentPublications?.length !== 3) failures.push(`${viewport.label}: sample application did not preserve the three required publications`);
@@ -163,6 +176,48 @@ async function run() {
           if (storedApplication?.data?.acknowledgementEmail !== "test.acknowledgement@example.edu") failures.push(`${viewport.label}: acknowledgement email recipient was not saved`);
           if (storedApplication?.data?.acknowledgementEmailStatus !== "queued") failures.push(`${viewport.label}: acknowledgement email was not queued for delivery`);
           if ("institutionalProfile" in (storedApplication?.data || {})) failures.push(`${viewport.label}: removed institutional profile field was still saved`);
+          if (storedApplication?.data?.acknowledgementDocumentStatus !== "not_required") failures.push(`${viewport.label}: self-initiated application should not require an appointment acknowledgement document`);
+
+          const acceptedValues = {
+            "#app-full-name": "Invited Test Applicant",
+            "#app-designation": "Associate Professor",
+            "#app-institution": "Example University",
+            "#app-country": "Norway",
+            "#app-publication-1": "Explainable adaptive learning systems in practice, 2026, Example Journal.",
+            "#app-publication-2": "Auditing trustworthy agentic artificial intelligence, 2025, Example Conference.",
+            "#app-publication-3": "Human-centred evaluation of interpretable machine learning, 2025, Example Journal.",
+            "#app-research-specialisation": "Explainable artificial intelligence, adaptive learning, trustworthy intelligent agents and evaluation.",
+            "#app-editorial-experience": "Reviewer for two peer-reviewed AI research journals.",
+            "#app-institutional-email": "invited.applicant@example.edu",
+            "#app-mobile-number": "+47 9876543210",
+            "#app-acknowledgement-email": "invited.acknowledgement@example.edu",
+            "#app-invitation-response": "I have accepted the formal AEGIS Editorial Board Member appointment."
+          };
+          for (const [selector, sampleValue] of Object.entries(acceptedValues)) {
+            await page.locator(selector).fill(sampleValue);
+          }
+          await page.locator("#app-invitation-status").selectOption({ label: "Formal invitation received — accepted" });
+          if (await page.locator("#app-acknowledgement-upload-field").isHidden()) failures.push(`${viewport.label}: accepted formal invitation must reveal the acknowledgement upload field`);
+          if (!await page.locator("#app-acknowledgement-document").isEnabled()) failures.push(`${viewport.label}: acknowledgement upload should be enabled when Storage is configured`);
+          if (!await page.locator("#app-acknowledgement-document").evaluate((input) => input.required)) failures.push(`${viewport.label}: signed acknowledgement upload must be required for accepted appointments`);
+          await page.locator("#app-acknowledgement-document").setInputFiles({
+            name: "signed-acknowledgement.docx",
+            mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            buffer: Buffer.from("smoke-test-docx")
+          });
+          for (const checkbox of ["#app-confidentiality", "#app-accuracy", "#app-availability", "#app-privacy"]) {
+            await page.locator(checkbox).check();
+          }
+          await page.locator("#editorial-application-submit").click();
+          await page.waitForFunction(() => document.querySelector("#editorial-application-status")?.textContent.includes("received successfully"));
+          const invitedApplication = await page.evaluate(() => window.__firebaseTest?.writes?.[1] || null);
+          const uploadedDocument = await page.evaluate(() => window.__firebaseTest?.uploads?.[0] || null);
+          if (uploadedDocument?.name !== "signed-acknowledgement.docx") failures.push(`${viewport.label}: signed acknowledgement document was not uploaded`);
+          if (!uploadedDocument?.path?.startsWith("editorialApplications/") || !uploadedDocument.path.endsWith("/acknowledgement.docx")) failures.push(`${viewport.label}: acknowledgement file is not stored in the private application path`);
+          if (invitedApplication?.data?.acknowledgementDocumentStatus !== "uploaded") failures.push(`${viewport.label}: Firestore application does not mark the signed acknowledgement as uploaded`);
+          if (invitedApplication?.data?.acknowledgementDocumentContentType !== "application/vnd.openxmlformats-officedocument.wordprocessingml.document") failures.push(`${viewport.label}: uploaded acknowledgement content type was not recorded`);
+          if (invitedApplication?.data?.acknowledgementDocumentPath !== uploadedDocument?.path) failures.push(`${viewport.label}: Firestore upload path does not match the private Storage path`);
+
           const appCheckTokenRequests = await page.evaluate(() => window.__firebaseTest?.tokenRequests || 0);
           if (!appCheckTokenRequests) failures.push(`${viewport.label}: App Check token was not requested before writing the application`);
         }
