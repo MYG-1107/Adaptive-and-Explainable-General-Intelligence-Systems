@@ -872,3 +872,32 @@ button,input,select,textarea{font:inherit}
   .s-footer-legal a{font-size:10px}
   .s-footer-bottom{flex-wrap:wrap;gap:6px 12px}
 }
+
+
+/* Unified AEGIS event footer: navy instead of burgundy, with a clearly centred link row. */
+.s-footer{padding:30px 0 15px!important;border-top:4px solid #2F827A!important;background:#102E49!important;color:#fff!important}
+.s-footer-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 30px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.18)}
+.s-footer-identity{display:flex;align-items:center;gap:14px;min-width:0}
+.s-footer-identity img{width:168px;max-width:34vw;max-height:56px;padding:7px 10px;border:0;border-radius:6px;background:#fff;object-fit:contain}
+.s-footer-identity strong{color:#fff;font-size:15px;line-height:1.35}
+.s-footer-identity span{max-width:380px;margin-top:4px;color:#D5E0E9;font-size:11px;line-height:1.45}
+.s-footer-top p{margin:0;color:#D5E0E9;font-size:12px;line-height:1.5}
+.s-footer-top p a{color:#A9E1D8;font-size:12px;font-weight:700;text-decoration:none}
+.s-footer-top p a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.s-footer-grid{display:none!important}
+.s-footer-legal{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;width:min(calc(100% - 40px),var(--max));margin:0 auto;padding:16px 0 14px;border-bottom:1px solid rgba(255,255,255,.18);box-sizing:border-box}
+.s-footer-legal a{display:inline-flex;margin:0;color:#D5E0E9;font-size:12px;line-height:1.5;text-decoration:none}
+.s-footer-legal a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.s-footer-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px;padding-top:13px;border-top:0;color:#B8C9D8;font-size:11px}
+@media(max-width:760px){
+  .s-footer{padding:23px 0 13px!important}
+  .s-footer-top{align-items:flex-start;flex-direction:column;gap:10px;padding-bottom:14px}
+  .s-footer-identity{width:100%;gap:10px}
+  .s-footer-identity img{width:125px;max-width:38vw;max-height:44px;padding:5px 7px}
+  .s-footer-identity strong{font-size:13px}
+  .s-footer-identity span{font-size:10px}
+  .s-footer-top p{font-size:11px}
+  .s-footer-legal{gap:8px 16px;width:calc(100% - 34px);padding:13px 0}
+  .s-footer-legal a{font-size:11px}
+  .s-footer-bottom{justify-content:flex-start;flex-direction:row;font-size:10px}
+}
