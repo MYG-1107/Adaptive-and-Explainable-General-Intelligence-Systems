@@ -132,7 +132,8 @@ document.addEventListener("DOMContentLoaded",()=>{
       link.textContent=label;
       legalNav.append(link);
     }
-  }  if(pageHero&&visualQueries[pageVisual])pageHero.dataset.commonsBackground=visualQueries[pageVisual];
+  }
+  if(pageHero&&visualQueries[pageVisual])pageHero.dataset.commonsBackground=visualQueries[pageVisual];
   (async()=>{
     for(const element of document.querySelectorAll("[data-commons-background]"))await applyBackground(element,element.dataset.commonsBackground);
     for(const img of document.querySelectorAll("img[data-commons-query]"))await applyImage(img);
