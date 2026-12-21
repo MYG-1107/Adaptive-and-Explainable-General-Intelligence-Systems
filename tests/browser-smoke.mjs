@@ -183,7 +183,7 @@ async function run() {
           if (storedApplication?.data?.mobileNumber !== "+47 9876543210") failures.push(`${viewport.label}: sample mobile number was not saved`);
           if (storedApplication?.data?.acknowledgementEmail !== "test.acknowledgement@example.edu") failures.push(`${viewport.label}: acknowledgement email recipient was not saved`);
           if (storedApplication?.data?.acknowledgementEmailStatus !== "queued") failures.push(`${viewport.label}: acknowledgement email was not queued for delivery`);
-          if (storedApplication?.data?.applicantResponse?.length < 10) failures.push(`${viewport.label}: applicant response was not saved`);
+          if (!storedApplication?.data?.applicantResponse || storedApplication.data.applicantResponse.length < 10) failures.push(`${viewport.label}: applicant response was not saved`);
           if (storedApplication?.data?.acknowledgementDocument?.storagePath !== "editorial-applications/smoke-application-id/completed-acknowledgement.docx") failures.push(`${viewport.label}: acknowledgement document path was not recorded`);
           if (uploadedDocument?.path !== "editorial-applications/smoke-application-id/completed-acknowledgement.docx") failures.push(`${viewport.label}: acknowledgement form was not uploaded to private storage`);
           if (uploadedDocument?.metadata?.contentType !== "application/vnd.openxmlformats-officedocument.wordprocessingml.document") failures.push(`${viewport.label}: acknowledgement upload metadata has the wrong content type`);
