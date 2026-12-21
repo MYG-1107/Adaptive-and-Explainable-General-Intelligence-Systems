@@ -37,6 +37,7 @@ The public Contact page is available at `/contact/`. Editorial leadership and bo
 ├── index.html
 ├── aims-scope/index.html
 ├── editorial-board/index.html
+├── apply-for-editorial-board/index.html
 ├── guidelines/index.html
 ├── archives/index.html
 ├── publication-ethics/index.html
