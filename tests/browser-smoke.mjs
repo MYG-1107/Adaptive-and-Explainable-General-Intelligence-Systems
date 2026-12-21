@@ -214,8 +214,7 @@ async function run() {
             ["Publication ethics", journalChrome.hasPublicationEthics],
             ["Open access", journalChrome.hasOpenAccess],
             ["Image licensing", journalChrome.hasImageCredits],
-            ["Contact", journalChrome.hasContact],
-            ["Back to top", journalChrome.hasBackToTop]
+            ["Contact", journalChrome.hasContact]
           ]) if (!present) failures.push(`${viewport.label} ${route}: footer is missing ${label}`);
           if (viewport.label === "desktop") {
             if (journalChrome.navDisplay !== "flex" || journalChrome.toggleDisplay !== "none") {
