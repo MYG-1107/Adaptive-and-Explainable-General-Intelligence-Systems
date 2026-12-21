@@ -434,7 +434,7 @@ def main():
         storage_content = storage_rules_file.read_text(encoding="utf-8")
         for marker in (
             "match /editorialApplications/{uploadId}/{fileName}",
-            "allow create: if request.resource != null",
+            "allow create: if request.auth == null",
             'request.resource.metadata.documentPurpose == "editorial-board-member-appointment-acknowledgement"',
             "request.resource.size <= 10 * 1024 * 1024",
             "allow read: if isAdmin();",
