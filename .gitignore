@@ -158,3 +158,12 @@ vite.config.ts.timestamp-*
 
 # Firebase Cloud Functions build output
 functions/lib/
+
+# Firebase local logs and downloaded Admin SDK credentials
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.runtimeconfig.json
+.secret.local
+*-firebase-adminsdk-*.json
+service-account*.json
