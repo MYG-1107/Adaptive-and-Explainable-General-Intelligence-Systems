@@ -1,0 +1,10 @@
+project_id = "aegis-journal"
+
+[functions.admin-create-reviewer]
+verify_jwt = true
+
+[functions.admin-manage]
+verify_jwt = true
+
+[functions.editorial-decision]
+verify_jwt = true

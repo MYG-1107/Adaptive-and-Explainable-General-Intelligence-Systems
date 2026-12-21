@@ -1,0 +1,337 @@
+name: Validate AEGIS portal
+
+on:
+  workflow_call:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check browser JavaScript module syntax
+        run: |
+          set -eu
+          find assets/js -type f -name '*.js' -print0 | sort -z | while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            node --input-type=module --check < "$file"
+          done
+      - name: Build Firebase Cloud Functions
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compile Firebase Cloud Functions
+        run: |
+          npm --prefix functions install --ignore-scripts --no-audit --no-fund
+          npm --prefix functions run build
+      - name: Validate HTML and required project files
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import re
+
+          required = [
+              "index.html", "aims-scope.html", "editorial-board.html",
+              "guidelines.html", "archives.html", "portal.html",
+              "aims-scope/index.html", "editorial-board/index.html", "apply-for-editorial-board/index.html",
+              "assets/js/editorial-application.js",
+              "guidelines/index.html", "archives/index.html", "portal/index.html",
+              "publication-ethics/index.html", "open-access/index.html", "privacy/index.html", "contact/index.html",
+              "submission-system/index.html", "submission-process/index.html",
+              "peer-review/index.html", "editorial-workflow/index.html",
+              "conference-management/index.html", "institution-registration/index.html",
+              "calls-for-papers/index.html", "publication-workflow/index.html",
+              "notifications/index.html", "system-capabilities/index.html",
+              "assets/images/aegis-research.svg",
+              "image-credits/index.html", "assets/js/image-credits.js",
+              "assets/css/style.css", "assets/js/config.js",
+              "assets/js/auth.js", "assets/js/public-data.js",
+              "assets/js/author.js", "assets/js/reviewer.js",
+              "assets/js/admin.js", "supabase/schema.sql",
+              ".firebaserc", "firebase.json", "firestore.rules",
+              "firestore.indexes.json", "storage.rules",
+              "assets/js/firebase/config.js", "assets/js/firebase/auth.js",
+              "assets/js/firebase/callables.js", "firebase/FIRESTORE_SCHEMA.md",
+              "firebase/README.md", "functions/package.json",
+              "functions/tsconfig.json", "functions/src/index.ts",
+              "volumes/v1i1/article-template.html", "editorial-application-received/index.html",
+              "assets/css/symposium.css", "assets/js/symposium.js",
+              "first-symposium-2027/index.html",
+              "first-symposium-2027/programme/index.html",
+              "first-symposium-2027/call-for-papers/index.html",
+              "first-symposium-2027/important-dates/index.html",
+              "first-symposium-2027/tracks/index.html",
+              "first-symposium-2027/submission/index.html",
+              "first-symposium-2027/review/index.html",
+              "first-symposium-2027/presentation/index.html",
+              "first-symposium-2027/publication/index.html",
+              "first-symposium-2027/committee/index.html",
+              "first-symposium-2027/institutions/index.html",
+              "first-symposium-2027/contact/index.html", "CNAME", "sitemap.xml"
+          ]
+          missing = [name for name in required if not Path(name).is_file()]
+          if missing:
+              raise SystemExit("Missing required files: " + ", ".join(missing))
+
+          class Parser(HTMLParser):
+              pass
+
+          for path in Path(".").rglob("*.html"):
+              parser = Parser()
+              parser.feed(path.read_text(encoding="utf-8"))
+              parser.close()
+
+          sitemap = Path("sitemap.xml").read_text(encoding="utf-8")
+          if ".html" in sitemap:
+              raise SystemExit("Sitemap URLs must use clean directory routes.")
+          for route in ("aims-scope", "editorial-board", "apply-for-editorial-board", "guidelines", "archives",
+                        "publication-ethics", "open-access", "privacy", "contact",
+                        "submission-system", "submission-process", "peer-review",
+                        "editorial-workflow", "conference-management", "institution-registration",
+                        "calls-for-papers", "publication-workflow", "notifications", "system-capabilities",
+                        "image-credits", "first-symposium-2027/programme"):
+              if f"https://aegis.siteracademynorge.no/{route}/" not in sitemap:
+                  raise SystemExit("Sitemap is missing clean route: " + route)
+
+          css = Path("assets/css/style.css").read_text(encoding="utf-8")
+          symposium_palette_css = Path("assets/css/symposium.css").read_text(encoding="utf-8")
+          colours = set(re.findall(r"#[0-9a-fA-F]{6}", css + symposium_palette_css))
+          allowed = {
+              # Original design tokens retained in earlier stylesheet sections.
+              "#F6F3EB", "#FFFEFA", "#E8EDE5", "#E7DDD0", "#1C2D25",
+              "#66746B", "#D7DED4", "#17463C", "#10362E", "#C45D3C",
+              "#F0E3D7", "#35463C", "#E8C4A7", "#B8C4B9", "#9B452D",
+              "#D3AD78", "#F0EEE5",
+              # Current readable-first palette and accessible form/status colours.
+              "#20384E", "#26384A", "#276548", "#285C82", "#2C6085",
+              "#2F827A", "#43596C", "#5C6874", "#607487", "#8C3025",
+              "#9D3228", "#B8473E", "#C3D0DC", "#C9D6E1", "#D5E0E9",
+              "#D9EAF4", "#DCE5ED", "#E5F2EC", "#E5F2F0", "#E7F0F6",
+              "#E8F1F8", "#EEF4F8", "#F0C7C2", "#F2F3F5", "#F4F7FA",
+              "#F7F9FC", "#FFF2F0", "#FFFFFF",
+              # GYTWorkz-inspired charcoal/plum, violet, magenta and accessible UI tones.
+              "#0D0917", "#171027", "#191522", "#201034", "#211039",
+              "#235D40", "#241039", "#276246", "#292436", "#5830A6",
+              "#5930A2", "#625D6D", "#6D687A", "#7040E3", "#713BE0",
+              "#762347", "#A51F56", "#A832CF", "#BDB3CC", "#BDB4CB",
+              "#C6E5D5", "#C7BAD8", "#C85CEB", "#C8E7D5", "#C92F70",
+              "#C9B8EB", "#C9C1D6", "#D0C7DE", "#D4CDDF", "#D6CDE2",
+              "#D8C8F1", "#D8CDE8", "#D9C8F3", "#D9C9F0", "#DFD7EA",
+              "#E1DEE7", "#E2DCEB", "#E5E0ED", "#E7359A", "#E8C8FF",
+              "#E9DDFB", "#EAE4F4", "#EFF9F3", "#F0C6DC", "#F1EEF7",
+              "#F2EFF8", "#F3ECFC", "#F3EFFB", "#F5F1FA", "#F5F4F7",
+              "#F6EEFF", "#F7F6FA", "#F8F7FA", "#FAF8FD", "#FBE8F3",
+              "#FFF2F7",
+              # New AEGIS research-journal identity palette and semantic status colours.
+              "#102B43", "#102E49", "#102F49", "#112F49", "#14857F",
+              "#153D5C", "#172B43", "#174768", "#176947", "#185F5A",
+              "#1B5B69", "#1B756F", "#1D6470", "#245B80", "#395C5B",
+              "#3C5871", "#435B73", "#546A80", "#564728", "#7890A4",
+              "#8296A8", "#82D4C5", "#84D4C6", "#8FDFD0", "#93DED1",
+              "#9ABFBC", "#9AE0D4", "#A1E4D8", "#A52B2B", "#A7C8C6",
+              "#A9E1D8", "#AAC0D0", "#B8863B", "#B8C9D8", "#B9DCD6",
+              "#BDCEDA", "#BFCEDB", "#D39B4B", "#D5E0EA", "#D8C79F",
+              "#D9EEEA", "#DCEAF1", "#E0EAF2", "#E1F2EF", "#E2F2EF",
+              "#E6EFF5", "#EAF1F7", "#EFF8F6", "#F4F7FB", "#F5F0E7",
+              "#F8FAFC", "#FBF7ED", "#805B24", "#8B5A18", "#F7FAFC",
+              # Public-information palette: warm neutrals, restrained wine/red accents, blue interactions and semantic feedback.
+              "#4A1F35", "#6D2F4A", "#B83B4B", "#F8E9EF", "#FCECEE",
+              "#005B9A", "#003E66", "#EAF3F8", "#FBEAEC", "#FAF0E8",
+              # Existing symposium neutrals now included in the shared palette check.
+              "#D7E6F0", "#E8F1F7", "#41596E", "#C9DBE7", "#F0F6F9",
+              "#762A30", "#E0D1B8", "#E7BFC4", "#F1E5EA", "#F4D8C8"
+          }
+          if not colours.issubset(allowed):
+              raise SystemExit("Unexpected UI colours: " + ", ".join(sorted(colours - allowed)))
+
+
+          for route in (
+              "submission-system", "submission-process", "peer-review", "editorial-workflow",
+              "conference-management", "institution-registration", "calls-for-papers",
+              "publication-workflow", "notifications", "system-capabilities"
+          ):
+              page = Path(route) / "index.html"
+              content = page.read_text(encoding="utf-8")
+              if "/assets/css/style.css" not in content:
+                  raise SystemExit(f"{page} does not use the shared stylesheet.")
+              if 'class="nav-toggle"' not in content:
+                  raise SystemExit(f"{page} is missing its responsive navigation control.")
+
+
+          event_routes = [
+              "first-symposium-2027", "first-symposium-2027/programme", "first-symposium-2027/call-for-papers",
+              "first-symposium-2027/important-dates", "first-symposium-2027/tracks",
+              "first-symposium-2027/submission", "first-symposium-2027/review",
+              "first-symposium-2027/presentation", "first-symposium-2027/publication",
+              "first-symposium-2027/committee", "first-symposium-2027/institutions",
+              "first-symposium-2027/contact"
+          ]
+          for route in event_routes:
+              page = Path(route) / "index.html"
+              content = page.read_text(encoding="utf-8")
+              if "/assets/css/symposium.css" not in content or "/assets/js/symposium.js" not in content:
+                  raise SystemExit(f"{page} is missing symposium stylesheet or navigation script.")
+          programme = Path("first-symposium-2027/programme/index.html").read_text(encoding="utf-8")
+          for marker in ("Special Keynote 01", "Special Keynote 02", "Special Keynote 03", "60 minutes", "Moderator", "Panel members"):
+              if marker not in programme:
+                  raise SystemExit("International Mega Symposium 2027 programme is missing required event element: " + marker)
+          for marker in ("Adaptive and Continual Learning for General Intelligence Systems",
+                          "Explainable and Interpretable General Intelligence Systems",
+                          "Trustworthy Evaluation and Responsible Deployment of Adaptive Intelligence"):
+              if marker not in programme:
+                  raise SystemExit("International Mega Symposium 2027 programme keynote is not aligned to the journal scope: " + marker)
+          homepage = Path("first-symposium-2027/index.html").read_text(encoding="utf-8")
+          if "International Mega Symposium 2027" not in homepage or "data-commons-background" not in homepage or "data-commons-query" not in homepage:
+              raise SystemExit("International Mega Symposium 2027 homepage is missing its event identity or image API visuals.")
+
+          tracks_page = Path("first-symposium-2027/tracks/index.html").read_text(encoding="utf-8")
+          if tracks_page.count('class="s-card" id="track-') != 8:
+              raise SystemExit("International Mega Symposium 2027 tracks page must contain exactly 8 core AEGIS-aligned research themes.")
+          for topic in ("Adaptive &amp; Continual General Intelligence",
+                        "Explainable &amp; Interpretable General Intelligence",
+                        "Generalisation, Reasoning &amp; Knowledge-Grounded Intelligence",
+                        "Adaptive, Agentic &amp; Multi-Agent Intelligent Systems",
+                        "Trustworthy, Responsible &amp; Human-Centred Intelligence",
+                        "Evaluation, Verification &amp; Reproducibility",
+                        "Architectures, Foundation Models",
+                        "Domain Applications of Adaptive &amp; Explainable General Intelligence",
+                        "Topics outside the symposium scope"):
+              if topic not in tracks_page:
+                  raise SystemExit("International Mega Symposium 2027 tracks page is missing required journal-aligned scope text: " + topic)
+          call = Path("first-symposium-2027/call-for-papers/index.html").read_text(encoding="utf-8")
+          if ("Journal of Adaptive and Explainable General Intelligence Systems (AEGIS)" not in call
+              or "Research Frontiers in Adaptive and Explainable General Intelligence Systems" not in call
+              or "Research relevance requirement" not in call
+              or "/aims-scope/" not in call
+              or "/first-symposium-2027/tracks/" not in call):
+              raise SystemExit("International Mega Symposium 2027 Call for Papers is not sufficiently aligned with the AEGIS journal scope.")
+          if "Journal of Adaptive and Explainable General Intelligence Systems (AEGIS)" not in homepage:
+              raise SystemExit("International Mega Symposium 2027 homepage must explicitly identify its relationship to the journal.")
+
+          # Full-site UI refresh, image attribution UX and end-user validation checks.
+          journal_css = Path("assets/css/style.css").read_text(encoding="utf-8")
+          symposium_css = Path("assets/css/symposium.css").read_text(encoding="utf-8")
+          site_js = Path("assets/js/site.js").read_text(encoding="utf-8")
+          symposium_js = Path("assets/js/symposium.js").read_text(encoding="utf-8")
+          author_js = Path("assets/js/author.js").read_text(encoding="utf-8")
+          reviewer_js = Path("assets/js/reviewer.js").read_text(encoding="utf-8")
+          admin_js = Path("assets/js/admin.js").read_text(encoding="utf-8")
+          portal_js = Path("assets/js/portal.js").read_text(encoding="utf-8")
+          image_credits = Path("image-credits/index.html").read_text(encoding="utf-8")
+          image_credits_js = Path("assets/js/image-credits.js").read_text(encoding="utf-8")
+          for marker in ("AEGIS readable-first design system — clean, calm and built for long-form reading.",
+                        "--paper:#F7F9FC", "--forest:#2C6085", "--clay:#2F827A",
+                        "font-family:var(--sans)!important", "font-size:16px;line-height:1.8",
+                        ".prose", ".field-error", ".form-error-summary", ".portal-grid", ".article-metadata"):
+              if marker not in journal_css:
+                  raise SystemExit("Journal readable-first design system is missing: " + marker)
+          for marker in ("AEGIS public-information design system — NAV and UDI inspired, adapted for",
+                        "--paper:#F8FAFC", "--brand-deep:#4A1F35", "--interaction:#005B9A",
+                        ".start-here-grid", ".start-here-card", ".portal-grid", ".status-message.success"):
+              if marker not in journal_css:
+                  raise SystemExit("Journal public-information design system is missing: " + marker)
+          for marker in ("International Mega Symposium 2027 readable-first design system — aligned with the AEGIS journal.",
+                        "--paper:#F7F9FC", "--forest:#2C6085", "--clay:#2F827A",
+                        "font-family:var(--sans)!important", "font-size:16px;line-height:1.8",
+                        ".s-prose", ".s-theme-card", ".s-agenda-list", ".s-footer-grid"):
+              if marker not in symposium_css:
+                  raise SystemExit("Symposium readable-first design system is missing: " + marker)
+          for marker in ("International Mega Symposium 2027 public-information design system aligned with the AEGIS journal.",
+                        "--forest:#4A1F35", "--interaction:#005B9A",
+                        ".s-hero-panel", ".s-page-hero", ".s-agenda-list", ".s-footer-grid"):
+              if marker not in symposium_css:
+                  raise SystemExit("Symposium public-information design system is missing: " + marker)
+          if not Path("assets/images/aegis-title-emblem.png").is_file() or not Path("assets/images/aegis-journal-wordmark.png").is_file():
+              raise SystemExit("The transparent AEGIS title and wordmark assets must be present.")
+          html_files = list(Path(".").rglob("*.html"))
+          legacy_logo_refs = [str(path) for path in html_files
+                              if "AEGIS-LOGO.png" in path.read_text(encoding="utf-8")
+                              or "Aegis-logo-for-title.png" in path.read_text(encoding="utf-8")]
+          if legacy_logo_refs:
+              raise SystemExit("Old AEGIS logo references remain: " + ", ".join(legacy_logo_refs))
+          if "aegis-title-emblem.png" not in homepage or "aegis-journal-wordmark.png" not in homepage:
+              raise SystemExit("Journal homepage must use the new transparent favicon and wordmark.")
+          for marker in ("showFieldError", "This field cannot contain only spaces."):
+              if marker not in site_js:
+                  raise SystemExit("Shared site UX logic is missing: " + marker)
+          if "/image-credits/" not in Path("index.html").read_text(encoding="utf-8"):
+              raise SystemExit("The shared static journal footer is missing its Image Licensing link.")
+          if "aegisImageCreditsV1" not in symposium_js or "rememberImageLicence" not in symposium_js:
+              raise SystemExit("Symposium image licence metadata must be retained for the separate credits page.")
+          if "commons.wikimedia.org/w/api.php" not in symposium_js or "data-commons-query" not in homepage:
+              raise SystemExit("The existing API-driven symposium images must remain enabled.")
+          if "Image: " in symposium_js or "Image:" in symposium_js:
+              raise SystemExit("Image source names or licence captions must not appear in normal symposium UI text.")
+          if "creditNode" in symposium_js or "addBackgroundCredit" in symposium_js or "append(credit)" in symposium_js:
+              raise SystemExit("Image source captions must not be injected into the symposium interface.")
+          if ("async function validateManuscriptPdf(file)" not in author_js
+              or 'header !== "%PDF-"' not in author_js
+              or "15 * 1024 * 1024" not in author_js
+              or "validateManuscriptPdf(file)" not in author_js):
+              raise SystemExit("Manuscript upload must validate file type, actual PDF signature and size before database submission.")
+          if 'minlength="30"' not in reviewer_js or 'for="' not in reviewer_js:
+              raise SystemExit("Reviewer form must require substantive comments and have associated labels.")
+          portal = Path("portal/index.html").read_text(encoding="utf-8")
+          if 'pattern="[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]"' not in portal:
+              raise SystemExit("ORCID fields must validate the standard hyphenated format.")
+          if "/assets/js/image-credits.js" not in image_credits or "aegisImageCreditsV1" not in image_credits_js:
+              raise SystemExit("Image licensing page is missing its browser-side image attribution list.")
+          if "Image Licensing | AEGIS" not in image_credits or "https://aegis.siteracademynorge.no/image-credits/" not in image_credits:
+              raise SystemExit("Image licensing page is not self-identifying.")
+          if "author-password-confirm" not in portal or "invite-password-confirm" not in portal_js:
+              raise SystemExit("Account creation and reviewer activation must confirm passwords.")
+          if "labeledField" not in admin_js or "publication-path-" not in admin_js or "reviewer-primary-" not in admin_js:
+              raise SystemExit("Administrator controls must use labelled fields and validated publication details.")
+          if "image-credits/" not in sitemap:
+              raise SystemExit("Sitemap is missing the image licensing information page.")
+
+          portal = Path("portal/index.html").read_text(encoding="utf-8")
+          if "https://formsubmit.co/service@siteracademynorge.no" not in portal:
+              raise SystemExit("Editorial application is missing the FormSubmit endpoint.")
+          if "editor-password" in portal:
+              raise SystemExit("Editorial application must not collect a password.")
+
+          schema = Path("supabase/schema.sql").read_text(encoding="utf-8").lower()
+          for marker in ("enable row level security", "reviewer_assignments", "manuscript_private_details", "published-papers", "grant insert on public.reviews", "grant insert on public.volumes,public.issues"):
+              if marker not in schema:
+                  raise SystemExit("Schema is missing required security/workflow marker: " + marker)
+
+          cname = Path("CNAME").read_text(encoding="utf-8").strip()
+          if cname != "aegis.siteracademynorge.no":
+              raise SystemExit("Unexpected CNAME: " + cname)
+
+          symposium_css = Path("assets/css/symposium.css").read_text(encoding="utf-8")
+          symposium_js = Path("assets/js/symposium.js").read_text(encoding="utf-8")
+          if "loremflickr.com" in symposium_css + symposium_js + homepage:
+              raise SystemExit("Unreliable LoremFlickr image URLs must not be used.")
+          if "commons.wikimedia.org/w/api.php" not in symposium_js or "extmetadata" not in symposium_js:
+              raise SystemExit("Symposium images must load from Wikimedia Commons API with licence metadata.")
+          if "Api-User-Agent" not in symposium_js:
+              raise SystemExit("Wikimedia browser requests must identify the International Mega Symposium 2027 client with Api-User-Agent.")
+          if "filetype:bitmap" in symposium_js:
+              raise SystemExit("Do not over-restrict Commons search to bitmap-only file results.")
+          print("AEGIS static files and basic HTML/CSS/schema checks passed.")
+          PY
+
+
+      - name: Run repository-wide static site audit
+        run: python tests/site-audit.py
+      - name: Set up Node.js for browser smoke tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright browser test runtime
+        run: npm install --no-save --no-package-lock playwright@1.66.0
+      - name: Install Chromium for layout checks
+        run: npx playwright install --with-deps chromium
+      - name: Run desktop and mobile browser smoke tests
+        run: node tests/browser-smoke.mjs

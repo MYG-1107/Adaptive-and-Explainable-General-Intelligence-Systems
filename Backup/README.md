@@ -1,28 +1,26 @@
-# AEGIS Editorial Application Backup
+# AEGIS full repository backup
 
-This folder contains a point-in-time backup of files associated with the Editorial Board application and acknowledgement-form upload work.
+This folder contains a full point-in-time snapshot of the repository's tracked files.
+
+## Snapshot details
 
 - Source repository: https://github.com/MYG-1107/Adaptive-and-Explainable-General-Intelligence-Systems
 - Source branch: `main`
-- Source commit: `db96322281a9699a4483baa7068e7f3207da3596`
+- Source commit: `d52294f3ad32e6246cdfe058884cd060e12c3ea3`
 - Snapshot date: 21 December 2026
-- Snapshot layout: `repository/` mirrors the original repository paths.
+- Copied source files: 125 tracked files
+- Snapshot location: `Backup/repository/`
 
-## Included files
+## What's included
 
-- `repository/README.md`
-- `repository/apply-for-editorial-board/index.html`
-- `repository/assets/css/style.css`
-- `repository/assets/js/editorial-application.js`
-- `repository/assets/js/firebase/config.js`
-- `repository/firebase/README.md`
-- `repository/firestore.rules`
-- `repository/privacy/index.html`
-- `repository/storage.rules`
-- `repository/tests/browser-smoke.mjs`
-- `repository/tests/site-audit.py`
-- `repository/editorial board member acknowlegdement.docx`
+Every tracked file present in the source repository at the snapshot commit is copied into `Backup/repository/`, preserving its original relative path. This includes hidden repository configuration files, GitHub Actions workflows, all website pages and assets, images, documentation, Firebase and Supabase configuration/schema/rules/functions, the acknowledgement document, tests, and deployment files.
 
-These are backup copies only. The active website continues to use the original paths outside this folder. The publishing workflow explicitly excludes `Backup/` from the deployed site, and the site audit skips archived HTML.
+The `Backup/` directory itself is excluded from the source copy to prevent recursive backups. Git's internal `.git` database and untracked/local-only files are not part of the repository's tracked file tree and are therefore not copied.
 
-The snapshots represent the merged AEGIS editorial application and acknowledgement-upload implementation. The upload flow still requires Firebase Blaze billing, a provisioned Storage bucket, Cloud Storage App Check enforcement, and deployment of the updated Firestore and Storage rules before activation.
+## Original files
+
+The active project files remain in their original locations. The backup is an additional archived copy; the website and application continue to use the original paths.
+
+## Deployment
+
+The GitHub Pages workflow excludes `Backup/` from its published site output. The archive is retained in the Git repository and is not intended to be served as public website content.
