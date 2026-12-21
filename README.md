@@ -19,7 +19,7 @@ The publisher has confirmed the following information for the public journal web
 - Publisher: SITER Academy, Norway
 - Publisher address: Langenesvegen 25, 5258 Blomsterdalen, Bergen, Norway
 - Editorial contact: service@siteracademynorge.no
-- Editor-in-Chief: Dr. Saju Mohanan
+- Editorial leadership: initial recruitment is in progress
 - Planned publication frequency: Quarterly
 - ISSN: not yet assigned
 - DOI registration: not yet established
@@ -27,7 +27,7 @@ The publisher has confirmed the following information for the public journal web
 - Editorial Board: recruitment and appointments are in progress
 - Supabase: project not yet created; the portal is not operational until the database, Auth, Storage, SMTP, and Edge Functions are configured and tested
 
-The public Contact page is available at `/contact/`. The Editor-in-Chief is identified on the Editorial Board page. Do not invent an ISSN, DOI prefix, fee waiver, publication history, index listing, or board appointment.
+The public Contact page is available at `/contact/`. Editorial leadership and board appointments are being recruited; only verified and accepted appointments may be published with the individual's consent. Do not invent an ISSN, DOI prefix, fee waiver, publication history, index listing, or board appointment.
 
 ## 1. Repository layout
 
@@ -37,6 +37,7 @@ The public Contact page is available at `/contact/`. The Editor-in-Chief is iden
 ├── index.html
 ├── aims-scope/index.html
 ├── editorial-board/index.html
+├── apply-for-editorial-board/index.html
 ├── guidelines/index.html
 ├── archives/index.html
 ├── publication-ethics/index.html

@@ -34,7 +34,8 @@ jobs:
           required = [
               "index.html", "aims-scope.html", "editorial-board.html",
               "guidelines.html", "archives.html", "portal.html",
-              "aims-scope/index.html", "editorial-board/index.html",
+              "aims-scope/index.html", "editorial-board/index.html", "apply-for-editorial-board/index.html",
+              "assets/js/editorial-application.js",
               "guidelines/index.html", "archives/index.html", "portal/index.html",
               "publication-ethics/index.html", "open-access/index.html", "privacy/index.html", "contact/index.html",
               "submission-system/index.html", "submission-process/index.html",
@@ -78,7 +79,7 @@ jobs:
           sitemap = Path("sitemap.xml").read_text(encoding="utf-8")
           if ".html" in sitemap:
               raise SystemExit("Sitemap URLs must use clean directory routes.")
-          for route in ("aims-scope", "editorial-board", "guidelines", "archives",
+          for route in ("aims-scope", "editorial-board", "apply-for-editorial-board", "guidelines", "archives",
                         "publication-ethics", "open-access", "privacy", "contact",
                         "submission-system", "submission-process", "peer-review",
                         "editorial-workflow", "conference-management", "institution-registration",

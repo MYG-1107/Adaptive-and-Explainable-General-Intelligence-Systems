@@ -9,7 +9,7 @@ const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "1
 
 const routes = [
   "/", "/aims-scope/", "/archives/", "/calls-for-papers/", "/conference-management/",
-  "/contact/", "/privacy/", "/editorial-application-received/", "/editorial-board/", "/editorial-workflow/",
+  "/contact/", "/privacy/", "/apply-for-editorial-board/", "/editorial-application-received/", "/editorial-board/", "/editorial-workflow/",
   "/first-symposium-2027/", "/first-symposium-2027/call-for-papers/",
   "/first-symposium-2027/committee/", "/first-symposium-2027/contact/",
   "/first-symposium-2027/important-dates/", "/first-symposium-2027/institutions/",
@@ -89,6 +89,17 @@ async function run() {
 
         const title = await page.title();
         const headingCount = await page.locator("h1").count();
+        if (route === "/apply-for-editorial-board/") {
+          if (title !== "Apply for Editorial Board | AEGIS") failures.push(`${viewport.label}: editorial application page title is incorrect`);
+          if (await page.locator("#editorial-application-form").count() !== 1) failures.push(`${viewport.label}: editorial application form is missing`);
+          if (await page.locator("#app-position option").count() !== 5) failures.push(`${viewport.label}: editorial position selector must show four roles and a placeholder`);
+          if (await page.locator("#editorial-application-form [required]").count() < 15) failures.push(`${viewport.label}: editorial application form is missing required declarations`);
+        }
+        if (route === "/editorial-board/" || route === "/contact/") {
+          const visibleText = await page.locator("main").innerText();
+          if (/Dr\.\s*Saju\s+Mohanan/i.test(visibleText)) failures.push(`${viewport.label} ${route}: former named Editor-in-Chief attribution must not appear`);
+        }
+        if (route === "/editorial-board/" && await page.locator('a[href="/apply-for-editorial-board/"]').count() === 0) failures.push(`${viewport.label}: Editorial Board page is missing the application link`);
         if (route.startsWith("/first-symposium-2027/") && !title.includes("International Mega Symposium 2027")) failures.push(`${viewport.label} ${route}: symposium title is not rebranded`);
         if (route === "/first-symposium-2027/" && (await page.locator("h1").innerText()).replace(/\s+/g, " ").trim() !== "International Mega Symposium 2027") {
           failures.push(`${viewport.label} symposium homepage: main heading is incorrect`);
