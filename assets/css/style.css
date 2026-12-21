@@ -3306,3 +3306,28 @@ button:disabled{cursor:not-allowed;opacity:.58}
 }
 .policy-callout strong{color:#174768}
 .policy-callout p{color:#41596E}
+
+
+/* Site-wide page shell: keep the shared footer in the visible document flow
+   on short pages, long pages, and narrow screens. */
+@media screen {
+  html, body { min-height: 100%; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  body > main {
+    flex: 1 0 auto;
+    min-width: 0;
+  }
+  body > .site-footer {
+    display: block !important;
+    flex: 0 0 auto;
+    position: relative;
+    visibility: visible;
+    opacity: 1;
+    width: 100%;
+  }
+}
