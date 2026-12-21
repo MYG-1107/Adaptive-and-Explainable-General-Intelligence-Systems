@@ -112,6 +112,7 @@ service cloud.firestore {
         && data.mobileNumber is string && data.mobileNumber.size() >= 7 && data.mobileNumber.size() <= 25 && data.mobileNumber.matches('^[+]?[0-9 ().-]+$')
         && data.acknowledgementEmail is string && data.acknowledgementEmail.size() >= 5 && data.acknowledgementEmail.size() <= 180 && data.acknowledgementEmail.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
         && data.acknowledgementEmailStatus == "queued"
+        && data.invitationStatus in [
           "Self-initiated application — not invited",
           "Formal invitation received — accepted",
           "Formal invitation received — response pending",
