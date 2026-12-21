@@ -3458,3 +3458,41 @@ a[href^="/portal/"], .nav-portal{display:none!important}
 .home-hero-slide[data-hero-topic="intelligent-systems"]{background-image:url("/27/6.jpg")}
 .home-hero-visual:before{background:linear-gradient(90deg,rgba(7,29,44,.94) 0%,rgba(7,29,44,.84) 48%,rgba(7,29,44,.72) 100%)}
 @media(max-width:760px){.home-hero-visual:before{background:linear-gradient(90deg,rgba(7,29,44,.95),rgba(7,29,44,.86))}}
+
+
+/* Portal routes also use Folder 27 while keeping account forms on solid surfaces. */
+.portal-shell{
+  --portal-background-image:url("/27/6.jpg");
+  background-image:linear-gradient(rgba(9,31,45,.64),rgba(9,31,45,.52)),var(--portal-background-image);
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
+}
+.portal-heading{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:27px 28px 24px;
+  border:1px solid rgba(255,255,255,.2);
+  border-bottom:4px solid #82D4C5;
+  border-radius:8px;
+  background-color:#102E49;
+  color:#fff;
+}
+.portal-heading:before{
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  content:"";
+  background-image:linear-gradient(90deg,rgba(7,27,40,.94),rgba(8,31,45,.80)),var(--page-cover-image,url("/27/7.jpg"));
+  background-position:center,center 38%;
+  background-size:cover,cover;
+  background-repeat:no-repeat;
+}
+.portal-heading .eyebrow{color:#A9E1D8}
+.portal-heading h1{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.3)}
+.portal-heading p{color:rgba(255,255,255,.9)}
+@media(max-width:640px){
+  .portal-shell{background-attachment:scroll;padding-top:30px}
+  .portal-heading{padding:22px 18px 20px}
+}
