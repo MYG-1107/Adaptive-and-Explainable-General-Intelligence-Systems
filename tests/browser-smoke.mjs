@@ -188,6 +188,8 @@ async function run() {
         }
         const footerLogo = page.locator(".site-footer .footer-logo,.s-footer .s-footer-identity img").first();
         if (await footerLogo.count()) {
+          await footerLogo.scrollIntoViewIfNeeded();
+          await footerLogo.evaluate((img) => img.decode().catch(() => undefined));
           const dimensions = await footerLogo.evaluate((img) => ({
             loaded: img.complete && img.naturalWidth > 0,
             height: img.getBoundingClientRect().height
