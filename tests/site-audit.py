@@ -558,10 +558,18 @@ def main():
     # Both public-facing footers must use white backgrounds and dark readable text.
     journal_footer_css = (ROOT / "assets/css/style.css").read_text(encoding="utf-8")
     symposium_footer_css = (ROOT / "assets/css/symposium.css").read_text(encoding="utf-8")
-    if ".site-footer{\n  background:#FFFFFF!important;" not in journal_footer_css:
-        failures.append("Journal footer must use a white background.")
-    if ".s-footer{\n  background:#FFFFFF!important;" not in symposium_footer_css:
-        failures.append("Symposium footer must use a white background.")
+    if ".site-footer{padding:38px 0 18px!important;background:#fff!important;" not in journal_footer_css:
+        failures.append("Journal footer must use the structured white academic layout.")
+    if ".s-footer{padding:34px 0 16px!important;background:#fff!important;" not in symposium_footer_css:
+        failures.append("Symposium footer must use the structured white academic layout.")
+    journal_script = (ROOT / "assets/js/site.js").read_text(encoding="utf-8")
+    symposium_script = (ROOT / "assets/js/symposium.js").read_text(encoding="utf-8")
+    for marker in ("footer-navigation", "Explore", "Publish with AEGIS", "Policies & support"):
+        if marker not in journal_script:
+            failures.append(f"Journal footer is missing navigation group: {marker}")
+    for marker in ("s-footer-group", "Explore the symposium", "Participate", "People & information"):
+        if marker not in symposium_script:
+            failures.append(f"Symposium footer is missing navigation group: {marker}")
 
     if failures:
         print(f"Static site audit failed with {len(failures)} issue(s):")
