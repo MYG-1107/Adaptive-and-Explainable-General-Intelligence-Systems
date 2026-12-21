@@ -24,6 +24,21 @@ service firebase.storage {
         && manuscript.status == "Under Review";
     }
 
+    match /editorial-applications/{applicationId}/{fileName} {
+      // Public applicants may upload one completed Word form. App Check enforcement
+      // for Cloud Storage must also be enabled in the Firebase Console before launch.
+      allow create: if request.auth == null
+        && fileName == "completed-acknowledgement.docx"
+        && request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType == "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+      // Applicant documents are private; only authorised editorial administrators can read them.
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
     match /manuscripts/{authorUid}/{manuscriptId}/{fileName} {
       allow read: if isAdmin()
         || ownsManuscript(authorUid, manuscriptId)

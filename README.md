@@ -25,7 +25,7 @@ The publisher has confirmed the following information for the public journal web
 - DOI registration: not yet established
 - APC / submission-fee policy: under consideration; do not advertise a fee or claim that publication is free until the publisher approves and publishes the policy
 - Editorial Board: recruitment and appointments are in progress
-- Firebase project: `aegis-journal-77b8e` created; the default Firestore database exists in `eur3`. Firestore rules and indexes have been deployed. The public Editorial Board application form writes to a create-only Firestore collection protected by App Check. It now collects a mobile number and a separate acknowledgement-letter email address; the acknowledgement email trigger is prepared but waits for Blaze and Resend configuration. The author/reviewer/admin portal remains in migration. The project is currently on Spark, so Cloud Storage and Cloud Functions cannot be deployed until billing is upgraded to Blaze.
+- Firebase project: `aegis-journal-77b8e` created; the default Firestore database exists in `eur3`. Firestore rules and indexes have been deployed. The public Editorial Board form is configured to collect applicant details, a written response and a completed acknowledgement `.docx` upload. Its file-upload flow requires a private Cloud Storage bucket, Blaze billing and separate Storage App Check enforcement; it remains disabled until those are configured. The acknowledgement email trigger is prepared but also waits for Blaze and Resend configuration. The author/reviewer/admin portal remains in migration.
 
 The public Contact page is available at `/contact/`. Editorial leadership and board appointments are being recruited; only verified and accepted appointments may be published with the individual's consent. Do not invent an ISSN, DOI prefix, fee waiver, publication history, index listing, or board appointment.
 
@@ -204,7 +204,7 @@ Open http://localhost:5500. Public static pages render independently of Firebase
 - [x] Enable Firebase Email/Password Authentication and add the production domain to Authorized domains.
 - [x] Confirm the Firestore database location (`eur3`) and deploy Firestore rules/indexes.
 - [ ] Obtain billing-owner approval before upgrading to Blaze and provisioning Cloud Storage / deploying Cloud Functions.
-- [ ] Register reCAPTCHA Enterprise (Google Cloud Fraud Defense) with Firebase App Check, enforce App Check for Firestore, and keep the public editorial application form enabled only while enforcement remains active.
+- [ ] Register reCAPTCHA Enterprise (Google Cloud Fraud Defense) with Firebase App Check, enforce App Check for both Firestore and Cloud Storage, and enable the public editorial application form only after the private Storage bucket and rules are deployed.
 - [ ] Migrate the author, reviewer and admin portal modules to Firebase, then complete end-to-end security tests before launch.
 - [ ] Verify the two-reviewer assignment RPC and decision RPC using two separate reviewer accounts; verify direct API calls cannot bypass the minimum.
 - [ ] Verify each reviewer must explicitly declare that no disqualifying conflict exists before submitting a report.
@@ -256,15 +256,15 @@ The Contact page includes the requested author inquiry fields (Author / Paper ID
 Implementation status labels on the pages are transcribed carefully from the supplied planning documents. Where those documents conflict (for example, institution registration, analytics, and reviewer resume download), the pages call out the need to verify the deployed feature rather than presenting it as confirmed production functionality.
 
 
-## 10. Editorial Board application email form
+## 10. Editorial Board application form
 
-AEGIS editorial-member expressions of interest are received directly at `service@siteracademynorge.no` from the public Editorial Board page. The portal's author, reviewer and administrator application/authentication components remain in the repository; the portal is no longer linked from public navigation and remains `noindex,nofollow`. Firebase Authentication is the selected target for account registration and sign-in; the legacy Supabase-powered portal is not active while this migration is in progress.
+The public `/apply-for-editorial-board/` form stores validated application records in the Firebase `editorialApplications` collection and uploads the applicant's completed AEGIS Editorial Board Acknowledgement Form to a private Cloud Storage path. Applicants download the Word template from the repository site, complete it, upload the `.docx` file (maximum 5 MB), and provide a written response in the form. The application confirmation appears only after both the file upload and Firestore record are complete.
 
-**One-time activation required:** FormSubmit sends an activation request to the recipient mailbox when the form is first used. The mailbox owner must open that email and confirm the form before normal submissions are forwarded. After activation, test the form from the live website. Keep FormSubmit's CAPTCHA enabled. The form includes a honeypot field and redirects to `/editorial-application-received/`.
+The application collects applicant identity and academic details, institutional and acknowledgement email addresses, mobile number, publication and editorial experience, invitation status, written response, the completed acknowledgement document, and required declarations. It does not collect passwords or identity documents. The completed document is readable only by authorised editorial administrators; the public website does not generate a public download URL.
 
-The application collects name, academic title, role requested, institution, department, country, institutional email, optional phone, ORCID, academic profile links, research specialisation, experience and short biography, plus an accuracy/processing consent. It does not request passwords or CV attachments.
+**Activation requirements:** The project is currently on the Firebase Spark plan. Cloud Storage for Firebase and Cloud Functions require the Blaze plan. Before enabling the form, the project owner must approve billing, provision the Storage bucket, enforce App Check for Cloud Storage separately from Firestore, set `FIREBASE_STORAGE_APP_CHECK_ENFORCED = true` in `assets/js/firebase/config.js`, and deploy the Storage rules with `firebase deploy --only storage`. The code keeps the form disabled while the Storage App Check flag is false.
 
-FormSubmit is a third-party service. Its official help page and documentation state that it retains submission data for 30 days. Disclose the external processing in the application text and review the provider's current help information before using the service. Do not collect sensitive personal data through this form. See [FormSubmit help](https://formsubmit.co/help) and [FormSubmit documentation](https://formsubmit.co/documentation).
+The separate acknowledgement email trigger remains prepared but is not deployed. Until Blaze is approved, the Resend secrets are configured and `sendEditorialApplicationAcknowledgement` is deployed, no automatic acknowledgement email is sent. The on-screen message confirms receipt of the application and attachment only; it does not indicate appointment or selection.
 
 ## 11. International Mega Symposium 2027 microsite
 

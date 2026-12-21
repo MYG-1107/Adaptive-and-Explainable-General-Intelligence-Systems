@@ -67,7 +67,7 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    function validPublicEditorialApplication() {
+    function validPublicEditorialApplication(applicationId) {
       let data = request.resource.data;
       return request.auth == null
         && data.keys().hasAll([
@@ -76,7 +76,8 @@ service cloud.firestore {
           "recentPublications", "researchSpecialisation", "editorialExperience",
           "otherEditorialMemberships", "institutionalEmail", "mobileNumber",
           "acknowledgementEmail", "acknowledgementEmailStatus", "invitationStatus",
-          "invitationResponse", "confidentialityConfirmed", "accuracyConfirmed",
+          "invitationResponse", "applicantResponse", "acknowledgementDocument",
+          "confidentialityConfirmed", "accuracyConfirmed",
           "availabilityConfirmed", "privacyAcknowledged", "privacyNoticeVersion",
           "applicationStatus", "source", "submittedAt"
         ])
@@ -86,7 +87,8 @@ service cloud.firestore {
           "recentPublications", "researchSpecialisation", "editorialExperience",
           "otherEditorialMemberships", "institutionalEmail", "mobileNumber",
           "acknowledgementEmail", "acknowledgementEmailStatus", "invitationStatus",
-          "invitationResponse", "confidentialityConfirmed", "accuracyConfirmed",
+          "invitationResponse", "applicantResponse", "acknowledgementDocument",
+          "confidentialityConfirmed", "accuracyConfirmed",
           "availabilityConfirmed", "privacyAcknowledged", "privacyNoticeVersion",
           "applicationStatus", "source", "submittedAt"
         ])
@@ -120,6 +122,16 @@ service cloud.firestore {
           "Other — please explain below"
         ]
         && data.invitationResponse is string && data.invitationResponse.size() >= 5 && data.invitationResponse.size() <= 700
+        && data.applicantResponse is string && data.applicantResponse.size() >= 10 && data.applicantResponse.size() <= 1200
+        && data.acknowledgementDocument is map
+        && data.acknowledgementDocument.keys().hasAll(["fileName", "storagePath", "contentType", "sizeBytes"])
+        && data.acknowledgementDocument.keys().hasOnly(["fileName", "storagePath", "contentType", "sizeBytes"])
+        && data.acknowledgementDocument.fileName is string && data.acknowledgementDocument.fileName.size() >= 1 && data.acknowledgementDocument.fileName.size() <= 180
+        && data.acknowledgementDocument.storagePath == "editorial-applications/" + applicationId + "/completed-acknowledgement.docx"
+        && data.acknowledgementDocument.contentType == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        && data.acknowledgementDocument.sizeBytes is int
+        && data.acknowledgementDocument.sizeBytes > 0
+        && data.acknowledgementDocument.sizeBytes <= 5242880
         && data.confidentialityConfirmed == true
         && data.accuracyConfirmed == true
         && data.availabilityConfirmed == true
@@ -132,7 +144,7 @@ service cloud.firestore {
 
     match /editorialApplications/{applicationId} {
       // Public create only; exact schema, mobile/contact details and queue status are validated above.
-      allow create: if validPublicEditorialApplication();
+      allow create: if validPublicEditorialApplication(applicationId);
       allow get, list: if isAdmin();
       allow update, delete: if false;
     }
