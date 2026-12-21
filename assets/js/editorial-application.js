@@ -1,6 +1,11 @@
 import { addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { getToken } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
-import { firebaseAppCheck, firestore, isFirebaseConfigured } from "./firebase/config.js";
+import {
+  firebaseAppCheck,
+  firestore,
+  isFirebaseConfigured,
+  FIRESTORE_APP_CHECK_ENFORCED
+} from "./firebase/config.js";
 
 const form = document.getElementById("editorial-application-form");
 const statusNode = document.getElementById("editorial-application-status");
@@ -16,7 +21,7 @@ function setStatus(message, kind = "") {
 
 function setBusy(busy) {
   if (!submitButton) return;
-  submitButton.disabled = busy || !isFirebaseConfigured || !firebaseAppCheck;
+  submitButton.disabled = busy || !isFirebaseConfigured || !firebaseAppCheck || !FIRESTORE_APP_CHECK_ENFORCED;
   submitButton.textContent = busy ? "Submitting application…" : "Submit application to AEGIS";
 }
 
@@ -83,7 +88,10 @@ if (form && submitButton) {
     setStatus("The AEGIS application database is not configured. Please contact the editorial office.", "error");
     submitButton.disabled = true;
   } else if (!firebaseAppCheck) {
-    setStatus("Secure submission is being configured. Applications can be submitted after reCAPTCHA App Check is configured for this website.", "error");
+    setStatus("Secure submission is being configured. Applications can be submitted after the AEGIS website is registered with reCAPTCHA App Check.", "error");
+    submitButton.disabled = true;
+  } else if (!FIRESTORE_APP_CHECK_ENFORCED) {
+    setStatus("Security verification is registered but not yet enforced. AEGIS will enable applications after Firestore App Check enforcement is confirmed.", "error");
     submitButton.disabled = true;
   } else {
     setStatus("Your application will be stored in the AEGIS Firebase database. Only authorised editorial administrators can read submitted applications.");
@@ -99,8 +107,8 @@ if (form && submitButton) {
       return;
     }
 
-    if (!isFirebaseConfigured || !firebaseAppCheck) {
-      setStatus("Secure Firebase submission is not available yet. No application has been sent or stored. Please contact service@siteracademynorge.no.", "error");
+    if (!isFirebaseConfigured || !firebaseAppCheck || !FIRESTORE_APP_CHECK_ENFORCED) {
+      setStatus("Secure Firebase submission is not active yet. No application has been sent or stored. Please contact service@siteracademynorge.no.", "error");
       return;
     }
 
