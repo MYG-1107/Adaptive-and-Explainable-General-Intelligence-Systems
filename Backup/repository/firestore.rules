@@ -1,0 +1,238 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.role == "admin";
+    }
+
+    function isReviewer() {
+      return signedIn() && request.auth.token.role == "reviewer";
+    }
+
+    function isAuthor() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "author";
+    }
+
+    function ownsManuscript(manuscriptId) {
+      return signedIn()
+        && get(/databases/$(database)/documents/manuscripts/$(manuscriptId)).data.authorId == request.auth.uid;
+    }
+
+    function isCurrentReviewer(manuscriptId) {
+      let manuscript = get(/databases/$(database)/documents/manuscripts/$(manuscriptId)).data;
+      let assignment = get(/databases/$(database)/documents/manuscripts/$(manuscriptId)/currentReviewers/$(request.auth.uid)).data;
+      return isReviewer()
+        && assignment.roundNumber == manuscript.reviewRound
+        && manuscript.status == "Under Review";
+    }
+
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+
+      // A user can create only their own basic author profile. Roles for editors,
+      // reviewers and administrators are assigned by trusted Cloud Functions.
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == "author"
+        && request.resource.data.approvalStatus == "not_required"
+        && request.resource.data.publicProfile == false
+        && request.resource.data.keys().hasOnly([
+          "uid", "email", "fullName", "affiliation", "role",
+          "approvalStatus", "publicProfile", "createdAt", "updatedAt"
+        ]);
+
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && resource.data.role == "author"
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.approvalStatus == resource.data.approvalStatus
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          "fullName", "affiliation", "country", "orcid",
+          "researchSpecialisation", "officialInstitutionalProfile",
+          "googleScholarProfile", "updatedAt"
+        ]);
+
+      allow delete: if false;
+    }
+
+    function validPublicEditorialApplication(applicationId) {
+      let data = request.resource.data;
+      return request.auth == null
+        && data.keys().hasAll([
+          "fullName", "academicDesignation", "institution", "country",
+          "orcidProfile", "googleScholarProfile",
+          "recentPublications", "researchSpecialisation", "editorialExperience",
+          "otherEditorialMemberships", "institutionalEmail", "mobileNumber",
+          "acknowledgementEmail", "acknowledgementEmailStatus", "invitationStatus",
+          "invitationResponse", "applicantResponse", "acknowledgementDocument",
+          "confidentialityConfirmed", "accuracyConfirmed",
+          "availabilityConfirmed", "privacyAcknowledged", "privacyNoticeVersion",
+          "applicationStatus", "source", "submittedAt"
+        ])
+        && data.keys().hasOnly([
+          "fullName", "academicDesignation", "institution", "country",
+          "orcidProfile", "googleScholarProfile",
+          "recentPublications", "researchSpecialisation", "editorialExperience",
+          "otherEditorialMemberships", "institutionalEmail", "mobileNumber",
+          "acknowledgementEmail", "acknowledgementEmailStatus", "invitationStatus",
+          "invitationResponse", "applicantResponse", "acknowledgementDocument",
+          "confidentialityConfirmed", "accuracyConfirmed",
+          "availabilityConfirmed", "privacyAcknowledged", "privacyNoticeVersion",
+          "applicationStatus", "source", "submittedAt"
+        ])
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 140
+        && data.academicDesignation is string && data.academicDesignation.size() >= 1 && data.academicDesignation.size() <= 160
+        && data.institution is string && data.institution.size() >= 1 && data.institution.size() <= 200
+        && data.country is string && data.country.size() >= 1 && data.country.size() <= 100
+        && data.orcidProfile is string && data.orcidProfile.size() <= 180
+        && (data.orcidProfile == "" || data.orcidProfile.matches('^https://.+'))
+        && data.googleScholarProfile is string && data.googleScholarProfile.size() <= 300
+        && (data.googleScholarProfile == "" || data.googleScholarProfile.matches('^https://.+'))
+        && data.recentPublications is list
+        && data.recentPublications.size() >= 3 && data.recentPublications.size() <= 5
+        && data.recentPublications[0] is string && data.recentPublications[0].size() >= 15 && data.recentPublications[0].size() <= 500
+        && data.recentPublications[1] is string && data.recentPublications[1].size() >= 15 && data.recentPublications[1].size() <= 500
+        && data.recentPublications[2] is string && data.recentPublications[2].size() >= 15 && data.recentPublications[2].size() <= 500
+        && (data.recentPublications.size() < 4 || (data.recentPublications[3] is string && data.recentPublications[3].size() >= 1 && data.recentPublications[3].size() <= 500))
+        && (data.recentPublications.size() < 5 || (data.recentPublications[4] is string && data.recentPublications[4].size() >= 1 && data.recentPublications[4].size() <= 500))
+        && data.researchSpecialisation is string && data.researchSpecialisation.size() >= 20 && data.researchSpecialisation.size() <= 900
+        && data.editorialExperience is string && data.editorialExperience.size() >= 3 && data.editorialExperience.size() <= 800
+        && data.otherEditorialMemberships is string && data.otherEditorialMemberships.size() <= 700
+        && data.institutionalEmail is string && data.institutionalEmail.size() >= 5 && data.institutionalEmail.size() <= 180 && data.institutionalEmail.matches('.*@.*')
+        && data.mobileNumber is string && data.mobileNumber.size() >= 7 && data.mobileNumber.size() <= 25 && data.mobileNumber.matches('^[+]?[0-9 ().-]+$')
+        && data.acknowledgementEmail is string && data.acknowledgementEmail.size() >= 5 && data.acknowledgementEmail.size() <= 180 && data.acknowledgementEmail.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+        && data.acknowledgementEmailStatus == "queued"
+        && data.invitationStatus in [
+          "Self-initiated application — not invited",
+          "Formal invitation received — accepted",
+          "Formal invitation received — response pending",
+          "Formal invitation received — declined",
+          "Other — please explain below"
+        ]
+        && data.invitationResponse is string && data.invitationResponse.size() >= 5 && data.invitationResponse.size() <= 700
+        && data.applicantResponse is string && data.applicantResponse.size() >= 10 && data.applicantResponse.size() <= 1200
+        && data.acknowledgementDocument is map
+        && data.acknowledgementDocument.keys().hasAll(["fileName", "storagePath", "contentType", "sizeBytes"])
+        && data.acknowledgementDocument.keys().hasOnly(["fileName", "storagePath", "contentType", "sizeBytes"])
+        && data.acknowledgementDocument.fileName is string && data.acknowledgementDocument.fileName.size() >= 1 && data.acknowledgementDocument.fileName.size() <= 180
+        && data.acknowledgementDocument.storagePath == "editorial-applications/" + applicationId + "/completed-acknowledgement.docx"
+        && data.acknowledgementDocument.contentType == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        && data.acknowledgementDocument.sizeBytes is int
+        && data.acknowledgementDocument.sizeBytes > 0
+        && data.acknowledgementDocument.sizeBytes <= 5242880
+        && data.confidentialityConfirmed == true
+        && data.accuracyConfirmed == true
+        && data.availabilityConfirmed == true
+        && data.privacyAcknowledged == true
+        && data.privacyNoticeVersion == "2026-12-21"
+        && data.applicationStatus == "received"
+        && data.source == "apply-for-editorial-board"
+        && data.submittedAt == request.time;
+    }
+
+    match /editorialApplications/{applicationId} {
+      // Public create only; exact schema, mobile/contact details and queue status are validated above.
+      allow create: if validPublicEditorialApplication(applicationId);
+      allow get, list: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /manuscripts/{manuscriptId} {
+      allow create: if isVerified()
+        && isAuthor()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.status == "Submitted"
+        && request.resource.data.reviewRound == 0
+        && request.resource.data.keys().hasOnly([
+          "authorId", "title", "abstract", "keywords", "status",
+          "reviewRound", "submittedAt", "updatedAt"
+        ]);
+
+      allow get, list: if isAdmin()
+        || (signedIn() && resource.data.authorId == request.auth.uid)
+        || isCurrentReviewer(manuscriptId);
+
+      // Status, review-round and editorial lifecycle changes are server-only.
+      allow update, delete: if isAdmin();
+
+      match /authorPrivate/{privateId} {
+        allow read: if isAdmin() || (signedIn() && ownsManuscript(manuscriptId));
+        allow write: if false;
+      }
+
+      match /currentReviewers/{reviewerId} {
+        allow get: if isAdmin()
+          || (isReviewer() && request.auth.uid == reviewerId);
+        allow list: if isAdmin();
+        allow write: if false;
+      }
+
+      match /versions/{versionId} {
+        allow read: if isAdmin()
+          || (signedIn() && ownsManuscript(manuscriptId))
+          || isCurrentReviewer(manuscriptId);
+        allow write: if false;
+      }
+    }
+
+    match /reviewerAssignments/{assignmentId} {
+      allow read: if isAdmin()
+        || (isReviewer() && resource.data.reviewerId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /reviews/{reviewId} {
+      // Reviewer reports and confidential editor comments are not author-readable.
+      allow read: if isAdmin()
+        || (isReviewer() && resource.data.reviewerId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /authorFeedback/{feedbackId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.authorId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /editorialDecisions/{decisionId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /volumes/{volumeId} {
+      allow read: if isAdmin() || resource.data.isPublished == true;
+      allow write: if isAdmin();
+    }
+
+    match /issues/{issueId} {
+      allow read: if isAdmin() || resource.data.isPublished == true;
+      allow write: if isAdmin();
+    }
+
+    match /publishedArticles/{articleId} {
+      allow read: if isAdmin() || resource.data.publicationStatus == "published";
+      allow write: if isAdmin();
+    }
+
+    match /system/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Deny every collection/path not explicitly covered above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
