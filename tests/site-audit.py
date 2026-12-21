@@ -619,6 +619,13 @@ def main():
             failures.append(f"Firebase editorial functions are missing security or workflow component: {marker}")
     if "match /{document=**}" not in firestore_rules or "allow read, write: if false" not in firestore_rules:
         failures.append("Firestore Rules must retain the final deny-by-default catch-all.")
+    if firestore_rules.count("match /editorialApplications/{applicationId}") != 1:
+        failures.append("Firestore Rules must contain exactly one editorialApplications match block.")
+    if firestore_rules.rstrip().endswith(")"):
+        failures.append("Firestore Rules must not contain a duplicated trailing application-rule fragment.")
+    if not firestore_rules.rstrip().endswith("}"):
+        failures.append("Firestore Rules must end with the closing service brace.")
+
     if "function userProfile(" in firestore_rules:
         failures.append("Firestore Rules contain an unused userProfile helper that should be removed.")
     editorial_application_page = (ROOT / "apply-for-editorial-board/index.html").read_text(encoding="utf-8")
