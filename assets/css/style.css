@@ -3618,7 +3618,7 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
 .editorial-form-grid .field{min-width:0;display:grid;align-content:start;gap:6px}
 .editorial-form-grid .field-wide{grid-column:1/-1}
 .editorial-form-grid label{font-size:12px;font-weight:750;color:var(--ink)}
-.editorial-form-grid input,.editorial-form-grid select,.editorial-form-grid textarea{width:100%;min-height:46px;padding:11px 12px;border:1px solid #B8C8D4;border-radius:4px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
+.editorial-form-grid input,.editorial-form-grid select,.editorial-form-grid textarea{width:100%;min-height:46px;padding:11px 12px;border:1px solid #C9D6E1;border-radius:4px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
 .editorial-form-grid textarea{min-height:116px;resize:vertical;line-height:1.6}
 .editorial-form-grid input:focus,.editorial-form-grid select:focus,.editorial-form-grid textarea:focus{outline:3px solid rgba(0,91,154,.15);border-color:#285C82}
 .editorial-application-form .field-check{align-items:flex-start;margin:0;padding:12px 13px;border:1px solid var(--line);background:#fff}
