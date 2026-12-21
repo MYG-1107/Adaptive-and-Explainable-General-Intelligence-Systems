@@ -105,6 +105,17 @@ async function run() {
         if (!title.trim()) failures.push(`${viewport.label} ${route}: title is empty`);
         if (headingCount !== 1) failures.push(`${viewport.label} ${route}: expected one H1, found ${headingCount}`);
 
+        const journalCover = await page.evaluate(() => {
+          const cover = document.querySelector("main .page-hero");
+          return cover ? {
+            asset: cover.dataset.backgroundAsset || "",
+            background: getComputedStyle(cover, "::before").backgroundImage
+          } : null;
+        });
+        if (journalCover && (!journalCover.asset.startsWith("/27/") || !journalCover.background.includes("/27/"))) {
+          failures.push(viewport.label + " " + route + ": journal page banner is not using its assigned Folder 27 photo");
+        }
+
         const dimensions = await page.evaluate(() => ({
           viewport: document.documentElement.clientWidth,
           document: document.documentElement.scrollWidth,
@@ -201,7 +212,7 @@ async function run() {
             };
           });
           const expectedTopics = ["explainable-ai", "ai-cybersecurity", "ai-healthcare", "intelligent-systems"];
-          const expectedImages = ["hero-explainable-ai.webp", "hero-ai-cybersecurity.webp", "hero-ai-healthcare.webp", "hero-intelligent-systems.webp"];
+          const expectedImages = ["2.jpg", "4.jpg", "5.jpg", "6.jpg"];
           if (heroSlides.count !== 4) failures.push(viewport.label + " homepage: expected four hero image slides, found " + heroSlides.count);
           if (JSON.stringify(heroSlides.topics) !== JSON.stringify(expectedTopics)) {
             failures.push(viewport.label + " homepage: hero image topics are missing or out of order");
@@ -215,6 +226,19 @@ async function run() {
         }
 
         if (route.startsWith("/first-symposium-2027/")) {
+          const eventCover = await page.evaluate(() => {
+            const pageHero = document.querySelector(".s-page-hero");
+            const homeHeroImage = document.querySelector(".s-hero-image");
+            return {
+              asset: (pageHero || homeHeroImage)?.dataset.imageSource || "",
+              pageBackground: pageHero ? getComputedStyle(pageHero, "::before").backgroundImage : "",
+              homeBackground: homeHeroImage ? getComputedStyle(homeHeroImage).backgroundImage : ""
+            };
+          });
+          if (!eventCover.asset.startsWith("/27/")) failures.push(viewport.label + " " + route + ": symposium hero is not using a Folder 27 image");
+          if (eventCover.pageBackground && !eventCover.pageBackground.includes("/27/")) failures.push(viewport.label + " " + route + ": symposium page banner does not use a local image");
+          if (eventCover.homeBackground && !eventCover.homeBackground.includes("/27/")) failures.push(viewport.label + " " + route + ": symposium home hero does not use a local image");
+
           const eventFooter = await page.evaluate(() => {
             const footer = document.querySelector(".s-footer");
             const legalNav = footer?.querySelector(".s-footer-legal");
