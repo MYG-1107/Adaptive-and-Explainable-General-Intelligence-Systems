@@ -34,10 +34,14 @@ jobs:
           test -f CNAME
           test -f supabase/schema.sql
           grep -q "aegis.siteracademynorge.no" CNAME
+      - name: Prepare static Pages directory (exclude repository backups)
+        run: |
+          mkdir -p _site
+          rsync -a --exclude '/Backup/' --exclude '/_site/' --exclude '/.git/' ./ _site/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
   deploy:
     environment:
       name: github-pages

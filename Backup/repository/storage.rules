@@ -1,0 +1,70 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.role == "admin";
+    }
+
+    function ownsManuscript(authorUid, manuscriptId) {
+      return signedIn()
+        && request.auth.uid == authorUid
+        && firestore.get(/databases/(default)/documents/manuscripts/$(manuscriptId)).data.authorId == authorUid;
+    }
+
+    function isCurrentReviewer(manuscriptId) {
+      let manuscript = firestore.get(/databases/(default)/documents/manuscripts/$(manuscriptId)).data;
+      let reviewer = firestore.get(/databases/(default)/documents/manuscripts/$(manuscriptId)/currentReviewers/$(request.auth.uid)).data;
+      return signedIn()
+        && request.auth.token.role == "reviewer"
+        && reviewer.roundNumber == manuscript.reviewRound
+        && manuscript.status == "Under Review";
+    }
+
+    match /editorial-applications/{applicationId}/{fileName} {
+      // Public applicants may upload one completed Word form. App Check enforcement
+      // for Cloud Storage must also be enabled in the Firebase Console before launch.
+      allow create: if request.auth == null
+        && fileName == "completed-acknowledgement.docx"
+        && request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType == "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+      // Applicant documents are private; only authorised editorial administrators can read them.
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /manuscripts/{authorUid}/{manuscriptId}/{fileName} {
+      allow read: if isAdmin()
+        || ownsManuscript(authorUid, manuscriptId)
+        || isCurrentReviewer(manuscriptId);
+
+      allow create, update: if isAdmin()
+        || (
+          ownsManuscript(authorUid, manuscriptId)
+          && request.resource != null
+          && request.resource.size > 0
+          && request.resource.size <= 15 * 1024 * 1024
+          && request.resource.contentType == "application/pdf"
+          && fileName.matches(".*\\.pdf")
+        );
+
+      // Submitted manuscript versions are retained for auditability.
+      allow delete: if false;
+    }
+
+    match /published/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
