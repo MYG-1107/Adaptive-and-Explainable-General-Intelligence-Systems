@@ -1,11 +1,12 @@
 // Firebase web configuration for the AEGIS Journal project.
 // Firebase web API keys identify the project; they are not administrator credentials.
-// Enforce access with Authentication, Firestore/Storage Rules, API restrictions and App Check.
+// Keep Security Rules deployed and App Check enforcement enabled for public application writes.
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { getFunctions } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-functions.js";
 import { getStorage } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
 
 export const firebaseConfig = Object.freeze({
   apiKey: "AIzaSyA3jNQTJJYG1uPe3XoUQofuaNb5wqC7uI8",
@@ -23,13 +24,26 @@ export const isFirebaseConfigured =
   firebaseConfig.appId.startsWith("1:");
 
 export const firebaseApp = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+
+// Public web site key only. Register the matching secret in Firebase App Check;
+// never commit or publish the secret key. The application form stays disabled until configured.
+export const APP_CHECK_RECAPTCHA_V3_SITE_KEY = "YOUR_RECAPTCHA_V3_SITE_KEY";
+const hasAppCheckSiteKey =
+  Boolean(APP_CHECK_RECAPTCHA_V3_SITE_KEY) &&
+  !APP_CHECK_RECAPTCHA_V3_SITE_KEY.startsWith("YOUR_");
+
+export const firebaseAppCheck = hasAppCheckSiteKey
+  ? initializeAppCheck(firebaseApp, {
+      provider: new ReCaptchaV3Provider(APP_CHECK_RECAPTCHA_V3_SITE_KEY),
+      isTokenAutoRefreshEnabled: true
+    })
+  : null;
+
 export const firebaseAuth = getAuth(firebaseApp);
 export const firestore = getFirestore(firebaseApp);
 export const firebaseFunctions = getFunctions(firebaseApp, "europe-west1");
 export const firebaseStorage = getStorage(firebaseApp);
 
-// The current Firebase project is on Spark. Storage and Cloud Functions are prepared
-// in this repository but cannot be deployed/used until the project is upgraded to Blaze.
 export const FIREBASE_FUNCTIONS_REGION = "europe-west1";
 export const FIREBASE_STORAGE_REQUIRES_BLAZE = true;
 export const FIREBASE_FUNCTIONS_REQUIRE_BLAZE = true;
