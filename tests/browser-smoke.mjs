@@ -59,10 +59,10 @@ async function stubExternalServices(context) {
   const firebaseModuleStubs = {
     "firebase-app.js": "export function initializeApp(config){return {options:config};} export function getApps(){return [];}",
     "firebase-auth.js": "export function getAuth(){return {};}",
-    "firebase-firestore.js": "export function getFirestore(){return {};} export function addDoc(){return Promise.resolve({id:'smoke-application-id'});} export function collection(){return {};} export function serverTimestamp(){return new Date();}",
+    "firebase-firestore.js": "export function getFirestore(){return {};} export async function addDoc(reference,data){window.__firebaseTest ||= {writes:[]}; window.__firebaseTest.writes.push({path:reference.path,data}); return {id:'smoke-application-id'};} export function collection(_db,path){return {path};} export function serverTimestamp(){return {__serverTimestamp:true};}",
     "firebase-functions.js": "export function getFunctions(){return {};}",
     "firebase-storage.js": "export function getStorage(){return {};}",
-    "firebase-app-check.js": "export class ReCaptchaEnterpriseProvider{constructor(siteKey){this.siteKey=siteKey;}} export function initializeAppCheck(){return {};} export async function getToken(){return {token:'smoke-token'};}"
+    "firebase-app-check.js": "export class ReCaptchaEnterpriseProvider{constructor(siteKey){this.siteKey=siteKey;}} export function initializeAppCheck(){return {};} export async function getToken(){window.__firebaseTest ||= {writes:[]}; window.__firebaseTest.tokenRequests=(window.__firebaseTest.tokenRequests||0)+1; return {token:'smoke-token'};}"
   };
   await context.route(/^https:\/\/www\.gstatic\.com\/firebasejs\/13\.5\.1\/[^?]+\.js$/, (route) => {
     const filename = new URL(route.request().url()).pathname.split("/").pop();
@@ -125,11 +125,38 @@ async function run() {
           if (await page.locator("#editorial-application-form [required]").count() < 16) failures.push(`${viewport.label}: editorial application form is missing required declarations`);
           if (await page.locator("#app-publication-4").evaluate((field) => field.required)) failures.push(`${viewport.label}: publication four must be optional`);
           if (await page.locator("#app-publication-5").evaluate((field) => field.required)) failures.push(`${viewport.label}: publication five must be optional`);
-          if (await page.locator("#editorial-application-submit").isEnabled()) failures.push(`${viewport.label}: Firebase application form must remain disabled until App Check is enforced`);
-          if (!(await page.locator("#editorial-application-status").innerText()).includes("App Check")) failures.push(`${viewport.label}: application page must explain its App Check activation gate`);
+          if (!await page.locator("#editorial-application-submit").isEnabled()) failures.push(`${viewport.label}: Firebase application form should be enabled after App Check enforcement`);
+          if (!(await page.locator("#editorial-application-status").innerText()).includes("stored in the AEGIS Firebase database")) failures.push(`${viewport.label}: application page must explain Firebase storage`);
           if (await page.locator('script[type="module"][src="/assets/js/editorial-application.js"]').count() !== 1) failures.push(`${viewport.label}: Firebase application module is not loaded exactly once`);
-          if (await page.locator("#editorial-application-submit").isEnabled()) failures.push(`${viewport.label}: Firebase application form must remain disabled until App Check is enforced`);
-          if (!(await page.locator("#editorial-application-status").innerText()).includes("App Check")) failures.push(`${viewport.label}: application page must explain its App Check activation gate`);
+
+          const sampleValues = {
+            "#app-full-name": "Test Applicant",
+            "#app-designation": "Associate Professor",
+            "#app-institution": "Example University",
+            "#app-country": "Norway",
+            "#app-institutional-profile": "https://example.edu/people/test-applicant",
+            "#app-publication-1": "Explainable adaptive learning systems in practice, 2026, Example Journal.",
+            "#app-publication-2": "Auditing trustworthy agentic artificial intelligence, 2025, Example Conference.",
+            "#app-publication-3": "Human-centred evaluation of interpretable machine learning, 2025, Example Journal.",
+            "#app-research-specialisation": "Explainable artificial intelligence, adaptive learning, trustworthy intelligent agents and evaluation.",
+            "#app-editorial-experience": "Reviewer for two peer-reviewed AI research journals.",
+            "#app-institutional-email": "test.applicant@example.edu",
+            "#app-invitation-response": "This is a self-initiated application for consideration."
+          };
+          for (const [selector, sampleValue] of Object.entries(sampleValues)) {
+            await page.locator(selector).fill(sampleValue);
+          }
+          await page.locator("#app-invitation-status").selectOption({ label: "Self-initiated application — not invited" });
+          for (const checkbox of ["#app-confidentiality", "#app-accuracy", "#app-availability", "#app-privacy"]) {
+            await page.locator(checkbox).check();
+          }
+          await page.locator("#editorial-application-submit").click();
+          await page.locator("#editorial-application-status").waitFor({ state: "visible" });
+          await page.waitForFunction(() => document.querySelector("#editorial-application-status")?.textContent.includes("reference number"));
+          const storedApplication = await page.evaluate(() => window.__firebaseTest?.writes?.[0] || null);
+          if (storedApplication?.path !== "editorialApplications") failures.push(`${viewport.label}: sample application was not written to the editorialApplications collection`);
+          if (storedApplication?.data?.recentPublications?.length !== 3) failures.push(`${viewport.label}: sample application did not preserve the three required publications`);
+          if (!window.__firebaseTest?.tokenRequests) failures.push(`${viewport.label}: App Check token was not requested before writing the application`);
         }
         if (route === "/editorial-board/" || route === "/contact/") {
           const visibleText = await page.locator("main").innerText();
