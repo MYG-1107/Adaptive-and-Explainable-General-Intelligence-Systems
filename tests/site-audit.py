@@ -571,3 +571,10 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+    # Both public-facing footers must use white backgrounds and dark readable text.
+    if ".site-footer{\\n  background:#FFFFFF!important;" not in journal_css:
+        raise SystemExit("Journal footer must use a white background.")
+    if ".s-footer{\\n  background:#FFFFFF!important;" not in symposium_css:
+        raise SystemExit("Symposium footer must use a white background.")
