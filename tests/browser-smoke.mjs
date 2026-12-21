@@ -131,6 +131,7 @@ async function run() {
             hasPrivacy: footerLinks.includes("/privacy/"),
             hasImageCredits: footerLinks.includes("/image-credits/"),
             hasPortal: footerLinks.includes("/portal/"),
+            portalLinksHidden: [...document.querySelectorAll('a[href^="/portal/"]')].every((link) => getComputedStyle(link).display === "none"),
             hasBackToTop: footerLinks.includes("#top"),
             brandRight,
             navLeft
@@ -141,6 +142,7 @@ async function run() {
           if (JSON.stringify(journalChrome.navLinks) !== JSON.stringify(expectedNav)) {
             failures.push(`${viewport.label} ${route}: journal header navigation is inconsistent`);
           }
+          if (!journalChrome.portalLinksHidden) failures.push(`${viewport.label} ${route}: public editorial portal links are not hidden`);
           if (journalChrome.footerColumnCount !== 4) failures.push(`${viewport.label} ${route}: footer does not have four shared content columns`);
           const expectedColumns = viewport.label === "desktop" ? 4 : viewport.label === "tablet" ? 2 : 1;
           if (journalChrome.footerGridColumns !== expectedColumns) {
