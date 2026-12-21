@@ -26,7 +26,7 @@ The public Apply for Editorial Board page writes a single validated document to 
 
 **App Check must be enforced for Cloud Firestore before the public create rule is deployed and the form is enabled.** The web app uses reCAPTCHA v3 App Check; its public site key is configured in `assets/js/firebase/config.js`, while the matching reCAPTCHA secret is registered only in Firebase Console. The application page stays disabled until both the site key is present in code and the Firestore App Check enforcement flag is set to true. App Check reduces abuse but is not a complete spam-prevention guarantee.
 
-Applications are visible to project administrators in Firebase Console → Firestore Database → `editorialApplications`. The current web dashboard does not yet include an editorial-application review screen, and no automatic email acknowledgement is sent.
+Applications are visible to project administrators in Firebase Console → Firestore Database → `editorialApplications`. Do not use real applicant details for test submissions; use the Firebase Emulator Suite for development tests. The current web dashboard does not yet include an editorial-application review screen, and no automatic email acknowledgement is sent.
 
 ## Role model
 
