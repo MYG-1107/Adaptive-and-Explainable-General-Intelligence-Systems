@@ -136,7 +136,7 @@ function getAcknowledgementFileDetails(file) {
     throw new Error("Upload the completed acknowledgement as a Word document (.docx) or PDF (.pdf).");
   }
   if (!file.size || file.size > MAX_ACKNOWLEDGEMENT_BYTES) {
-    throw new Error("The acknowledgement document must be smaller than 10 MB.");
+    throw new Error("The acknowledgement document must not exceed 10 MB.");
   }
   if (file.type && file.type !== allowed[extension] && file.type !== "application/octet-stream") {
     throw new Error("The selected file type does not match its file extension. Please choose a DOCX or PDF document.");
