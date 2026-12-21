@@ -3398,14 +3398,14 @@ a[href^="/portal/"], .nav-portal{display:none!important}
 .site-footer .footer-brand{display:flex;align-items:center;justify-content:center;width:100%;max-width:250px;margin:0;padding:10px 14px;border-radius:6px;background:#fff}
 .site-footer .footer-logo{display:block;width:auto;height:76px;max-height:76px;max-width:100%;object-fit:contain}
 .site-footer .footer-identity-copy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;min-width:0}
-.site-footer .footer-identity-copy p{margin:0;color:#D7E3EC;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.site-footer .footer-identity-copy p{margin:0;color:#D5E0E9;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
 .site-footer .footer-identity-copy p:first-child{grid-column:1/-1;margin-bottom:3px;color:#fff;font-size:16px;font-weight:750;line-height:1.4}
-.site-footer .footer-identity-copy p a{color:#A9E2D7!important;text-decoration:underline;text-underline-offset:3px}
+.site-footer .footer-identity-copy p a{color:#A9E1D8!important;text-decoration:underline;text-underline-offset:3px}
 .site-footer .footer-essential-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 25px;width:min(calc(100% - 34px),var(--content));margin:24px auto 0;padding:16px 0 14px;border-top:1px solid rgba(255,255,255,.18);border-bottom:1px solid rgba(255,255,255,.18);box-sizing:border-box}
-.site-footer .footer-essential-links a{display:inline-flex;width:auto;margin:0;color:#D7E3EC;font-size:12px;line-height:1.5;text-decoration:none}
+.site-footer .footer-essential-links a{display:inline-flex;width:auto;margin:0;color:#D5E0E9;font-size:12px;line-height:1.5;text-decoration:none}
 .site-footer .footer-essential-links a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
-.site-footer .footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px 22px;margin:0 auto;padding-top:14px;border-top:0;color:#B9CAD7;font-size:11px}
-.site-footer .footer-bottom a{color:#D7E3EC}
+.site-footer .footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px 22px;margin:0 auto;padding-top:14px;border-top:0;color:#B8C9D8;font-size:11px}
+.site-footer .footer-bottom a{color:#D5E0E9}
 @media(max-width:700px){
   .site-footer{padding:24px 0 14px!important}
   .site-footer .footer-identity-column{grid-template-columns:1fr;gap:13px}
