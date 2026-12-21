@@ -3680,3 +3680,68 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   opacity:.58;
   cursor:not-allowed;
 }
+
+
+/* Conditional editorial appointment acknowledgement upload and success feedback. */
+.editorial-acknowledgement-guidance{
+  margin:24px 0 26px;
+  padding:22px 24px;
+  border:1px solid var(--line);
+  border-left:4px solid var(--forest);
+  background:var(--surface-alt);
+}
+.editorial-acknowledgement-guidance .eyebrow{margin:0 0 9px}
+.editorial-acknowledgement-guidance h2{
+  margin:0 0 9px;
+  font:500 clamp(23px,2.6vw,30px)/1.18 var(--serif);
+}
+.editorial-acknowledgement-guidance p{
+  max-width:850px;
+  margin:8px 0 12px;
+  font-size:13px;
+  line-height:1.75;
+}
+.editorial-acknowledgement-guidance .editorial-acknowledgement-reminder{
+  color:var(--muted);
+  font-size:12px;
+}
+.editorial-acknowledgement-guidance .button{margin-top:3px}
+.editorial-application-form [hidden]{display:none!important}
+.editorial-application-form #app-acknowledgement-document{
+  width:100%;
+  min-height:48px;
+  padding:10px;
+  border:1px dashed #9AA99D;
+  background:var(--surface);
+  color:var(--ink);
+  font-size:12px;
+}
+.editorial-application-form #app-acknowledgement-document-help{
+  display:block;
+  font-size:11px;
+  line-height:1.6;
+}
+.editorial-application-form .form-note{
+  margin:16px 0 0;
+  padding:13px 15px;
+  border-radius:4px;
+  font-size:13px;
+  line-height:1.65;
+}
+.editorial-application-form .form-note.success{
+  border:1px solid #B7D2BF;
+  border-left:4px solid #287247;
+  background:#EFF7F0;
+  color:#194B2D;
+  font-weight:650;
+}
+.editorial-application-form .form-note.error{
+  border:1px solid #E5C1B9;
+  border-left:4px solid var(--clay);
+  background:#FBF1ED;
+  color:#742E20;
+}
+@media(max-width:700px){
+  .editorial-acknowledgement-guidance{padding:18px 17px}
+  .editorial-acknowledgement-guidance .button{width:100%;white-space:normal;text-align:center}
+}
