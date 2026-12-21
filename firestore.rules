@@ -17,6 +17,11 @@ service cloud.firestore {
       return signedIn() && request.auth.token.role == "reviewer";
     }
 
+    function isAuthor() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "author";
+    }
+
     function userProfile(uid) {
       return get(/databases/$(database)/documents/users/$(uid));
     }
@@ -74,6 +79,7 @@ service cloud.firestore {
 
     match /manuscripts/{manuscriptId} {
       allow create: if isVerified()
+        && isAuthor()
         && request.resource.data.authorId == request.auth.uid
         && request.resource.data.status == "Submitted"
         && request.resource.data.reviewRound == 0
