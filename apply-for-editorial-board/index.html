@@ -42,7 +42,15 @@
       </ol>
 
       <div class="section-heading" style="margin-top:48px"><div><p class="eyebrow">Application details</p><h2>Provide your details in the order below.</h2></div></div>
-      <p class="muted">Please complete the fields in sequence. Provide three to five recent publications relevant to AEGIS. The first three publication entries are required; entries four and five are optional. For each publication, include the title, year, venue or journal, and DOI or stable link where available. Once secure submission is activated, applications will be stored in the AEGIS Firebase database after secure verification. Do not submit passwords, identity documents or unrelated sensitive information. No file attachments are collected through this form.</p>
+      <p class="muted">Please complete the fields in sequence. Provide three to five recent publications relevant to AEGIS. The first three publication entries are required; entries four and five are optional. For each publication, include the title, year, venue or journal, and DOI or stable link where available. Do not submit passwords, identity documents or unrelated sensitive information.</p>
+
+      <aside class="editorial-acknowledgement-guidance" aria-labelledby="editorial-acknowledgement-title">
+        <p class="eyebrow">For formally appointed members</p>
+        <h2 id="editorial-acknowledgement-title">Editorial Board Member acknowledgement document</h2>
+        <p>This declaration is for candidates who have received and accepted a formal appointment as an AEGIS Editorial Board Member. Download the Word document, complete the personal details, sign and date it, then save it and upload it in the form after selecting <strong>“Formal invitation received — accepted”</strong>.</p>
+        <p class="editorial-acknowledgement-reminder">Submitting an application does not itself mean that you have been appointed. Applicants who are applying independently or are still awaiting a response should not complete this appointment-acceptance document.</p>
+        <a class="button button-secondary" href="/editorial%20board%20member%20acknowlegdement.docx" download="AEGIS-Editorial-Board-Member-Acknowledgement.docx">Download acknowledgement document (.docx)</a>
+      </aside>
 
       <form id="editorial-application-form" class="contact-form editorial-application-form">
         <div class="editorial-form-grid">
@@ -70,6 +78,11 @@
 
           <div class="field field-wide"><label for="app-invitation-status">12. Invitation status *</label><select id="app-invitation-status" name="Invitation status" required><option value="">Select your status</option><option>Self-initiated application — not invited</option><option>Formal invitation received — accepted</option><option>Formal invitation received — response pending</option><option>Formal invitation received — declined</option><option>Other — please explain below</option></select></div>
           <div class="field field-wide"><label for="app-invitation-response">Invitation status and response / role of interest *</label><textarea id="app-invitation-response" name="Invitation status and response" required minlength="5" maxlength="700" placeholder="If invited, provide the role offered and your response. If applying independently, state which role or roles you wish to be considered for and briefly explain your interest."></textarea></div>
+          <div class="field field-wide" id="app-acknowledgement-upload-field" hidden>
+            <label for="app-acknowledgement-document">13. Completed and signed Editorial Board Member acknowledgement *</label>
+            <input id="app-acknowledgement-document" name="Signed Editorial Board Member acknowledgement" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.pdf,application/pdf" aria-describedby="app-acknowledgement-document-help" disabled>
+            <span id="app-acknowledgement-document-help" class="field-help">Required only when you have received and accepted a formal Editorial Board Member appointment. Accepted formats: DOCX or PDF. Maximum file size: 10 MB.</span>
+          </div>
         </div>
 
         <div class="field-check"><input id="app-confidentiality" name="Confidentiality commitment" type="checkbox" value="Confirmed" required><label for="app-confidentiality">I agree to protect confidential manuscript, reviewer and editorial information if appointed. *</label></div>
@@ -79,7 +92,7 @@
 
         <div class="editorial-honeypot" aria-hidden="true"><label for="app-website">Leave this field empty</label><input id="app-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
         <button id="editorial-application-submit" class="button button-primary" type="submit" disabled>Submit application to AEGIS</button>
-        <p id="editorial-application-status" class="form-note" role="status" aria-live="polite">Enter the email address where you would like to receive your acknowledgement letter. A confirmation reference will appear after your application is successfully received.</p>
+        <p id="editorial-application-status" class="form-note" role="status" aria-live="polite">Please complete the required fields and declarations. A confirmation message will appear after your application is successfully received.</p>
       </form>
 
       <div class="editorial-msforms-note"><h2>Application privacy and acknowledgement</h2><p>Applications are stored in the Cloud Firestore `editorialApplications` collection in the AEGIS Firebase project (European multi-region, EUR3). Firebase App Check with reCAPTCHA Enterprise protects public submissions. Records are not publicly readable and are restricted to authorised editorial administrators. The separate acknowledgement email address is used to send a receipt letter after the journal's email-delivery function is activated. Until that function is deployed, the application is saved but an automatic acknowledgement email is not sent. See the <a href="/privacy/">Privacy &amp; Data Protection notice</a> for details.</p></div>
