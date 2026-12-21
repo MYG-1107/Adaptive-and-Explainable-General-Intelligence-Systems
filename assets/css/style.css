@@ -3724,11 +3724,11 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   gap:13px;
   margin:8px 0 0;
   padding:18px 19px;
-  border:1px solid #B8DCC5;
-  border-left:4px solid #24734D;
+  border:1px solid #276548;
+  border-left:4px solid #276548;
   border-radius:10px;
-  background:#F0F8F2;
-  color:#174B33;
+  background:#E5F2EC;
+  color:#17463C;
 }
 .editorial-success-alert[hidden]{display:none}
 .editorial-success-icon{
@@ -3737,20 +3737,20 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   width:38px;
   height:38px;
   border-radius:50%;
-  background:#D9EFE0;
-  color:#17623D;
+  background:#E5F2EC;
+  color:#276548;
   font-size:22px;
   font-weight:800;
 }
 .editorial-success-alert h3{
   margin:0 0 5px;
-  color:#174B33;
+  color:#17463C;
   font-size:16px;
   line-height:1.35;
 }
 .editorial-success-alert p{
   margin:0;
-  color:#315F47;
+  color:#276548;
   font-size:13px;
   line-height:1.65;
 }
