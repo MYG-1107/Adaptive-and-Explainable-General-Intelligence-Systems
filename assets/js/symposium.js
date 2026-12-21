@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     programme:"9.jpg",
     papers:"2.jpg",
     dates:"12.jpg",
-    tracks:"4.jpg",
+    tracks:"8.jpg",
     submission:"2.jpg",
     review:"3.jpg",
     presentation:"11.jpg",
