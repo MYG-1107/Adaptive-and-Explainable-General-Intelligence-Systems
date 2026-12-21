@@ -5,10 +5,10 @@ Static academic journal website and editorial workflow for **AEGIS**, published 
 - Public site: https://aegis.siteracademynorge.no
 - Frontend: HTML5, CSS3, ES modules, vanilla JavaScript
 - Hosting: GitHub Pages
-- Backend: Supabase PostgreSQL, Auth, Row-Level Security, private/public Storage, Edge Functions
-- Email: Supabase Auth custom SMTP for verification and invitations; Resend API for editorial-decision notifications
+- Backend target: Firebase Authentication, Cloud Firestore, Firestore Security Rules, Cloud Storage and Cloud Functions
+- Email: Firebase Auth verification/password recovery and Resend notifications from trusted server functions
 
-The website is build-tool-free. GitHub Pages serves the files directly. Only the Supabase project URL and public anon key belong in browser code. Never expose a Supabase service_role key, Resend API key, SMTP password, or database password in this repository.
+The website is build-tool-free. GitHub Pages serves the public files directly. Firebase web configuration belongs in browser code; Firebase Admin credentials, Resend API keys and other server secrets must remain in Firebase Functions secrets and must never be committed.
 
 Public pages use clean directory URLs such as `/aims-scope/` and `/portal/`; legacy `.html` page URLs redirect to their clean routes. Published article landing pages should likewise be deployed as a directory containing `index.html`.
 
@@ -25,7 +25,7 @@ The publisher has confirmed the following information for the public journal web
 - DOI registration: not yet established
 - APC / submission-fee policy: under consideration; do not advertise a fee or claim that publication is free until the publisher approves and publishes the policy
 - Editorial Board: recruitment and appointments are in progress
-- Supabase: project not yet created; the portal is not operational until the database, Auth, Storage, SMTP, and Edge Functions are configured and tested
+- Firebase project: `aegis-journal-77b8e` created; the default Firestore database exists and is currently empty. Firebase client configuration, initial security rules and server-function foundations are being prepared. The portal is not yet migrated or operational. The project is currently on Spark, so Cloud Storage and Cloud Functions cannot be deployed until billing is upgraded to Blaze.
 
 The public Contact page is available at `/contact/`. Editorial leadership and board appointments are being recruited; only verified and accepted appointments may be published with the individual's consent. Do not invent an ISSN, DOI prefix, fee waiver, publication history, index listing, or board appointment.
 
@@ -52,6 +52,14 @@ The public Contact page is available at `/contact/`. Editorial leadership and bo
 ├── assets/js/{config,site,auth,portal,public-data,author,reviewer,admin}.js
 ├── templates/README.txt
 ├── volumes/v1i1/article-template.html
+├── firebase.json
+├── .firebaserc
+├── firestore.rules
+├── firestore.indexes.json
+├── storage.rules
+├── firebase/FIRESTORE_SCHEMA.md
+├── functions/src/index.ts
+├── assets/js/firebase/{config,auth}.js
 ├── supabase/schema.sql
 ├── supabase/migrations/20261218_01_editorial_workflow_hardening.sql
 ├── supabase/config.toml
@@ -60,74 +68,84 @@ The public Contact page is available at `/contact/`. Editorial leadership and bo
 └── robots.txt
 ~~~
 
-## 2. Create and configure Supabase
+## 2. Firebase project configuration
 
-1. Create a Supabase project and select a region appropriate for the journal's data-governance requirements.
-2. In the Supabase SQL Editor, run the complete supabase/schema.sql file for a fresh project. It creates role and workflow enums, profile triggers, manuscript and review tables, transactional editorial RPCs, RLS policies, safe public/author views, and Storage buckets. For an existing project that already has the earlier schema, apply each file in `supabase/migrations/` in filename order; back up the database first and verify the migration result before deploying the matching frontend/Edge Function code.
-3. In Project Settings → API, copy the Project URL and the anon / publishable key. Edit assets/js/config.js:
+The current backend target is Firebase project `aegis-journal-77b8e`. The default Cloud Firestore database has been created in Firebase Console. No manual collections are required: Firestore creates each collection when the first secured document is written.
 
-~~~js
-export const SUPABASE_URL = "https://YOUR-REAL-PROJECT-REF.supabase.co";
-export const SUPABASE_ANON_KEY = "YOUR_REAL_ANON_OR_PUBLISHABLE_KEY";
-~~~
+### Firebase Console checklist
 
-The anon key is designed for browser use only when RLS is enabled and correctly configured. Do not use the service_role key here.
+1. In **Project settings → General → Your apps**, confirm the registered web application is named **AEGIS Journal** and its project ID is `aegis-journal-77b8e`.
+2. In **Security → Authentication → Sign-in method**, enable **Email/Password**.
+3. In **Authentication → Settings → Authorized domains**, add `aegis.siteracademynorge.no`.
+4. In **Firestore Database → Settings**, record the selected database location. The Cloud Functions source currently targets `europe-west1`; confirm the chosen function region is suitable for the Firestore location and journal data-residency requirements before deployment.
+5. Keep the database in production mode. The repository's `firestore.rules` denies unlisted access by default.
 
-4. In Authentication → URL Configuration, set the Site URL to https://aegis.siteracademynorge.no and add these Redirect URLs:
-   - https://aegis.siteracademynorge.no/portal/
-   - https://aegis.siteracademynorge.no/portal/?verified=1
-   - https://aegis.siteracademynorge.no/portal/?mode=set-password
-   - https://aegis.siteracademynorge.no/portal/?mode=reset-password
-   - Your local development URL, for example http://localhost:5500/portal/
+The public Firebase Web SDK configuration is stored in `assets/js/firebase/config.js`. Firebase web API keys identify the project and are not administrator credentials; restrict the key to the APIs used by this Firebase app and protect backend data with Security Rules and App Check. Never put a service-account JSON, Admin SDK private key, or Resend secret in browser code.
 
-5. Enable email confirmations in Authentication → Providers → Email. Require strong passwords and consider enabling MFA for editorial administrators.
-6. Configure a custom SMTP provider in Authentication → SMTP Settings. Use a verified sender/domain from Resend, Brevo, or another transactional email service. Set SMTP host, port, username, password, sender email, and sender name. Configure SPF, DKIM, and DMARC records with the provider. Test signup confirmation, password reset, and reviewer invitation emails before launch.
-7. Configure Auth email templates, especially Confirm signup, Invite user, and Reset password, so the links return to the AEGIS portal. The reviewer invitation is a one-time secure link; reviewers set their own password rather than receiving a shared or plaintext password.
+### Install the Firebase CLI and deploy Firestore rules
 
-### Configure Edge Function secrets and deploy
-
-Install the Supabase CLI, authenticate, and link this repository to the project:
+Use Node.js 22 or later and the Firebase CLI:
 
 ~~~bash
-supabase login
-supabase link --project-ref YOUR_PROJECT_REF
+npm install --global firebase-tools@15.40.0
+firebase login
+firebase use aegis-journal-77b8e
+firebase deploy --only firestore:rules,firestore:indexes
 ~~~
 
-Set server-side secrets (replace values locally; do not commit them):
+The rules and indexes may be deployed while the project is on Spark. They do not activate Cloud Storage or Cloud Functions.
+
+### Cloud Functions secrets
+
+Before deploying server functions, configure the one-time bootstrap administrator email and a verified Resend sender:
 
 ~~~bash
-supabase secrets set RESEND_API_KEY=re_xxxxxxxxx EMAIL_FROM="AEGIS Editorial Office <editorial@your-verified-domain>" APP_URL=https://aegis.siteracademynorge.no ALLOWED_ORIGIN=https://aegis.siteracademynorge.no
+firebase functions:secrets:set AEGIS_BOOTSTRAP_ADMIN_EMAIL
+firebase functions:secrets:set AEGIS_RESEND_API_KEY
+firebase functions:secrets:set AEGIS_RESEND_FROM
 ~~~
 
-Supabase provides SUPABASE_URL, SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY to deployed Edge Functions. Never copy the service key into website JavaScript or GitHub Pages.
+Use the administrator's exact email in the first secret. Use a Resend API key in the second, and a verified sender identity such as `AEGIS Editorial Office <service@siteracademynorge.no>` in the third. Do not put any of these values in GitHub.
 
-Deploy the privileged functions:
+### Billing gate for Storage and Cloud Functions
+
+The project is currently on Firebase Spark. Cloud Storage for Firebase and Cloud Functions require the Blaze pay-as-you-go plan. Storage buckets are not available on Spark, and Cloud Functions cannot be deployed on Spark. Review the billing account, configure budget alerts and spend caps, and obtain the account owner's approval before upgrading. Budget alerts alone do not cap charges.
+
+After the project owner approves Blaze and a default Storage bucket is provisioned:
 
 ~~~bash
-supabase functions deploy admin-create-reviewer
-supabase functions deploy admin-manage
-supabase functions deploy editorial-decision
+firebase deploy --only storage
+firebase deploy --only functions
 ~~~
 
-The functions validate the caller's access token and confirm the caller has the admin profile role before using the service-role client. Their CORS origin is restricted to `ALLOWED_ORIGIN`; set that secret to the exact production origin (and a separate approved origin for a controlled preview environment if required). They are not intended to be called anonymously.
+The default bucket name configured by Firebase is `aegis-journal-77b8e.firebasestorage.app`. Do not assume Storage is available before the project is upgraded and the bucket is provisioned.
 
-## 3. Create the first administrator
+### Local development
 
-1. Register your own account through /portal/ as an author and verify the email.
-2. In Supabase SQL Editor, replace the email below and run the bootstrap statements. Run this only from the trusted SQL console:
+Use the Firebase Local Emulator Suite before connecting production data:
 
-~~~sql
-update auth.users
-set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
-where id = (select id from auth.users where email = 'YOUR_ADMIN_EMAIL' limit 1);
-
-update public.profiles
-set role = 'admin', approval_status = 'approved'
-where id = (select id from auth.users where email = 'YOUR_ADMIN_EMAIL' limit 1);
+~~~bash
+firebase emulators:start --only auth,firestore,functions
 ~~~
 
-3. Sign out and sign in again so the session refreshes. Confirm the Admin Dashboard is shown.
-4. Do not grant admin access through editable user metadata or a browser-side update. The role is stored in Supabase app metadata/profile and is not a self-service field.
+The Cloud Storage emulator can be included after Storage is enabled and its rules are ready. Do not use production data or real author manuscripts for emulator tests.
+
+## 3. First administrator and access controls
+
+1. Enable Email/Password sign-in and add the journal domain to Authorized domains.
+2. Register the designated first administrator through Firebase Authentication and verify that mailbox.
+3. Ensure the corresponding `users/{uid}` profile has been created by the Firebase author-registration flow.
+4. Set `AEGIS_BOOTSTRAP_ADMIN_EMAIL` to that exact verified address as a Cloud Functions secret.
+5. After Blaze has been approved and the functions have been deployed, call `bootstrapFirstAdmin` once while signed in as that verified account.
+6. Sign out and sign in again so Firebase refreshes the administrator custom claim. The bootstrap lock at `system/bootstrap` prevents a second initial administrator from being created through this route.
+
+Reviewer accounts, reviewer assignments, reviewer reports and final editorial decisions are handled by trusted Cloud Functions. Browser clients cannot change account roles or write review assignments, confidential review reports, editorial decisions, published article records or bootstrap state directly.
+
+### Migration status — do not enable the portal yet
+
+The Firebase project and security foundation are being prepared, but the existing author, reviewer and admin dashboard modules still import the legacy Supabase client. They have not yet been migrated to the Firebase data model. The existing `supabase/` directory is retained as a legacy implementation reference; do not apply its SQL schema or deploy its Edge Functions for the new Firebase project.
+
+Do not announce the editorial portal as active or accept production manuscripts until the Firebase client migration, Storage deployment, Cloud Functions deployment, role bootstrap, email delivery, rules tests, backup plan and end-to-end author/reviewer/admin tests are complete.
 
 ## 4. Editorial workflow
 
@@ -145,7 +163,7 @@ Authors register and verify email, then submit a title, abstract, keywords, co-a
 
 ### Reviewers
 
-There is no public reviewer registration. An administrator creates an account from the Admin Dashboard. Supabase Auth sends a secure invitation using the configured SMTP provider. Reviewers can access only explicitly assigned manuscripts. Reviewer access to the PDF is mediated by Storage RLS and the frontend creates a five-minute signed URL. Reviews contain separate confidential editor comments and constructive author comments. Authors receive only the author-facing comments through a separate view after an editorial decision is recorded.
+There is no public reviewer registration. An administrator creates an account from the Admin Dashboard. Firebase Authentication invitations are sent by the trusted reviewer-invitation Cloud Function using the configured Resend service. Reviewers can access only explicitly assigned manuscripts. Reviewer access to the PDF is mediated by Storage RLS and the frontend creates a five-minute signed URL. Reviews contain separate confidential editor comments and constructive author comments. Authors receive only the author-facing comments through a separate view after an editorial decision is recorded.
 
 ### Editors and publication
 
@@ -153,7 +171,7 @@ The author submission must include funding, conflict-of-interest, ethics/consent
 
 The administrator must assign exactly two different approved reviewers for each research article. The assignment and manuscript status transition are performed by a database RPC in one transaction. A final decision is committed by a second transactional RPC only after both reviewers in the active round have submitted reports with an explicit conflict-free confirmation. The decision remains available in the portal if Resend delivery fails; the response reports that email was not confirmed and the function logs should be reviewed. Reviewer assignments are retained by review round for an audit trail. The database access helper grants manuscript and private-file access only to reviewers assigned in the latest round, so a reviewer replaced in a later round does not retain access to the current private manuscript files. Manuscript versions are normalised during migration and a partial unique index ensures that only one version per manuscript can be marked current; publication RPCs accept only that current version. Authors can remove an orphaned upload if its version registration fails, but cannot delete a PDF after it has been registered in the manuscript history. The review-insert policy independently requires the latest round and an `Under Review` manuscript state, preventing a stale reviewer from bypassing the interface and inserting a report directly.
 
-Before publishing, create the relevant volume and issue in the Admin Dashboard. For an accepted paper, choose the final manuscript PDF, issue, display author names, pages, and the article landing-page path. The backend copies the PDF from private storage to the public published-papers bucket and records the publication.
+Before publishing, create the relevant volume and issue in the Admin Dashboard. For an accepted paper, choose the final manuscript PDF, issue, display author names, pages, and the article landing-page path. The Firebase publication workflow will copy the approved PDF from private Storage to the public published bucket and record the publication after the Storage and Cloud Functions migration is deployed.
 
 **Important static-site publication step:** the Edge Function cannot write files into this GitHub repository. For each article, create a directory such as `volumes/v1i1/article-slug/` with an `index.html` copied from `volumes/v1i1/article-template.html`. Replace every placeholder (including all Google Scholar Highwire Press citation metadata and the public PDF URL), and commit that page through a pull request. Enter the directory URL ending in `/` in the editorial portal. Confirm the clean landing-page URL and PDF work before announcing the article. The publication record becomes visible in the archives once its issue and volume are marked published.
 
@@ -235,7 +253,7 @@ Implementation status labels on the pages are transcribed carefully from the sup
 
 ## 10. Editorial Board application email form
 
-AEGIS editorial-member expressions of interest are received directly at `service@siteracademynorge.no` from the public Editorial Board page. The portal's author, reviewer and administrator application/authentication components remain in the repository; the portal is no longer linked from public navigation and remains `noindex,nofollow`. Author account registration and sign-in continue to use Supabase Auth when the project is configured.
+AEGIS editorial-member expressions of interest are received directly at `service@siteracademynorge.no` from the public Editorial Board page. The portal's author, reviewer and administrator application/authentication components remain in the repository; the portal is no longer linked from public navigation and remains `noindex,nofollow`. Firebase Authentication is the selected target for account registration and sign-in; the legacy Supabase-powered portal is not active while this migration is in progress.
 
 **One-time activation required:** FormSubmit sends an activation request to the recipient mailbox when the form is first used. The mailbox owner must open that email and confirm the form before normal submissions are forwarded. After activation, test the form from the live website. Keep FormSubmit's CAPTCHA enabled. The form includes a honeypot field and redirects to `/editorial-application-received/`.
 
