@@ -72,18 +72,20 @@ service cloud.firestore {
       return request.auth == null
         && data.keys().hasAll([
           "fullName", "academicDesignation", "institution", "country",
-          "institutionalProfile", "orcidProfile", "googleScholarProfile",
+          "orcidProfile", "googleScholarProfile",
           "recentPublications", "researchSpecialisation", "editorialExperience",
-          "otherEditorialMemberships", "institutionalEmail", "invitationStatus",
+          "otherEditorialMemberships", "institutionalEmail", "mobileNumber",
+          "acknowledgementEmail", "acknowledgementEmailStatus", "invitationStatus",
           "invitationResponse", "confidentialityConfirmed", "accuracyConfirmed",
           "availabilityConfirmed", "privacyAcknowledged", "privacyNoticeVersion",
           "applicationStatus", "source", "submittedAt"
         ])
         && data.keys().hasOnly([
           "fullName", "academicDesignation", "institution", "country",
-          "institutionalProfile", "orcidProfile", "googleScholarProfile",
+          "orcidProfile", "googleScholarProfile",
           "recentPublications", "researchSpecialisation", "editorialExperience",
-          "otherEditorialMemberships", "institutionalEmail", "invitationStatus",
+          "otherEditorialMemberships", "institutionalEmail", "mobileNumber",
+          "acknowledgementEmail", "acknowledgementEmailStatus", "invitationStatus",
           "invitationResponse", "confidentialityConfirmed", "accuracyConfirmed",
           "availabilityConfirmed", "privacyAcknowledged", "privacyNoticeVersion",
           "applicationStatus", "source", "submittedAt"
@@ -92,7 +94,6 @@ service cloud.firestore {
         && data.academicDesignation is string && data.academicDesignation.size() >= 1 && data.academicDesignation.size() <= 160
         && data.institution is string && data.institution.size() >= 1 && data.institution.size() <= 200
         && data.country is string && data.country.size() >= 1 && data.country.size() <= 100
-        && data.institutionalProfile is string && data.institutionalProfile.matches('^https://.+') && data.institutionalProfile.size() <= 350
         && data.orcidProfile is string && data.orcidProfile.size() <= 180
         && (data.orcidProfile == "" || data.orcidProfile.matches('^https://.+'))
         && data.googleScholarProfile is string && data.googleScholarProfile.size() <= 300
@@ -108,6 +109,9 @@ service cloud.firestore {
         && data.editorialExperience is string && data.editorialExperience.size() >= 3 && data.editorialExperience.size() <= 800
         && data.otherEditorialMemberships is string && data.otherEditorialMemberships.size() <= 700
         && data.institutionalEmail is string && data.institutionalEmail.size() >= 5 && data.institutionalEmail.size() <= 180 && data.institutionalEmail.matches('.*@.*')
+        && data.mobileNumber is string && data.mobileNumber.size() >= 7 && data.mobileNumber.size() <= 25 && data.mobileNumber.matches('^[+]?[0-9 ().-]+$')
+        && data.acknowledgementEmail is string && data.acknowledgementEmail.size() >= 5 && data.acknowledgementEmail.size() <= 180 && data.acknowledgementEmail.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+        && data.acknowledgementEmailStatus == "queued"
         && data.invitationStatus in [
           "Self-initiated application — not invited",
           "Formal invitation received — accepted",
@@ -127,8 +131,7 @@ service cloud.firestore {
     }
 
     match /editorialApplications/{applicationId} {
-      // Public applicants may create only a schema-validated application document.
-      // App Check enforcement must be enabled for Cloud Firestore before public launch.
+      // Public create only; exact schema, mobile/contact details and queue status are validated above.
       allow create: if validPublicEditorialApplication();
       allow get, list: if isAdmin();
       allow update, delete: if false;

@@ -111,11 +111,12 @@ async function run() {
           if (await page.locator("#editorial-application-form").count() !== 1) failures.push(`${viewport.label}: editorial application form is missing`);
           const expectedFieldOrder = [
             "app-full-name", "app-designation", "app-institution", "app-country",
-            "app-institutional-profile", "app-orcid", "app-google-scholar",
+            "app-orcid", "app-google-scholar",
             "app-publication-1", "app-publication-2", "app-publication-3",
             "app-publication-4", "app-publication-5", "app-research-specialisation",
             "app-editorial-experience", "app-board-memberships",
-            "app-institutional-email", "app-invitation-status", "app-invitation-response"
+            "app-institutional-email", "app-mobile-number", "app-acknowledgement-email",
+            "app-invitation-status", "app-invitation-response"
           ];
           const actualFieldOrder = await page.locator("#editorial-application-form .editorial-form-grid > .field").evaluateAll((fields) =>
             fields.map((field) => field.querySelector("input,select,textarea")?.id)
@@ -134,13 +135,15 @@ async function run() {
             "#app-designation": "Associate Professor",
             "#app-institution": "Example University",
             "#app-country": "Norway",
-            "#app-institutional-profile": "https://example.edu/people/test-applicant",
+
             "#app-publication-1": "Explainable adaptive learning systems in practice, 2026, Example Journal.",
             "#app-publication-2": "Auditing trustworthy agentic artificial intelligence, 2025, Example Conference.",
             "#app-publication-3": "Human-centred evaluation of interpretable machine learning, 2025, Example Journal.",
             "#app-research-specialisation": "Explainable artificial intelligence, adaptive learning, trustworthy intelligent agents and evaluation.",
             "#app-editorial-experience": "Reviewer for two peer-reviewed AI research journals.",
             "#app-institutional-email": "test.applicant@example.edu",
+            "#app-mobile-number": "+47 9876543210",
+            "#app-acknowledgement-email": "test.acknowledgement@example.edu",
             "#app-invitation-response": "This is a self-initiated application for consideration."
           };
           for (const [selector, sampleValue] of Object.entries(sampleValues)) {
@@ -156,6 +159,10 @@ async function run() {
           const storedApplication = await page.evaluate(() => window.__firebaseTest?.writes?.[0] || null);
           if (storedApplication?.path !== "editorialApplications") failures.push(`${viewport.label}: sample application was not written to the editorialApplications collection`);
           if (storedApplication?.data?.recentPublications?.length !== 3) failures.push(`${viewport.label}: sample application did not preserve the three required publications`);
+          if (storedApplication?.data?.mobileNumber !== "+47 9876543210") failures.push(`${viewport.label}: sample mobile number was not saved`);
+          if (storedApplication?.data?.acknowledgementEmail !== "test.acknowledgement@example.edu") failures.push(`${viewport.label}: acknowledgement email recipient was not saved`);
+          if (storedApplication?.data?.acknowledgementEmailStatus !== "queued") failures.push(`${viewport.label}: acknowledgement email was not queued for delivery`);
+          if ("institutionalProfile" in (storedApplication?.data || {})) failures.push(`${viewport.label}: removed institutional profile field was still saved`);
           const appCheckTokenRequests = await page.evaluate(() => window.__firebaseTest?.tokenRequests || 0);
           if (!appCheckTokenRequests) failures.push(`${viewport.label}: App Check token was not requested before writing the application`);
         }

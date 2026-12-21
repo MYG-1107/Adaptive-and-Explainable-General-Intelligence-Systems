@@ -48,7 +48,8 @@ function collectApplication() {
     academicDesignation: value("app-designation"),
     institution: value("app-institution"),
     country: value("app-country"),
-    institutionalProfile: value("app-institutional-profile"),
+    mobileNumber: value("app-mobile-number").replace(/[^+0-9(). -]/g, ""),
+    acknowledgementEmail: value("app-acknowledgement-email").toLowerCase(),
     orcidProfile: value("app-orcid"),
     googleScholarProfile: value("app-google-scholar"),
     recentPublications,
@@ -64,17 +65,23 @@ function collectApplication() {
     privacyAcknowledged: Boolean(field("app-privacy")?.checked),
     privacyNoticeVersion: "2026-12-21",
     applicationStatus: "received",
+    acknowledgementEmailStatus: "queued",
     source: "apply-for-editorial-board",
     submittedAt: serverTimestamp()
   };
 
-  if (!isHttpsUrl(data.institutionalProfile) ||
-      !isHttpsUrl(data.orcidProfile) ||
+  if (!isHttpsUrl(data.orcidProfile) ||
       !isHttpsUrl(data.googleScholarProfile)) {
     throw new Error("Institutional, ORCID and Google Scholar profile links must use HTTPS.");
   }
   if (recentPublications.length < 3 || recentPublications.length > 5) {
     throw new Error("Enter at least three recent publications. You may provide up to five.");
+  }
+  if (!/^[+]?[0-9 ().-]{7,24}$/.test(data.mobileNumber)) {
+    throw new Error("Enter a valid mobile number including your international country code.");
+  }
+  if (!/^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(data.acknowledgementEmail)) {
+    throw new Error("Enter a valid email address for your acknowledgement letter.");
   }
   if (!data.confidentialityConfirmed || !data.accuracyConfirmed ||
       !data.availabilityConfirmed || !data.privacyAcknowledged) {
@@ -120,7 +127,7 @@ if (form && submitButton) {
       const result = await addDoc(collection(firestore, "editorialApplications"), application);
       form.reset();
       setStatus(
-        `Your application has been received and stored by AEGIS. Your reference number is ${result.id}. Please keep this reference for future correspondence.`,
+        `Your application has been received and stored by AEGIS. Your reference number is ${result.id}. The acknowledgement letter is addressed to ${application.acknowledgementEmail}. Automatic email delivery will begin once the AEGIS email function is deployed.`,
         "success"
       );
     } catch (error) {

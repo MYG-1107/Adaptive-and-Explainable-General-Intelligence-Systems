@@ -613,8 +613,10 @@ def main():
         failures.append("Firebase Functions package must target Node.js 22.")
     for marker in ("bootstrapFirstAdmin", "adminCreateReviewer", "assignReviewers",
                    "submitReviewerReview", "recordEditorialDecision",
-                   "AEGIS_BOOTSTRAP_ADMIN_EMAIL", "AEGIS_RESEND_API_KEY",
-                   "AEGIS_RESEND_FROM", "requireAdmin", "requireReviewer"):
+                   "sendEditorialApplicationAcknowledgement", "onDocumentCreated",
+                   "Idempotency-Key", "AEGIS_BOOTSTRAP_ADMIN_EMAIL",
+                   "AEGIS_RESEND_API_KEY", "AEGIS_RESEND_FROM",
+                   "requireAdmin", "requireReviewer"):
         if marker not in firebase_functions:
             failures.append(f"Firebase editorial functions are missing security or workflow component: {marker}")
     if "match /{document=**}" not in firestore_rules or "allow read, write: if false" not in firestore_rules:
@@ -642,7 +644,9 @@ def main():
     for marker in ("allow create: if validPublicEditorialApplication();",
                    "allow get, list: if isAdmin();",
                    "allow update, delete: if false;",
-                   "request.auth == null", "data.submittedAt == request.time"):
+                   "request.auth == null", "data.submittedAt == request.time",
+                   "data.mobileNumber is string", "data.acknowledgementEmail is string",
+                   'data.acknowledgementEmailStatus == "queued"'):
         if marker not in firestore_rules:
             failures.append(f"Firestore Rules do not enforce editorial application boundary: {marker}")
     if "FIRESTORE_APP_CHECK_ENFORCED = true" not in firebase_config:
@@ -679,26 +683,35 @@ def main():
                        "Experience with peer review or academic publishing",
                        "Willingness and availability to participate",
                        "app-full-name", "app-designation", "app-institution", "app-country",
-                       "app-institutional-profile", "app-orcid", "app-google-scholar",
+                       "app-orcid", "app-google-scholar",
                        "app-publication-1", "app-publication-2", "app-publication-3",
                        "app-publication-4", "app-publication-5", "app-research-specialisation",
                        "app-editorial-experience", "app-board-memberships",
-                       "app-institutional-email", "app-invitation-status", "app-invitation-response",
+                       "app-institutional-email", "app-mobile-number", "app-acknowledgement-email",
+                       "app-invitation-status", "app-invitation-response",
                        "app-confidentiality", "app-accuracy", "app-availability", "app-privacy",
                        "editorial-application.js", "service@siteracademynorge.no"):
             if marker not in application_content:
                 failures.append(f"Editorial application page is missing required field, criterion or role information: {marker}")
         editorial_field_order = (
             "app-full-name", "app-designation", "app-institution", "app-country",
-            "app-institutional-profile", "app-orcid", "app-google-scholar",
+            "app-orcid", "app-google-scholar",
             "app-publication-1", "app-publication-2", "app-publication-3",
             "app-publication-4", "app-publication-5", "app-research-specialisation",
             "app-editorial-experience", "app-board-memberships",
-            "app-institutional-email", "app-invitation-status", "app-invitation-response"
+            "app-institutional-email", "app-mobile-number", "app-acknowledgement-email",
+            "app-invitation-status", "app-invitation-response"
         )
         field_positions = [application_content.find(f'id="{field_id}"') for field_id in editorial_field_order]
         if any(position < 0 for position in field_positions) or field_positions != sorted(field_positions):
             failures.append("Editorial application fields do not follow the requested order.")
+        if "app-institutional-profile" in application_content:
+            failures.append("The official institutional profile field must be removed from the application form.")
+        if 'id="app-mobile-number"' not in application_content or 'type="tel"' not in application_content:
+            failures.append("The editorial application form must collect a mobile number.")
+        if 'id="app-acknowledgement-email"' not in application_content or 'name="Acknowledgement letter email"' not in application_content:
+            failures.append("The editorial application form must collect a separate acknowledgement-letter email address.")
+
         if 'id="app-publication-1" name="Recent publication 1" required' not in application_content:
             failures.append("The first recent publication must be required.")
         if 'id="app-publication-3" name="Recent publication 3" required' not in application_content:

@@ -4,6 +4,7 @@ import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions";
 import { defineSecret } from "firebase-functions/params";
 import { HttpsError, onCall, type CallableRequest } from "firebase-functions/v2/https";
+import { onDocumentCreated } from "firebase-functions/v2/firestore";
 
 initializeApp();
 
@@ -84,7 +85,12 @@ function escapeHtml(value: string): string {
   })[character] || character);
 }
 
-async function sendEmail(to: string, subject: string, html: string): Promise<void> {
+async function sendEmail(
+  to: string,
+  subject: string,
+  html: string,
+  idempotencyKey?: string
+): Promise<void> {
   const apiKey = RESEND_API_KEY.value();
   const from = RESEND_FROM.value();
   if (!apiKey || !from) {
@@ -95,7 +101,8 @@ async function sendEmail(to: string, subject: string, html: string): Promise<voi
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {})
     },
     body: JSON.stringify({ from, to: [to], subject, html })
   });
@@ -106,6 +113,80 @@ async function sendEmail(to: string, subject: string, html: string): Promise<voi
     throw new HttpsError("unavailable", "Email delivery could not be confirmed. Contact the AEGIS editorial office.");
   }
 }
+
+/**
+ * Send a formal receipt letter to the applicant's separately selected acknowledgement address.
+ * Firestore event delivery is at-least-once; a stable Resend idempotency key prevents duplicate
+ * messages if the function retries after an ambiguous network response.
+ *
+ * Requires Blaze, deployed Cloud Functions, and the two Resend secrets.
+ */
+export const sendEditorialApplicationAcknowledgement = onDocumentCreated(
+  {
+    document: "editorialApplications/{applicationId}",
+    region: REGION,
+    retry: true,
+    maxInstances: 2,
+    secrets: [RESEND_API_KEY, RESEND_FROM]
+  },
+  async (event) => {
+    const snapshot = event.data;
+    if (!snapshot) return;
+
+    const application = snapshot.data();
+    if (application.acknowledgementEmailStatus === "sent") return;
+
+    const recipient = typeof application.acknowledgementEmail === "string"
+      ? application.acknowledgementEmail.trim().toLowerCase()
+      : "";
+    const applicantName = typeof application.fullName === "string"
+      ? application.fullName.trim()
+      : "Applicant";
+    const applicationId = event.params.applicationId;
+
+    if (!recipient || !emailIsValid(recipient)) {
+      await snapshot.ref.update({
+        acknowledgementEmailStatus: "failed",
+        acknowledgementEmailFailureCode: "invalid_recipient",
+        acknowledgementEmailUpdatedAt: FieldValue.serverTimestamp()
+      });
+      logger.error("Editorial application acknowledgement has an invalid recipient", { applicationId });
+      return;
+    }
+
+    const safeName = escapeHtml(applicantName);
+    const safeReference = escapeHtml(applicationId);
+    const html = `
+      <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;color:#172536;line-height:1.65">
+        <p>Dear ${safeName},</p>
+        <p>Thank you for submitting your application for consideration for an editorial position with the <strong>Journal of Adaptive and Explainable General Intelligence Systems (AEGIS)</strong>, published by SITER Academy, Norway.</p>
+        <p>This letter confirms that the AEGIS Editorial Office has received and recorded your application.</p>
+        <p><strong>Application reference:</strong> ${safeReference}</p>
+        <p>Your application will be assessed against the journal's published editorial selection criteria. The editorial office may contact you if further information or verification is required.</p>
+        <p><strong>Please note:</strong> this is an acknowledgement of receipt only. It is not an offer, appointment, acceptance decision or guarantee of selection to the AEGIS Editorial Board.</p>
+        <p>Please retain this reference number for future correspondence. For questions, contact <a href="mailto:service@siteracademynorge.no">service@siteracademynorge.no</a>.</p>
+        <p>Yours sincerely,<br><strong>AEGIS Editorial Office</strong><br>SITER Academy, Norway<br><a href="https://aegis.siteracademynorge.no/">aegis.siteracademynorge.no</a></p>
+      </div>`;
+
+    try {
+      await sendEmail(
+        recipient,
+        "AEGIS Journal | Editorial Board application acknowledgement",
+        html,
+        `aegis-editorial-acknowledgement-${applicationId}`
+      );
+      await snapshot.ref.update({
+        acknowledgementEmailStatus: "sent",
+        acknowledgementEmailSentAt: FieldValue.serverTimestamp(),
+        acknowledgementEmailUpdatedAt: FieldValue.serverTimestamp()
+      });
+      logger.info("Editorial application acknowledgement sent", { applicationId });
+    } catch (error) {
+      logger.error("Editorial application acknowledgement delivery failed", { applicationId, error });
+      throw error;
+    }
+  }
+);
 
 function score(value: unknown, field: string): number {
   const number = Number(value);
