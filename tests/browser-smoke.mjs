@@ -163,34 +163,31 @@ async function run() {
           const nav = header.querySelector("#primary-nav");
           const toggle = header.querySelector(".nav-toggle");
           const footer = document.querySelector(".site-footer");
-          const essentialNav = footer?.querySelector(".footer-essential-links");
-          const essentialLinks = [...(essentialNav?.querySelectorAll("a[href]") || [])].map((link) => link.getAttribute("href"));
+          const footerNavigation = footer?.querySelector(".footer-navigation");
+          const footerGroups = [...(footerNavigation?.querySelectorAll(".footer-nav-group") || [])];
+          const footerLinks = [...(footerNavigation?.querySelectorAll("a[href]") || [])].map((link) => link.getAttribute("href"));
           const brand = header.querySelector(".brand");
           const brandRight = brand?.getBoundingClientRect().right || 0;
           const navLeft = nav?.getBoundingClientRect().left || 0;
-          const hiddenColumns = [...(footer?.querySelectorAll(".footer-grid-column:not(.footer-identity-column)") || [])].every((column) => getComputedStyle(column).display === "none");
           return {
             navLinks: [...(nav?.querySelectorAll("a[href]") || [])].map((link) => link.getAttribute("href")),
             navDisplay: nav ? getComputedStyle(nav).display : "missing",
             toggleDisplay: toggle ? getComputedStyle(toggle).display : "missing",
-            essentialLinks,
-            essentialNavVisible: !!essentialNav && getComputedStyle(essentialNav).display !== "none",
-            essentialNavCentered: !!essentialNav && essentialNav.classList.contains("container") &&
-              essentialNav.getBoundingClientRect().left > 0 &&
-              essentialNav.getBoundingClientRect().right <= window.innerWidth + 1,
+            footerLinks,
+            footerGroupCount: footerGroups.length,
+            footerGroupTitles: footerGroups.map((group) => group.querySelector("h2")?.textContent || ""),
+            footerNavigationVisible: !!footerNavigation && getComputedStyle(footerNavigation).display !== "none",
             footerColour: footer ? getComputedStyle(footer).backgroundColor : "missing",
             footerTextColour: footer?.querySelector(".footer-identity-copy p") ? getComputedStyle(footer.querySelector(".footer-identity-copy p")).color : "missing",
-            footerLinkColour: footer?.querySelector(".footer-essential-links a") ? getComputedStyle(footer.querySelector(".footer-essential-links a")).color : "missing",
+            footerLinkColour: footer?.querySelector(".footer-nav-group a") ? getComputedStyle(footer.querySelector(".footer-nav-group a")).color : "missing",
             identityCopyStructured: !!footer?.querySelector(".footer-identity-copy"),
-            hiddenColumns,
-            hasPrivacy: essentialLinks.includes("/privacy/"),
-            hasTerms: essentialLinks.includes("/terms/"),
-            hasAccessibility: essentialLinks.includes("/accessibility/"),
-            hasPublicationEthics: essentialLinks.includes("/publication-ethics/"),
-            hasOpenAccess: essentialLinks.includes("/open-access/"),
-            hasImageCredits: essentialLinks.includes("/image-credits/"),
-            hasContact: essentialLinks.includes("/contact/"),
-            hasBackToTop: !!footer?.querySelector('.footer-back-to-top[href="#top"]'),
+            hasPrivacy: footerLinks.includes("/privacy/"),
+            hasTerms: footerLinks.includes("/terms/"),
+            hasAccessibility: footerLinks.includes("/accessibility/"),
+            hasPublicationEthics: footerLinks.includes("/publication-ethics/"),
+            hasOpenAccess: footerLinks.includes("/open-access/"),
+            hasImageCredits: footerLinks.includes("/image-credits/"),
+            hasContact: footerLinks.includes("/contact/"),
             portalLinksHidden: [...document.querySelectorAll('a[href^="/portal/"]')].every((link) => getComputedStyle(link).display === "none"),
             brandRight,
             navLeft
@@ -202,14 +199,14 @@ async function run() {
             failures.push(`${viewport.label} ${route}: journal header navigation is inconsistent`);
           }
           if (!journalChrome.portalLinksHidden) failures.push(`${viewport.label} ${route}: public editorial portal links are not hidden`);
-          if (!journalChrome.essentialNavVisible) failures.push(`${viewport.label} ${route}: essential footer navigation is not visible`);
-          if (!journalChrome.essentialNavCentered) failures.push(`${viewport.label} ${route}: essential footer links are not contained in the centred layout`);
+          if (!journalChrome.footerNavigationVisible) failures.push(`${viewport.label} ${route}: grouped footer navigation is not visible`);
+          if (journalChrome.footerGroupCount !== 3) failures.push(`${viewport.label} ${route}: expected three grouped footer navigation sections`);
           if (!journalChrome.identityCopyStructured) failures.push(`${viewport.label} ${route}: publisher identity details are not grouped`);
           if (journalChrome.footerColour !== "rgb(255, 255, 255)") failures.push(`${viewport.label} ${route}: journal footer background is not white`);
           if (journalChrome.footerTextColour !== "rgb(16, 46, 73)") failures.push(`${viewport.label} ${route}: journal footer identity text is not dark enough for a white background`);
-          if (journalChrome.footerLinkColour !== "rgb(32, 56, 78)") failures.push(`${viewport.label} ${route}: journal footer links are not using the accessible dark colour`);
-          if (!journalChrome.hiddenColumns) failures.push(`${viewport.label} ${route}: non-essential footer columns are still visible`);
-          if (journalChrome.essentialLinks.length !== 7) failures.push(`${viewport.label} ${route}: expected seven essential footer links, found ${journalChrome.essentialLinks.length}`);
+          if (journalChrome.footerLinkColour !== "rgb(67, 91, 115)") failures.push(`${viewport.label} ${route}: journal footer links are not using the accessible muted navy colour`);
+          
+          if (journalChrome.footerLinks.length < 15) failures.push(`${viewport.label} ${route}: expected grouped journal navigation links, found ${journalChrome.footerLinks.length}`);
           for (const [label, present] of [
             ["Privacy", journalChrome.hasPrivacy],
             ["Terms", journalChrome.hasTerms],
@@ -217,8 +214,7 @@ async function run() {
             ["Publication ethics", journalChrome.hasPublicationEthics],
             ["Open access", journalChrome.hasOpenAccess],
             ["Image licensing", journalChrome.hasImageCredits],
-            ["Contact", journalChrome.hasContact],
-            ["Back to top", journalChrome.hasBackToTop]
+            ["Contact", journalChrome.hasContact]
           ]) if (!present) failures.push(`${viewport.label} ${route}: footer is missing ${label}`);
           if (viewport.label === "desktop") {
             if (journalChrome.navDisplay !== "flex" || journalChrome.toggleDisplay !== "none") {
@@ -311,16 +307,17 @@ async function run() {
               footerColour: footer ? getComputedStyle(footer).backgroundColor : "missing",
               footerTextColour: footer?.querySelector(".s-footer-identity strong") ? getComputedStyle(footer.querySelector(".s-footer-identity strong")).color : "missing",
               footerLinkColour: legalNav?.querySelector("a") ? getComputedStyle(legalNav.querySelector("a")).color : "missing",
-              oldGridHidden: !!footerGrid && getComputedStyle(footerGrid).display === "none"
+              gridVisible: !!footerGrid && getComputedStyle(footerGrid).display !== "none",
+              groupCount: footerGrid?.querySelectorAll(".s-footer-group").length || 0
             };
           });
           if (!eventFooter.visible) failures.push(`${viewport.label} ${route}: compact symposium footer navigation is not visible`);
           if (!eventFooter.centred) failures.push(`${viewport.label} ${route}: symposium footer links are not centred within the content width`);
           if (eventFooter.footerColour !== "rgb(255, 255, 255)") failures.push(`${viewport.label} ${route}: symposium footer background is not white`);
           if (eventFooter.footerTextColour !== "rgb(16, 46, 73)") failures.push(`${viewport.label} ${route}: symposium footer identity text is not dark enough for a white background`);
-          if (eventFooter.footerLinkColour !== "rgb(32, 56, 78)") failures.push(`${viewport.label} ${route}: symposium footer links are not using the accessible dark colour`);
-          if (!eventFooter.oldGridHidden) failures.push(`${viewport.label} ${route}: large symposium footer link grid is still visible`);
-          if (eventFooter.links.length !== 8) failures.push(`${viewport.label} ${route}: expected eight essential symposium footer links, found ${eventFooter.links.length}`);
+          if (eventFooter.footerLinkColour !== "rgb(67, 91, 115)") failures.push(`${viewport.label} ${route}: symposium footer links are not using the accessible muted navy colour`);
+          if (!eventFooter.gridVisible || eventFooter.groupCount !== 3) failures.push(`${viewport.label} ${route}: symposium footer must show three organized navigation groups`);
+          if (eventFooter.links.length !== 6) failures.push(`${viewport.label} ${route}: expected six legal/policy links, found ${eventFooter.links.length}`);
         }
       }
 

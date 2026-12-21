@@ -116,26 +116,37 @@ document.addEventListener("DOMContentLoaded",()=>{
   const pageVisual=document.body.dataset.visual,pageHero=document.querySelector(".s-page-hero");
   const symposiumFooter=document.querySelector(".s-footer");
   const symposiumFooterTop=symposiumFooter?.querySelector(".s-footer-top");
-  if(symposiumFooter&&symposiumFooterTop){
+  const symposiumFooterGrid=symposiumFooter?.querySelector(".s-footer-grid");
+  if(symposiumFooter&&symposiumFooterTop&&symposiumFooterGrid){
+    symposiumFooterGrid.innerHTML="";
+    const groups=[
+      {title:"Explore the symposium",links:[["Overview","/first-symposium-2027/"],["Two-day programme","/first-symposium-2027/programme/"],["Important dates","/first-symposium-2027/important-dates/"],["Themes & tracks","/first-symposium-2027/tracks/"]]},
+      {title:"Participate",links:[["Call for papers","/first-symposium-2027/call-for-papers/"],["Paper submission","/first-symposium-2027/submission/"],["Peer review","/first-symposium-2027/review/"],["Presentation","/first-symposium-2027/presentation/"],["Publication policy","/first-symposium-2027/publication/"]]},
+      {title:"People & information",links:[["Organising committee","/first-symposium-2027/committee/"],["Institutional outreach","/first-symposium-2027/institutions/"],["Contact the organisers","/first-symposium-2027/contact/"],["AEGIS Journal","/"]]}
+    ];
+    for(const group of groups){
+      const section=document.createElement("section");
+      section.className="s-footer-group";
+      const heading=document.createElement("h2");
+      heading.textContent=group.title;
+      section.append(heading);
+      for(const [label,href] of group.links){
+        const link=document.createElement("a");
+        link.href=href;
+        link.textContent=label;
+        section.append(link);
+      }
+      symposiumFooterGrid.append(section);
+    }
     let legalNav=symposiumFooter.querySelector(".s-footer-legal");
     if(!legalNav){
       legalNav=document.createElement("nav");
       legalNav.className="s-footer-legal";
-      legalNav.setAttribute("aria-label","Essential legal and contact information");
-      symposiumFooterTop.insertAdjacentElement("afterend",legalNav);
+      legalNav.setAttribute("aria-label","Journal policies and legal information");
+      symposiumFooterGrid.insertAdjacentElement("afterend",legalNav);
     }
-    const essentialPages=[
-      ["Privacy","/privacy/"],
-      ["Terms","/terms/"],
-      ["Accessibility","/accessibility/"],
-      ["Publication ethics","/publication-ethics/"],
-      ["Open access","/open-access/"],
-      ["Image licensing","/image-credits/"],
-      ["Contact","/first-symposium-2027/contact/"],
-      ["AEGIS Journal","/"]
-    ];
-    for(const [label,href] of essentialPages){
-      if(legalNav.querySelector('a[href="' + href + '"]'))continue;
+    legalNav.innerHTML="";
+    for(const [label,href] of [["Privacy","/privacy/"],["Terms","/terms/"],["Accessibility","/accessibility/"],["Publication ethics","/publication-ethics/"],["Open access","/open-access/"],["Image credits","/image-credits/"]]){
       const link=document.createElement("a");
       link.href=href;
       link.textContent=label;
