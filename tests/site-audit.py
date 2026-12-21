@@ -321,28 +321,37 @@ def main():
                     failures.append(f"{relative}: shared footer is missing essential link {href}")
 
     homepage = ROOT / "index.html"
+    folder_27 = ROOT / "27"
+    for image_number in range(1, 13):
+        image_path = folder_27 / f"{image_number}.jpg"
+        if not image_path.is_file() or image_path.stat().st_size == 0:
+            failures.append(f"27/{image_number}.jpg: required Folder 27 background image is missing or empty")
+
     if homepage.is_file():
         homepage_content = homepage.read_text(encoding="utf-8")
         hero_topics = {
-            "explainable-ai": "hero-explainable-ai.webp",
-            "ai-cybersecurity": "hero-ai-cybersecurity.webp",
-            "ai-healthcare": "hero-ai-healthcare.webp",
-            "intelligent-systems": "hero-intelligent-systems.webp"
+            "explainable-ai": "2.jpg",
+            "ai-cybersecurity": "4.jpg",
+            "ai-healthcare": "5.jpg",
+            "intelligent-systems": "6.jpg"
         }
-        for topic, image_name in hero_topics.items():
+        for topic in hero_topics:
             if f'data-hero-topic="{topic}"' not in homepage_content:
                 failures.append(f"index.html: missing homepage hero image topic {topic}")
-            image_path = ROOT / "assets/images" / image_name
-            if not image_path.is_file() or image_path.stat().st_size == 0:
-                failures.append(f"assets/images/{image_name}: missing local homepage hero asset")
+
     hero_styles = (ROOT / "assets/css/style.css").read_text(encoding="utf-8")
-    for image_name in ("hero-explainable-ai.webp", "hero-ai-cybersecurity.webp", "hero-ai-healthcare.webp", "hero-intelligent-systems.webp"):
-        if image_name not in hero_styles:
-            failures.append(f"assets/css/style.css: missing local hero background {image_name}")
-    if "home-hero-images.js" in (homepage.read_text(encoding="utf-8") if homepage.is_file() else ""):
-        failures.append("index.html: homepage should use local repository assets, not a remote hero image loader")
+    for image_name in ("2.jpg", "4.jpg", "5.jpg", "6.jpg"):
+        if f'/27/{image_name}' not in hero_styles:
+            failures.append(f"assets/css/style.css: missing Folder 27 homepage background {image_name}")
     if "aegisHeroImageFlow" not in hero_styles:
         failures.append("assets/css/style.css: homepage hero image sequence animation is missing")
+    if "/27/" not in hero_styles or "--page-cover-image" not in hero_styles:
+        failures.append("assets/css/style.css: journal page cover image treatment is missing")
+
+    symposium_styles = (ROOT / "assets/css/symposium.css").read_text(encoding="utf-8")
+    symposium_script = (ROOT / "assets/js/symposium.js").read_text(encoding="utf-8")
+    if "--page-cover-image" not in symposium_styles or 'const imageUrl="/27/"+selectedFile' not in symposium_script:
+        failures.append("symposium pages are not using local Folder 27 backgrounds")
 
     site_script = (ROOT / "assets/js/site.js").read_text(encoding="utf-8")
     for href in ("/privacy/", "/terms/", "/accessibility/", "/publication-ethics/", "/open-access/", "/image-credits/", "/contact/"):
