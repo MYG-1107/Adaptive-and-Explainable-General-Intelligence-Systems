@@ -27,7 +27,7 @@ export const firebaseApp = getApps().length ? getApps()[0] : initializeApp(fireb
 
 // Public web site key only. Register the matching secret in Firebase App Check;
 // never commit or publish the secret key. The application form stays disabled until configured.
-export const APP_CHECK_RECAPTCHA_ENTERPRISE_SITE_KEY = "YOUR_RECAPTCHA_ENTERPRISE_SITE_KEY";
+export const APP_CHECK_RECAPTCHA_ENTERPRISE_SITE_KEY = "6LedFE0uAAAAAJekQVVQOzqOqbzlpfm67SUcus7B";
 // Keep false until Firestore App Check enforcement has been enabled in Firebase Console.
 export const FIRESTORE_APP_CHECK_ENFORCED = false;
 const hasAppCheckSiteKey =
