@@ -168,19 +168,19 @@ jobs:
           programme = Path("first-symposium-2027/programme/index.html").read_text(encoding="utf-8")
           for marker in ("Special Keynote 01", "Special Keynote 02", "Special Keynote 03", "60 minutes", "Moderator", "Panel members"):
               if marker not in programme:
-                  raise SystemExit("IS-AEGIS programme is missing required event element: " + marker)
+                  raise SystemExit("International Mega Symposium 2027 programme is missing required event element: " + marker)
           for marker in ("Adaptive and Continual Learning for General Intelligence Systems",
                           "Explainable and Interpretable General Intelligence Systems",
                           "Trustworthy Evaluation and Responsible Deployment of Adaptive Intelligence"):
               if marker not in programme:
-                  raise SystemExit("IS-AEGIS programme keynote is not aligned to the journal scope: " + marker)
+                  raise SystemExit("International Mega Symposium 2027 programme keynote is not aligned to the journal scope: " + marker)
           homepage = Path("first-symposium-2027/index.html").read_text(encoding="utf-8")
           if "International Symposium on" not in homepage or "data-commons-background" not in homepage or "data-commons-query" not in homepage:
-              raise SystemExit("IS-AEGIS homepage is missing its event identity or image API visuals.")
+              raise SystemExit("International Mega Symposium 2027 homepage is missing its event identity or image API visuals.")
 
           tracks_page = Path("first-symposium-2027/tracks/index.html").read_text(encoding="utf-8")
           if tracks_page.count('class="s-card" id="track-') != 8:
-              raise SystemExit("IS-AEGIS tracks page must contain exactly 8 core AEGIS-aligned research themes.")
+              raise SystemExit("International Mega Symposium 2027 tracks page must contain exactly 8 core AEGIS-aligned research themes.")
           for topic in ("Adaptive &amp; Continual General Intelligence",
                         "Explainable &amp; Interpretable General Intelligence",
                         "Generalisation, Reasoning &amp; Knowledge-Grounded Intelligence",
@@ -191,16 +191,16 @@ jobs:
                         "Domain Applications of Adaptive &amp; Explainable General Intelligence",
                         "Topics outside the symposium scope"):
               if topic not in tracks_page:
-                  raise SystemExit("IS-AEGIS tracks page is missing required journal-aligned scope text: " + topic)
+                  raise SystemExit("International Mega Symposium 2027 tracks page is missing required journal-aligned scope text: " + topic)
           call = Path("first-symposium-2027/call-for-papers/index.html").read_text(encoding="utf-8")
           if ("Journal of Adaptive and Explainable General Intelligence Systems (AEGIS)" not in call
               or "Research Frontiers in Adaptive and Explainable General Intelligence Systems" not in call
               or "Research relevance requirement" not in call
               or "/aims-scope/" not in call
               or "/first-symposium-2027/tracks/" not in call):
-              raise SystemExit("IS-AEGIS Call for Papers is not sufficiently aligned with the AEGIS journal scope.")
+              raise SystemExit("International Mega Symposium 2027 Call for Papers is not sufficiently aligned with the AEGIS journal scope.")
           if "Journal of Adaptive and Explainable General Intelligence Systems (AEGIS)" not in homepage:
-              raise SystemExit("IS-AEGIS homepage must explicitly identify its relationship to the journal.")
+              raise SystemExit("International Mega Symposium 2027 homepage must explicitly identify its relationship to the journal.")
 
           # Full-site UI refresh, image attribution UX and end-user validation checks.
           journal_css = Path("assets/css/style.css").read_text(encoding="utf-8")
