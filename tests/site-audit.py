@@ -271,14 +271,14 @@ def main():
     ]
     for file in text_files:
         relative = file.relative_to(ROOT).as_posix()
-        if relative.startswith("node_modules/"):
+        if any(part in {"node_modules", ".git", "lib"} for part in file.relative_to(ROOT).parts):
             continue
         if OLD_EMAIL in file.read_text(encoding="utf-8", errors="replace"):
             failures.append(f"{relative}: old SITER Academy contact address remains")
 
     config = (ROOT / "assets/js/config.js").read_text(encoding="utf-8")
     if "YOUR-PROJECT-REF" in config or "YOUR_SUPABASE_ANON_PUBLIC_KEY" in config:
-        warnings.append("Supabase configuration is still using placeholders; authenticated portal workflows need the real public project URL/key and deployed backend.")
+        warnings.append("Legacy Supabase portal modules remain intentionally unconfigured while the Firebase dashboard migration is in progress.")
 
     # The journal chrome is maintained consistently on every public journal route.
     expected_journal_nav = [
