@@ -42,7 +42,7 @@
       </ol>
 
       <div class="section-heading" style="margin-top:48px"><div><p class="eyebrow">Application details</p><h2>Provide your details in the order below.</h2></div></div>
-      <p class="muted">Please complete the fields in sequence. Provide three to five recent publications relevant to AEGIS. The first three publication entries are required; entries four and five are optional. For each publication, include the title, year, venue or journal, and DOI or stable link where available. Once secure submission is activated, applications will be stored in the AEGIS Firebase database after secure verification. Do not submit passwords, identity documents or unrelated sensitive information. No file attachments are collected through this form.</p>
+      <p class="muted">Please complete the fields in sequence. Provide three to five recent publications relevant to AEGIS. The first three publication entries are required; entries four and five are optional. For each publication, include the title, year, venue or journal, and DOI or stable link where available. To complete your application, download the AEGIS Editorial Board Acknowledgement Form, fill it in, and upload the completed Word document in the field below. Do not submit passwords, identity documents or unrelated sensitive information. Your uploaded document is visible only to authorised editorial administrators.</p>
 
       <form id="editorial-application-form" class="contact-form editorial-application-form">
         <div class="editorial-form-grid">
@@ -69,7 +69,14 @@
           <div class="field field-wide"><label for="app-acknowledgement-email">11. Email address for acknowledgement letter *</label><input id="app-acknowledgement-email" name="Acknowledgement letter email" type="email" autocomplete="email" required maxlength="180" placeholder="name@example.com"><span class="subtle">The acknowledgement letter will be sent to this address. It can be the same as your institutional email.</span></div>
 
           <div class="field field-wide"><label for="app-invitation-status">12. Invitation status *</label><select id="app-invitation-status" name="Invitation status" required><option value="">Select your status</option><option>Self-initiated application — not invited</option><option>Formal invitation received — accepted</option><option>Formal invitation received — response pending</option><option>Formal invitation received — declined</option><option>Other — please explain below</option></select></div>
-          <div class="field field-wide"><label for="app-invitation-response">Invitation status and response / role of interest *</label><textarea id="app-invitation-response" name="Invitation status and response" required minlength="5" maxlength="700" placeholder="If invited, provide the role offered and your response. If applying independently, state which role or roles you wish to be considered for and briefly explain your interest."></textarea></div>
+          <div class="field field-wide"><label for="app-invitation-response">12. Invitation status and response / role of interest *</label><textarea id="app-invitation-response" name="Invitation status and response" required minlength="5" maxlength="700" placeholder="If invited, provide the role offered and your response. If applying independently, state which role or roles you wish to be considered for and briefly explain your interest."></textarea></div>
+          <div class="field field-wide"><label for="app-applicant-response">13. Your response to the acknowledgement form *</label><textarea id="app-applicant-response" name="Applicant response" required minlength="10" maxlength="1200" placeholder="Please provide your response, any confirmation or clarification for the editorial office, and the role you are responding to."></textarea><span class="subtle">This response will be saved with your application.</span></div>
+          <div class="field field-wide">
+            <label for="app-acknowledgement-file">14. Upload your completed acknowledgement form *</label>
+            <p class="editorial-acknowledgement-download"><a href="/editorial%20board%20member%20acknowlegdement.docx" download="AEGIS-Editorial-Board-Acknowledgement-Form.docx">Download the AEGIS Editorial Board Acknowledgement Form (.docx)</a></p>
+            <span class="subtle">Download the Word document, complete all applicable sections, save it as a .docx file, and upload the completed document here. Maximum file size: 5 MB.</span>
+            <input id="app-acknowledgement-file" name="Completed acknowledgement form" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+          </div>
         </div>
 
         <div class="field-check"><input id="app-confidentiality" name="Confidentiality commitment" type="checkbox" value="Confirmed" required><label for="app-confidentiality">I agree to protect confidential manuscript, reviewer and editorial information if appointed. *</label></div>
@@ -79,7 +86,11 @@
 
         <div class="editorial-honeypot" aria-hidden="true"><label for="app-website">Leave this field empty</label><input id="app-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
         <button id="editorial-application-submit" class="button button-primary" type="submit" disabled>Submit application to AEGIS</button>
-        <p id="editorial-application-status" class="form-note" role="status" aria-live="polite">Enter the email address where you would like to receive your acknowledgement letter. A confirmation reference will appear after your application is successfully received.</p>
+        <p id="editorial-application-status" class="form-note" role="status" aria-live="polite">Complete all required fields and attach the completed acknowledgement form before submitting.</p>
+        <div id="editorial-application-success" class="editorial-success-alert" role="status" aria-live="polite" hidden>
+          <span class="editorial-success-icon" aria-hidden="true">✓</span>
+          <div><h3>Application received successfully!</h3><p>Thank you for your interest in joining AEGIS. Your application and completed acknowledgement form have been received. Our editorial team appreciates your time and will contact you if any further information is needed.</p></div>
+        </div>
       </form>
 
       <div class="editorial-msforms-note"><h2>Application privacy and acknowledgement</h2><p>Applications are stored in the Cloud Firestore `editorialApplications` collection in the AEGIS Firebase project (European multi-region, EUR3). Firebase App Check with reCAPTCHA Enterprise protects public submissions. Records are not publicly readable and are restricted to authorised editorial administrators. The separate acknowledgement email address is used to send a receipt letter after the journal's email-delivery function is activated. Until that function is deployed, the application is saved but an automatic acknowledgement email is not sent. See the <a href="/privacy/">Privacy &amp; Data Protection notice</a> for details.</p></div>
