@@ -178,8 +178,25 @@ async function run() {
 
         const logo = page.locator(".brand-logo,.s-brand img").first();
         if (await logo.count()) {
-          const loaded = await logo.evaluate((img) => img.complete && img.naturalWidth > 0);
-          if (!loaded) failures.push(`${viewport.label} ${route}: header wordmark did not load`);
+          const dimensions = await logo.evaluate((img) => ({
+            loaded: img.complete && img.naturalWidth > 0,
+            height: img.getBoundingClientRect().height
+          }));
+          if (!dimensions.loaded) failures.push(`${viewport.label} ${route}: header wordmark did not load`);
+          const minLogoHeight = viewport.label === "desktop" ? 80 : viewport.label === "tablet" ? 70 : 52;
+          if (dimensions.height < minLogoHeight) failures.push(`${viewport.label} ${route}: header wordmark is smaller than the responsive minimum (${dimensions.height.toFixed(1)}px; expected at least ${minLogoHeight}px)`);
+        }
+        const footerLogo = page.locator(".site-footer .footer-logo,.s-footer .s-footer-identity img").first();
+        if (await footerLogo.count()) {
+          await footerLogo.scrollIntoViewIfNeeded();
+          await footerLogo.evaluate((img) => img.decode().catch(() => undefined));
+          const dimensions = await footerLogo.evaluate((img) => ({
+            loaded: img.complete && img.naturalWidth > 0,
+            height: img.getBoundingClientRect().height
+          }));
+          if (!dimensions.loaded) failures.push(`${viewport.label} ${route}: footer wordmark did not load`);
+          const minFooterLogoHeight = viewport.label === "desktop" ? 66 : viewport.label === "tablet" ? 58 : 46;
+          if (dimensions.height < minFooterLogoHeight) failures.push(`${viewport.label} ${route}: footer wordmark is smaller than the responsive minimum (${dimensions.height.toFixed(1)}px; expected at least ${minFooterLogoHeight}px)`);
         }
 
         const journalChrome = await page.evaluate(() => {
