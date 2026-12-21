@@ -171,7 +171,7 @@ async function run() {
             ["Contact", journalChrome.hasContact],
             ["Back to top", journalChrome.hasBackToTop]
           ]) if (!present) failures.push(`${viewport.label} ${route}: footer is missing ${label}`);
-                    if (viewport.label === "desktop") {
+          if (viewport.label === "desktop") {
             if (journalChrome.navDisplay !== "flex" || journalChrome.toggleDisplay !== "none") {
               failures.push(`${viewport.label} ${route}: desktop navigation is not visible or mobile toggle is showing`);
             }
