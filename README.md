@@ -204,7 +204,7 @@ Open http://localhost:5500. Public static pages render independently of Firebase
 - [x] Enable Firebase Email/Password Authentication and add the production domain to Authorized domains.
 - [x] Confirm the Firestore database location (`eur3`) and deploy Firestore rules/indexes.
 - [ ] Obtain billing-owner approval before upgrading to Blaze and provisioning Cloud Storage / deploying Cloud Functions.
-- [ ] Register reCAPTCHA Enterprise (Google Cloud Fraud Defense) with Firebase App Check, enforce App Check for Firestore, then enable the public editorial application form.
+- [ ] Register reCAPTCHA Enterprise (Google Cloud Fraud Defense) with Firebase App Check, enforce App Check for Firestore, and keep the public editorial application form enabled only while enforcement remains active.
 - [ ] Migrate the author, reviewer and admin portal modules to Firebase, then complete end-to-end security tests before launch.
 - [ ] Verify the two-reviewer assignment RPC and decision RPC using two separate reviewer accounts; verify direct API calls cannot bypass the minimum.
 - [ ] Verify each reviewer must explicitly declare that no disqualifying conflict exists before submitting a report.
