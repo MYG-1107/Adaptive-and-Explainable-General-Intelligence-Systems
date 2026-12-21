@@ -23,11 +23,11 @@ Do not deploy the public-create Firestore rule or enable the form until App Chec
 1. In Google Cloud Console → **Security → Fraud Defense** (formerly reCAPTCHA Enterprise), make sure the project picker is set to `aegis-journal-77b8e`. Enable the reCAPTCHA Enterprise API if prompted. Create a **Web** score-based key for `aegis.siteracademynorge.no`. Do not add `localhost` to a production key, and leave **Use checkbox challenge** unselected.
 2. In Firebase Console → **Security → App Check**, register the AEGIS web app with **Fraud Defense / reCAPTCHA Enterprise** and paste the Web site key from step 1 into the **reCAPTCHA Enterprise site key** field. The Firebase App Check registration uses the site key; do not paste a service-account credential here.
 3. Put the same public site key in `APP_CHECK_RECAPTCHA_ENTERPRISE_SITE_KEY` in `assets/js/firebase/config.js`.
-4. Deploy the updated site code with `FIRESTORE_APP_CHECK_ENFORCED = false`. The form will obtain App Check tokens but will remain disabled.
+4. Deploy the updated site code with `FIRESTORE_APP_CHECK_ENFORCED = false` while monitoring initial App Check requests.
 5. In Firebase Console → **App Check → APIs → Cloud Firestore**, monitor requests, then select **Enforce** after confirming the AEGIS app is sending valid tokens.
-6. Only after Firestore App Check enforcement is enabled, set `FIRESTORE_APP_CHECK_ENFORCED = true` in `assets/js/firebase/config.js` and deploy the Firestore rules and site code.
+6. After Firestore App Check enforcement is enabled and the corrected Firestore rules have been deployed successfully, set `FIRESTORE_APP_CHECK_ENFORCED = true` in `assets/js/firebase/config.js` and deploy the site code.
 
-The form is deliberately disabled until the reCAPTCHA site key exists and the enforcement flag is switched on. App Check helps reduce abuse but cannot eliminate every automated submission. Admins can inspect submissions in Firebase Console → Firestore Database → `editorialApplications`. The current site does not yet send an automatic email receipt or provide a web-based application-review dashboard.
+The form was held disabled until the Enterprise site key was configured and Firestore App Check enforcement was switched on. The current repository configuration has been activated after the owner confirmed enforcement and successfully deployed the corrected Firestore rules. App Check helps reduce abuse but cannot eliminate every automated submission. Admins can inspect submissions in Firebase Console → Firestore Database → `editorialApplications`. The current site does not yet send an automatic email receipt or provide a web-based application-review dashboard.
 
 ## Deploy Firestore rules and indexes on Spark
 

@@ -25,11 +25,12 @@ export const isFirebaseConfigured =
 
 export const firebaseApp = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 
-// Public web site key only. Register the matching secret in Firebase App Check;
-// never commit or publish the secret key. The application form stays disabled until configured.
+// Public web site key for the AEGIS Firebase App Check registration.
+// The matching Google Cloud credential stays in Google Cloud / Firebase Console only.
 export const APP_CHECK_RECAPTCHA_ENTERPRISE_SITE_KEY = "6LedFE0uAAAAAJekQVVQOzqOqbzlpfm67SUcus7B";
-// Keep false until Firestore App Check enforcement has been enabled in Firebase Console.
-export const FIRESTORE_APP_CHECK_ENFORCED = false;
+// Firestore App Check enforcement was enabled in Firebase Console by the project owner.
+// Keep this true only while enforcement remains enabled for the AEGIS Firestore API.
+export const FIRESTORE_APP_CHECK_ENFORCED = true;
 const hasAppCheckSiteKey =
   Boolean(APP_CHECK_RECAPTCHA_ENTERPRISE_SITE_KEY) &&
   !APP_CHECK_RECAPTCHA_ENTERPRISE_SITE_KEY.startsWith("YOUR_");

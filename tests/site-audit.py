@@ -645,8 +645,8 @@ def main():
                    "request.auth == null", "data.submittedAt == request.time"):
         if marker not in firestore_rules:
             failures.append(f"Firestore Rules do not enforce editorial application boundary: {marker}")
-    if "FIRESTORE_APP_CHECK_ENFORCED = false" not in firebase_config:
-        failures.append("Public editorial application writes must remain disabled until Firestore App Check is enforced.")
+    if "FIRESTORE_APP_CHECK_ENFORCED = true" not in firebase_config:
+        failures.append("Public editorial application writes must remain gated unless Firestore App Check is enforced.")
     if 'type="module" src="/assets/js/editorial-application.js"' not in editorial_application_page:
         failures.append("Editorial application page must load its Firebase submission module.")
     if 'id="editorial-application-submit"' not in editorial_application_page:
