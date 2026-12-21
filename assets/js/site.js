@@ -201,11 +201,24 @@ document.addEventListener("DOMContentLoaded", () => {
   // Keep the public journal footer compact and consistent across every page.
   const journalFooter = document.querySelector(".site-footer");
   const journalFooterGrid = journalFooter?.querySelector(".footer-grid");
+  const footerIdentity = journalFooter?.querySelector(".footer-identity-column");
+  const footerBrand = footerIdentity?.querySelector(".footer-brand");
+  if (footerIdentity && footerBrand && !footerIdentity.querySelector(".footer-identity-copy")) {
+    const identityCopy = document.createElement("div");
+    identityCopy.className = "footer-identity-copy";
+    let node = footerBrand.nextElementSibling;
+    while (node) {
+      const next = node.nextElementSibling;
+      identityCopy.append(node);
+      node = next;
+    }
+    footerIdentity.append(identityCopy);
+  }
   if (journalFooter && journalFooterGrid) {
     let essentialNav = journalFooter.querySelector(".footer-essential-links");
     if (!essentialNav) {
       essentialNav = document.createElement("nav");
-      essentialNav.className = "footer-essential-links";
+      essentialNav.className = "container footer-essential-links";
       essentialNav.setAttribute("aria-label", "Essential website and journal information");
       journalFooterGrid.insertAdjacentElement("afterend", essentialNav);
     }
