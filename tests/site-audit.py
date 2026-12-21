@@ -636,21 +636,27 @@ def main():
                    "initializeAppCheck", "ReCaptchaEnterpriseProvider"):
         if marker not in firebase_config:
             failures.append(f"Firebase App Check configuration is missing: {marker}")
-    for marker in ('addDoc(collection(firestore, "editorialApplications")',
+    for marker in ('doc(collection(firestore, "editorialApplications"))',
+                   "uploadBytes(fileRef, acknowledgementFile", "setDoc(applicationRef, application)",
                    "serverTimestamp()", "recentPublications", "privacyAcknowledged",
-                   "applicationStatus: \"received\""):
+                   "applicantResponse", "acknowledgementDocument",
+                   "applicationStatus: \"received\"", "FIREBASE_STORAGE_APP_CHECK_ENFORCED"):
         if marker not in editorial_application_script:
             failures.append(f"Editorial application script is missing Firebase submission component: {marker}")
-    for marker in ("allow create: if validPublicEditorialApplication();",
+    for marker in ("allow create: if validPublicEditorialApplication(applicationId);",
                    "allow get, list: if isAdmin();",
                    "allow update, delete: if false;",
                    "request.auth == null", "data.submittedAt == request.time",
                    "data.mobileNumber is string", "data.acknowledgementEmail is string",
-                   'data.acknowledgementEmailStatus == "queued"'):
+                   'data.acknowledgementEmailStatus == "queued"',
+                   "data.applicantResponse is string", "data.acknowledgementDocument is map",
+                   "data.acknowledgementDocument.storagePath"):
         if marker not in firestore_rules:
             failures.append(f"Firestore Rules do not enforce editorial application boundary: {marker}")
     if "FIRESTORE_APP_CHECK_ENFORCED = true" not in firebase_config:
         failures.append("Public editorial application writes must remain gated unless Firestore App Check is enforced.")
+    if "FIREBASE_STORAGE_APP_CHECK_ENFORCED = false" not in firebase_config:
+        failures.append("Editorial application file uploads must remain gated until Cloud Storage App Check is enforced.")
     if 'type="module" src="/assets/js/editorial-application.js"' not in editorial_application_page:
         failures.append("Editorial application page must load its Firebase submission module.")
     if 'id="editorial-application-submit"' not in editorial_application_page:
@@ -661,6 +667,13 @@ def main():
 
     if "allow delete: if false" not in storage_rules or "15 * 1024 * 1024" not in storage_rules:
         failures.append("Storage Rules must deny manuscript deletion and enforce the 15 MB PDF limit.")
+    for marker in ("match /editorial-applications/{applicationId}/{fileName}",
+                   'fileName == "completed-acknowledgement.docx"',
+                   "5 * 1024 * 1024",
+                   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                   "allow read: if isAdmin();", "allow update, delete: if false;"):
+        if marker not in storage_rules:
+            failures.append(f"Storage Rules do not enforce private acknowledgement document uploads: {marker}")
     if "signInWithEmailAndPassword" not in firebase_auth or "sendEmailVerification" not in firebase_auth:
         failures.append("Firebase Auth helpers must support email/password sign-in and verification.")
     if "migration" not in (ROOT / "portal/index.html").read_text(encoding="utf-8").lower():
@@ -689,6 +702,7 @@ def main():
                        "app-editorial-experience", "app-board-memberships",
                        "app-institutional-email", "app-mobile-number", "app-acknowledgement-email",
                        "app-invitation-status", "app-invitation-response",
+                       "app-applicant-response", "app-acknowledgement-file",
                        "app-confidentiality", "app-accuracy", "app-availability", "app-privacy",
                        "editorial-application.js", "service@siteracademynorge.no"):
             if marker not in application_content:
@@ -700,7 +714,8 @@ def main():
             "app-publication-4", "app-publication-5", "app-research-specialisation",
             "app-editorial-experience", "app-board-memberships",
             "app-institutional-email", "app-mobile-number", "app-acknowledgement-email",
-            "app-invitation-status", "app-invitation-response"
+            "app-invitation-status", "app-invitation-response",
+            "app-applicant-response", "app-acknowledgement-file"
         )
         field_positions = [application_content.find(f'id="{field_id}"') for field_id in editorial_field_order]
         if any(position < 0 for position in field_positions) or field_positions != sorted(field_positions):
@@ -724,9 +739,14 @@ def main():
             failures.append("Editorial application page must load the Firebase submission module.")
         if "Prepare application email" in application_content:
             failures.append("Editorial application page must not use the email-draft submission workflow.")
-        for marker in ("editorialApplications", "Firebase", "Cloud Firestore", "EUR3", "App Check"):
+        for marker in ("completed acknowledgement form", "stored privately",
+                       "authorised editorial administrators", "Application received successfully!"):
             if marker.lower() not in application_content.lower():
-                failures.append(f"Editorial application page is missing its Firebase storage disclosure: {marker}")
+                failures.append(f"Editorial application page is missing applicant-facing upload or confirmation guidance: {marker}")
+        if 'href="/editorial%20board%20member%20acknowlegdement.docx"' not in application_content:
+            failures.append("Editorial application page is missing the AEGIS acknowledgement template download link.")
+        if 'accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"' not in application_content:
+            failures.append("Editorial application upload must restrict the file picker to Word documents.")
 
     for public_page in (editorial_board_page, contact_page):
         if public_page.is_file() and "dr. saju mohanan" in public_page.read_text(encoding="utf-8").lower():
