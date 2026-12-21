@@ -314,13 +314,16 @@ def main():
             failures.append(f"{relative}: missing shared journal footer")
         else:
             footer = footer_match.group(1)
-            columns = re.findall(r'class=["\']footer-grid-column\b', footer)
-            if len(columns) != 4:
-                failures.append(f"{relative}: footer must contain exactly four consistent content columns")
-            for href in ("/privacy/", "/image-credits/", "/portal/", "#top"):
+            if not re.search(r'class=["\\'][^"\\']*footer-identity-column', footer):
+                failures.append(f"{relative}: compact footer is missing publisher identity")
+            for href in ("/privacy/", "/accessibility/", "/publication-ethics/", "/open-access/", "#top"):
                 if f'href="{href}"' not in footer and f"href='{href}'" not in footer:
-                    failures.append(f"{relative}: shared footer is missing {href}")
+                    failures.append(f"{relative}: shared footer is missing essential link {href}")
 
+    site_script = (ROOT / "assets/js/site.js").read_text(encoding="utf-8")
+    for href in ("/privacy/", "/terms/", "/accessibility/", "/publication-ethics/", "/open-access/", "/image-credits/", "/contact/"):
+        if href not in site_script:
+            failures.append(f"assets/js/site.js: compact footer is missing essential link {href}")
     privacy_page = ROOT / "privacy/index.html"
     if not privacy_page.is_file():
         failures.append("privacy/index.html: missing public privacy and data-protection notice")
