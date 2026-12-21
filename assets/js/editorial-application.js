@@ -77,10 +77,10 @@ function collectApplication() {
   if (recentPublications.length < 3 || recentPublications.length > 5) {
     throw new Error("Enter at least three recent publications. You may provide up to five.");
   }
-  if (!/^\\+?[0-9 ().-]{7,24}$/.test(data.mobileNumber)) {
+  if (!/^[+]?[0-9 ().-]{7,24}$/.test(data.mobileNumber)) {
     throw new Error("Enter a valid mobile number including your international country code.");
   }
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(data.acknowledgementEmail)) {
+  if (!/^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(data.acknowledgementEmail)) {
     throw new Error("Enter a valid email address for your acknowledgement letter.");
   }
   if (!data.confidentialityConfirmed || !data.accuracyConfirmed ||
