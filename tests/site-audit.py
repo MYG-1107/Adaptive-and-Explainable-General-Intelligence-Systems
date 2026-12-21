@@ -597,10 +597,10 @@ def main():
         if "https://aegis.siteracademynorge.no/apply-for-editorial-board/" not in application_content:
             failures.append("Editorial application page is missing its canonical URL.")
     for public_page in (editorial_board_page, contact_page):
-        if public_page.is_file() and re.search(r"Dr\\.?\\s*Saju\\s+Mohanan", public_page.read_text(encoding="utf-8"), re.I):
+        if public_page.is_file() and "dr. saju mohanan" in public_page.read_text(encoding="utf-8").lower():
             failures.append(f"{public_page.relative_to(ROOT)}: former named Editor-in-Chief attribution must be removed.")
-    all_public_html = "\\n".join(page.read_text(encoding="utf-8") for page in ROOT.rglob("*.html"))
-    if re.search(r"Dr\\.?\\s*Saju\\s+Mohanan", all_public_html, re.I):
+    all_public_html = " ".join(page.read_text(encoding="utf-8") for page in ROOT.rglob("*.html"))
+    if "dr. saju mohanan" in all_public_html.lower():
         failures.append("A named current Editor-in-Chief attribution remains in public HTML.")
     if "https://aegis.siteracademynorge.no/apply-for-editorial-board/" not in (ROOT / "sitemap.xml").read_text(encoding="utf-8"):
         failures.append("Sitemap is missing the Apply for Editorial Board route.")
