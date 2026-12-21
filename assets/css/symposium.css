@@ -989,3 +989,20 @@ button,input,select,textarea{font:inherit}
 .s-footer-bottom{display:flex;justify-content:space-between;gap:12px;padding-top:13px!important;border:0!important;color:#5C6874!important;font-size:9px!important}
 @media(max-width:760px){.s-footer{padding:26px 0 13px!important}.s-footer-top{grid-template-columns:1fr;gap:9px;padding-bottom:16px!important}.s-footer-identity{grid-row:auto;align-items:flex-start}.s-footer-identity img{width:130px;max-width:38vw;max-height:45px}.s-footer-top p{text-align:left}.s-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:19px 14px!important;padding:20px 0 16px!important}.s-footer-group h2{font-size:10px!important}.s-footer-group a{font-size:10px!important}.s-footer-legal{gap:8px 13px}.s-footer-legal a{font-size:9px!important}.s-footer-bottom{flex-direction:column;gap:5px}}
 @media(max-width:420px){.s-footer-grid{grid-template-columns:1fr!important}}
+
+
+/* Keep symposium footer links equally legible on the white footer surface. */
+.s-footer{
+  border-top:1px solid #D5E0E9!important;
+  border-image:none!important;
+}
+.s-footer .s-footer-group a,
+.s-footer .s-footer-legal a{
+  color:#20384E!important;
+  font-size:11px!important;
+  line-height:1.6!important;
+}
+.s-footer .s-footer-group a:hover,
+.s-footer .s-footer-legal a:hover{
+  color:#2F827A!important;
+}
