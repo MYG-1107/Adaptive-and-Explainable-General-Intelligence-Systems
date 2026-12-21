@@ -72,16 +72,17 @@ service cloud.firestore {
       return request.auth == null
         && data.keys().hasAll([
           "fullName", "academicDesignation", "institution", "country",
-          "institutionalProfile", "orcidProfile", "googleScholarProfile",
+          "orcidProfile", "googleScholarProfile",
           "recentPublications", "researchSpecialisation", "editorialExperience",
-          "otherEditorialMemberships", "institutionalEmail", "invitationStatus",
+          "otherEditorialMemberships", "institutionalEmail", "mobileNumber",
+          "acknowledgementEmail", "acknowledgementEmailStatus", "invitationStatus",
           "invitationResponse", "confidentialityConfirmed", "accuracyConfirmed",
           "availabilityConfirmed", "privacyAcknowledged", "privacyNoticeVersion",
           "applicationStatus", "source", "submittedAt"
         ])
         && data.keys().hasOnly([
           "fullName", "academicDesignation", "institution", "country",
-          "institutionalProfile", "orcidProfile", "googleScholarProfile",
+          "orcidProfile", "googleScholarProfile",
           "recentPublications", "researchSpecialisation", "editorialExperience",
           "otherEditorialMemberships", "institutionalEmail", "invitationStatus",
           "invitationResponse", "confidentialityConfirmed", "accuracyConfirmed",
@@ -92,7 +93,6 @@ service cloud.firestore {
         && data.academicDesignation is string && data.academicDesignation.size() >= 1 && data.academicDesignation.size() <= 160
         && data.institution is string && data.institution.size() >= 1 && data.institution.size() <= 200
         && data.country is string && data.country.size() >= 1 && data.country.size() <= 100
-        && data.institutionalProfile is string && data.institutionalProfile.matches('^https://.+') && data.institutionalProfile.size() <= 350
         && data.orcidProfile is string && data.orcidProfile.size() <= 180
         && (data.orcidProfile == "" || data.orcidProfile.matches('^https://.+'))
         && data.googleScholarProfile is string && data.googleScholarProfile.size() <= 300
@@ -108,6 +108,235 @@ service cloud.firestore {
         && data.editorialExperience is string && data.editorialExperience.size() >= 3 && data.editorialExperience.size() <= 800
         && data.otherEditorialMemberships is string && data.otherEditorialMemberships.size() <= 700
         && data.institutionalEmail is string && data.institutionalEmail.size() >= 5 && data.institutionalEmail.size() <= 180 && data.institutionalEmail.matches('.*@.*')
+        && data.mobileNumber is string && data.mobileNumber.size() >= 7 && data.mobileNumber.size() <= 25 && data.mobileNumber.matches('^[+]?[0-9 ().-]+        && data.invitationStatus in [
+          "Self-initiated application — not invited",
+          "Formal invitation received — accepted",
+          "Formal invitation received — response pending",
+          "Formal invitation received — declined",
+          "Other — please explain below"
+        ]
+        && data.invitationResponse is string && data.invitationResponse.size() >= 5 && data.invitationResponse.size() <= 700
+        && data.confidentialityConfirmed == true
+        && data.accuracyConfirmed == true
+        && data.availabilityConfirmed == true
+        && data.privacyAcknowledged == true
+        && data.privacyNoticeVersion == "2026-12-21"
+        && data.applicationStatus == "received"
+        && data.source == "apply-for-editorial-board"
+        && data.submittedAt == request.time;
+    }
+
+    match /editorialApplications/{applicationId} {
+      // Public applicants may create only a schema-validated application document.
+      // App Check enforcement must be enabled for Cloud Firestore before public launch.
+      allow create: if validPublicEditorialApplication();
+      allow get, list: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /manuscripts/{manuscriptId} {
+      allow create: if isVerified()
+        && isAuthor()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.status == "Submitted"
+        && request.resource.data.reviewRound == 0
+        && request.resource.data.keys().hasOnly([
+          "authorId", "title", "abstract", "keywords", "status",
+          "reviewRound", "submittedAt", "updatedAt"
+        ]);
+
+      allow get, list: if isAdmin()
+        || (signedIn() && resource.data.authorId == request.auth.uid)
+        || isCurrentReviewer(manuscriptId);
+
+      // Status, review-round and editorial lifecycle changes are server-only.
+      allow update, delete: if isAdmin();
+
+      match /authorPrivate/{privateId} {
+        allow read: if isAdmin() || (signedIn() && ownsManuscript(manuscriptId));
+        allow write: if false;
+      }
+
+      match /currentReviewers/{reviewerId} {
+        allow get: if isAdmin()
+          || (isReviewer() && request.auth.uid == reviewerId);
+        allow list: if isAdmin();
+        allow write: if false;
+      }
+
+      match /versions/{versionId} {
+        allow read: if isAdmin()
+          || (signedIn() && ownsManuscript(manuscriptId))
+          || isCurrentReviewer(manuscriptId);
+        allow write: if false;
+      }
+    }
+
+    match /reviewerAssignments/{assignmentId} {
+      allow read: if isAdmin()
+        || (isReviewer() && resource.data.reviewerId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /reviews/{reviewId} {
+      // Reviewer reports and confidential editor comments are not author-readable.
+      allow read: if isAdmin()
+        || (isReviewer() && resource.data.reviewerId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /authorFeedback/{feedbackId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.authorId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /editorialDecisions/{decisionId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /volumes/{volumeId} {
+      allow read: if isAdmin() || resource.data.isPublished == true;
+      allow write: if isAdmin();
+    }
+
+    match /issues/{issueId} {
+      allow read: if isAdmin() || resource.data.isPublished == true;
+      allow write: if isAdmin();
+    }
+
+    match /publishedArticles/{articleId} {
+      allow read: if isAdmin() || resource.data.publicationStatus == "published";
+      allow write: if isAdmin();
+    }
+
+    match /system/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Deny every collection/path not explicitly covered above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+        && data.acknowledgementEmail is string && data.acknowledgementEmail.size() >= 5 && data.acknowledgementEmail.size() <= 180 && data.acknowledgementEmail.matches('^.+@.+[.].+        && data.invitationStatus in [
+          "Self-initiated application — not invited",
+          "Formal invitation received — accepted",
+          "Formal invitation received — response pending",
+          "Formal invitation received — declined",
+          "Other — please explain below"
+        ]
+        && data.invitationResponse is string && data.invitationResponse.size() >= 5 && data.invitationResponse.size() <= 700
+        && data.confidentialityConfirmed == true
+        && data.accuracyConfirmed == true
+        && data.availabilityConfirmed == true
+        && data.privacyAcknowledged == true
+        && data.privacyNoticeVersion == "2026-12-21"
+        && data.applicationStatus == "received"
+        && data.source == "apply-for-editorial-board"
+        && data.submittedAt == request.time;
+    }
+
+    match /editorialApplications/{applicationId} {
+      // Public applicants may create only a schema-validated application document.
+      // App Check enforcement must be enabled for Cloud Firestore before public launch.
+      allow create: if validPublicEditorialApplication();
+      allow get, list: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /manuscripts/{manuscriptId} {
+      allow create: if isVerified()
+        && isAuthor()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.status == "Submitted"
+        && request.resource.data.reviewRound == 0
+        && request.resource.data.keys().hasOnly([
+          "authorId", "title", "abstract", "keywords", "status",
+          "reviewRound", "submittedAt", "updatedAt"
+        ]);
+
+      allow get, list: if isAdmin()
+        || (signedIn() && resource.data.authorId == request.auth.uid)
+        || isCurrentReviewer(manuscriptId);
+
+      // Status, review-round and editorial lifecycle changes are server-only.
+      allow update, delete: if isAdmin();
+
+      match /authorPrivate/{privateId} {
+        allow read: if isAdmin() || (signedIn() && ownsManuscript(manuscriptId));
+        allow write: if false;
+      }
+
+      match /currentReviewers/{reviewerId} {
+        allow get: if isAdmin()
+          || (isReviewer() && request.auth.uid == reviewerId);
+        allow list: if isAdmin();
+        allow write: if false;
+      }
+
+      match /versions/{versionId} {
+        allow read: if isAdmin()
+          || (signedIn() && ownsManuscript(manuscriptId))
+          || isCurrentReviewer(manuscriptId);
+        allow write: if false;
+      }
+    }
+
+    match /reviewerAssignments/{assignmentId} {
+      allow read: if isAdmin()
+        || (isReviewer() && resource.data.reviewerId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /reviews/{reviewId} {
+      // Reviewer reports and confidential editor comments are not author-readable.
+      allow read: if isAdmin()
+        || (isReviewer() && resource.data.reviewerId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /authorFeedback/{feedbackId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.authorId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /editorialDecisions/{decisionId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /volumes/{volumeId} {
+      allow read: if isAdmin() || resource.data.isPublished == true;
+      allow write: if isAdmin();
+    }
+
+    match /issues/{issueId} {
+      allow read: if isAdmin() || resource.data.isPublished == true;
+      allow write: if isAdmin();
+    }
+
+    match /publishedArticles/{articleId} {
+      allow read: if isAdmin() || resource.data.publicationStatus == "published";
+      allow write: if isAdmin();
+    }
+
+    match /system/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Deny every collection/path not explicitly covered above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+        && data.acknowledgementEmailStatus == "queued"
         && data.invitationStatus in [
           "Self-initiated application — not invited",
           "Formal invitation received — accepted",
