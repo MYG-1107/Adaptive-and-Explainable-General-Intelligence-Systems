@@ -3729,17 +3729,17 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   line-height:1.65;
 }
 .editorial-application-form .form-note.success{
-  border:1px solid #B7D2BF;
-  border-left:4px solid #287247;
-  background:#EFF7F0;
-  color:#194B2D;
+  border:1px solid #B9DCD6;
+  border-left:4px solid #176947;
+  background:#EFF8F6;
+  color:#17463C;
   font-weight:650;
 }
 .editorial-application-form .form-note.error{
-  border:1px solid #E5C1B9;
+  border:1px solid #F0C7C2;
   border-left:4px solid var(--clay);
-  background:#FBF1ED;
-  color:#742E20;
+  background:#FFF2F0;
+  color:#8C3025;
 }
 @media(max-width:700px){
   .editorial-acknowledgement-guidance{padding:18px 17px}
