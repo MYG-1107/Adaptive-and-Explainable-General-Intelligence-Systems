@@ -48,5 +48,8 @@ export const firebaseFunctions = getFunctions(firebaseApp, "europe-west1");
 export const firebaseStorage = getStorage(firebaseApp);
 
 export const FIREBASE_FUNCTIONS_REGION = "europe-west1";
+// Keep public acknowledgement uploads disabled until Cloud Storage App Check enforcement
+// has been enabled in Firebase Console → App Check → APIs → Cloud Storage.
+export const FIREBASE_STORAGE_APP_CHECK_ENFORCED = false;
 export const FIREBASE_STORAGE_REQUIRES_BLAZE = true;
 export const FIREBASE_FUNCTIONS_REQUIRE_BLAZE = true;
