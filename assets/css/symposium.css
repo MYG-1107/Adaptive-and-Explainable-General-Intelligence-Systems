@@ -1,5 +1,7 @@
-/* IS-AEGIS — scholarly conference identity aligned with the AEGIS journal.
+/* International Mega Symposium 2027 — scholarly conference identity aligned with the AEGIS journal.
    Botanical green, archival paper, clay highlights and clean editorial structure. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
 :root{
   --paper:#F6F3EB;
   --surface:#FFFEFA;
@@ -16,7 +18,8 @@
   --max:1240px;
   --radius:6px;
   --serif:"Iowan Old Style","Baskerville","Palatino Linotype",Georgia,serif;
-  --sans:"Aptos","Segoe UI",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+  --display:"Space Grotesk","Aptos","Segoe UI",ui-sans-serif,system-ui,sans-serif;
+  --sans:"Inter","Aptos","Segoe UI",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:108px}
@@ -834,3 +837,13 @@ button,input,select,textarea{font:inherit}
     width: 100%;
   }
 }
+
+
+/* Distinct display typography for the International Mega Symposium identity. */
+.s-brand strong{font-family:var(--display);font-size:11px;line-height:1.2;letter-spacing:.045em;max-width:205px}
+.s-brand small{font-family:var(--sans);font-size:9px}
+.s-hero h1,.s-page-hero h1,.s-section h2,.s-prose h2,.s-hero-panel h2{font-family:var(--display);font-weight:600;letter-spacing:-.045em}
+.s-hero h1{line-height:1.02;letter-spacing:-.055em}
+.s-page-hero h1{line-height:1.05}
+.s-section h3,.s-prose h3,.s-keynote-card h3,.s-theme-card h3{font-family:var(--display);letter-spacing:-.02em}
+.s-prose code{padding:2px 5px;border-radius:4px;background:var(--surface-alt);font-size:.92em}
