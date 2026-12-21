@@ -618,6 +618,9 @@ def main():
             failures.append(f"Firebase editorial functions are missing security or workflow component: {marker}")
     if "match /{document=**}" not in firestore_rules or "allow read, write: if false" not in firestore_rules:
         failures.append("Firestore Rules must retain the final deny-by-default catch-all.")
+    if "function userProfile(" in firestore_rules:
+        failures.append("Firestore Rules contain an unused userProfile helper that should be removed.")
+
     if "allow delete: if false" not in storage_rules or "15 * 1024 * 1024" not in storage_rules:
         failures.append("Storage Rules must deny manuscript deletion and enforce the 15 MB PDF limit.")
     if "signInWithEmailAndPassword" not in firebase_auth or "sendEmailVerification" not in firebase_auth:
