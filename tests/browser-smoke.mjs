@@ -107,13 +107,25 @@ async function run() {
 
         const journalCover = await page.evaluate(() => {
           const cover = document.querySelector("main .page-hero");
-          return cover ? {
-            asset: cover.dataset.backgroundAsset || "",
-            background: getComputedStyle(cover, "::before").backgroundImage
-          } : null;
+          const portal = document.querySelector("main.portal-shell");
+          const portalBanner = portal?.querySelector(":scope > .portal-heading");
+          return {
+            pageAsset: cover?.dataset.backgroundAsset || "",
+            pageBackground: cover ? getComputedStyle(cover, "::before").backgroundImage : "",
+            portalAsset: portal?.dataset.backgroundAsset || "",
+            portalBackground: portal ? getComputedStyle(portal).backgroundImage : "",
+            portalBannerAsset: portalBanner?.dataset.backgroundAsset || "",
+            portalBannerBackground: portalBanner ? getComputedStyle(portalBanner, "::before").backgroundImage : ""
+          };
         });
-        if (journalCover && (!journalCover.asset.startsWith("/27/") || !journalCover.background.includes("/27/"))) {
+        if (journalCover.pageAsset && (!journalCover.pageAsset.startsWith("/27/") || !journalCover.pageBackground.includes("/27/"))) {
           failures.push(viewport.label + " " + route + ": journal page banner is not using its assigned Folder 27 photo");
+        }
+        if (journalCover.portalAsset && (!journalCover.portalAsset.startsWith("/27/") || !journalCover.portalBackground.includes("/27/"))) {
+          failures.push(viewport.label + " " + route + ": portal page background is not using a Folder 27 photo");
+        }
+        if (journalCover.portalBannerAsset && (!journalCover.portalBannerAsset.startsWith("/27/") || !journalCover.portalBannerBackground.includes("/27/"))) {
+          failures.push(viewport.label + " " + route + ": portal heading banner is not using a Folder 27 photo");
         }
 
         const dimensions = await page.evaluate(() => ({
