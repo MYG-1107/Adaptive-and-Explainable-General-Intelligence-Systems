@@ -37,9 +37,16 @@ function setBusy(busy) {
 function syncAcknowledgementUploadField() {
   if (!acknowledgementUploadField || !acknowledgementFileInput) return;
   const accepted = value("app-invitation-status") === ACCEPTED_INVITATION;
+  const uploadReady = !FIREBASE_STORAGE_REQUIRES_BLAZE || FIREBASE_STORAGE_APP_CHECK_ENFORCED;
+  const help = field("app-acknowledgement-document-help");
   acknowledgementUploadField.hidden = !accepted;
-  acknowledgementFileInput.disabled = !accepted;
-  acknowledgementFileInput.required = accepted;
+  acknowledgementFileInput.disabled = !accepted || !uploadReady;
+  acknowledgementFileInput.required = accepted && uploadReady;
+  if (help) {
+    help.textContent = accepted && !uploadReady
+      ? "Online document upload is not active yet. Please send the completed, signed document to service@siteracademynorge.no and contact the editorial office before submitting this appointment acceptance."
+      : "Required only when you have received and accepted a formal Editorial Board Member appointment. Accepted formats: DOCX or PDF. Maximum file size: 10 MB.";
+  }
   if (!accepted) acknowledgementFileInput.value = "";
 }
 
@@ -107,6 +114,10 @@ function collectApplication() {
   if (!data.confidentialityConfirmed || !data.accuracyConfirmed ||
       !data.availabilityConfirmed || !data.privacyAcknowledged) {
     throw new Error("Please confirm all required declarations before submitting.");
+  }
+  if (data.invitationStatus === ACCEPTED_INVITATION &&
+      FIREBASE_STORAGE_REQUIRES_BLAZE && !FIREBASE_STORAGE_APP_CHECK_ENFORCED) {
+    throw new Error("Secure document upload is not active yet. Please send the completed and signed acknowledgement to service@siteracademynorge.no and contact the AEGIS Editorial Office. Your online application has not been submitted.");
   }
   if (data.invitationStatus === ACCEPTED_INVITATION && !acknowledgementFileInput?.files?.[0]) {
     throw new Error("Please upload the completed and signed Editorial Board Member acknowledgement document.");
