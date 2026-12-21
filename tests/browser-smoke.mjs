@@ -111,7 +111,7 @@ async function run() {
           const portalBanner = portal?.querySelector(":scope > .portal-heading");
           return {
             pageAsset: cover?.dataset.backgroundAsset || "",
-            pageBackground: cover ? getComputedStyle(cover, "::before").backgroundImage : "",
+            pageBackground: cover ? getComputedStyle(cover).backgroundImage : "",
             portalAsset: portal?.dataset.backgroundAsset || "",
             portalBackground: portal ? getComputedStyle(portal).backgroundImage : "",
             portalBannerAsset: portalBanner?.dataset.backgroundAsset || "",
@@ -120,6 +120,20 @@ async function run() {
         });
         if (journalCover.pageAsset && (!journalCover.pageAsset.startsWith("/27/") || !journalCover.pageBackground.includes("/27/"))) {
           failures.push(viewport.label + " " + route + ": journal page banner is not using its assigned Folder 27 photo");
+        }
+        const requiredImageByRoute = {
+          "/editorial-board/": "/27/11.jpg",
+          "/guidelines/": "/27/2.jpg",
+          "/archives/": "/27/9.jpg",
+          "/submission-system/": "/27/8.jpg",
+          "/contact/": "/27/1.jpg",
+          "/accessibility/": "/27/6.jpg",
+          "/publication-ethics/": "/27/4.jpg",
+          "/open-access/": "/27/5.jpg",
+          "/image-credits/": "/27/10.jpg"
+        };
+        if (requiredImageByRoute[route] && journalCover.pageAsset !== requiredImageByRoute[route]) {
+          failures.push(viewport.label + " " + route + ": expected " + requiredImageByRoute[route] + " as the first-section background, found " + journalCover.pageAsset);
         }
         if (journalCover.portalAsset && (!journalCover.portalAsset.startsWith("/27/") || !journalCover.portalBackground.includes("/27/"))) {
           failures.push(viewport.label + " " + route + ": portal page background is not using a Folder 27 photo");
@@ -214,6 +228,24 @@ async function run() {
           }
         }
         if (route === "/") {
+          const heroContrast = await page.evaluate(() => {
+            const hero = document.querySelector(".home-hero");
+            const title = hero?.querySelector("h1");
+            const lead = hero?.querySelector(".hero-lead");
+            const panel = hero?.querySelector(".home-identity-panel");
+            const panelHeading = panel?.querySelector("h2");
+            return {
+              title: title ? getComputedStyle(title).color : "",
+              lead: lead ? getComputedStyle(lead).color : "",
+              panelBackground: panel ? getComputedStyle(panel).backgroundColor : "",
+              panelHeading: panelHeading ? getComputedStyle(panelHeading).color : ""
+            };
+          });
+          if (heroContrast.title !== "rgb(255, 255, 255)") failures.push(viewport.label + " homepage: hero heading is not white on the photo");
+          if (heroContrast.lead !== "rgb(244, 247, 251)") failures.push(viewport.label + " homepage: hero supporting text is not high contrast");
+          if (heroContrast.panelHeading !== "rgb(255, 255, 255)") failures.push(viewport.label + " homepage: identity panel heading is not white");
+          if (!heroContrast.panelBackground.includes("rgba(5, 22, 36")) failures.push(viewport.label + " homepage: identity panel background is too transparent");
+
           const heroSlides = await page.evaluate(() => {
             const slides = [...document.querySelectorAll(".home-hero-slide")];
             return {
@@ -238,6 +270,18 @@ async function run() {
         }
 
         if (route.startsWith("/first-symposium-2027/")) {
+          const eventContrast = await page.evaluate(() => {
+            const hero = document.querySelector(".s-hero");
+            const heading = hero?.querySelector(".s-hero-copy h1");
+            const lead = hero?.querySelector(".s-hero-copy .s-lead");
+            return {
+              heading: heading ? getComputedStyle(heading).color : "",
+              lead: lead ? getComputedStyle(lead).color : ""
+            };
+          });
+          if (eventContrast.heading && eventContrast.heading !== "rgb(255, 255, 255)") failures.push(viewport.label + " " + route + ": symposium hero title is not white");
+          if (eventContrast.lead && eventContrast.lead !== "rgb(240, 246, 249)") failures.push(viewport.label + " " + route + ": symposium hero lead is not high contrast");
+
           const eventCover = await page.evaluate(() => {
             const pageHero = document.querySelector(".s-page-hero");
             const homeHeroImage = document.querySelector(".s-hero-image");

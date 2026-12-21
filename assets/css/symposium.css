@@ -930,3 +930,17 @@ button,input,select,textarea{font:inherit}
   }
   .s-hero:before{background:linear-gradient(90deg,rgba(7,27,40,.95),rgba(8,31,45,.84))}
 }
+
+
+/* Symposium hero contrast: override inherited brand-colour heading styles. */
+.s-hero .s-hero-copy .s-kicker,.s-hero .s-hero-copy .s-hero-note{color:#E5F2F0!important}
+.s-hero .s-hero-copy h1{color:#fff!important;text-shadow:0 2px 18px rgba(0,0,0,.36)!important}
+.s-hero .s-hero-copy h1 em{color:#A1E4D8!important;font-style:italic;font-weight:500}
+.s-hero .s-hero-copy .s-lead{color:#F0F6F9!important;text-shadow:0 1px 12px rgba(0,0,0,.32)!important}
+.s-hero .s-hero-copy .s-badge{color:#20384E!important;background:#F6F3EB!important;border-color:#F6F3EB!important}
+.s-hero .s-hero-copy .s-btn-outline{color:#fff!important;border-color:rgba(255,255,255,.82)!important;background:rgba(6,25,39,.38)!important}
+.s-hero .s-hero-copy .s-btn-outline:hover{color:#102E49!important;background:#fff!important}
+.s-page-hero .s-kicker{color:#D9EEEA!important}
+.s-page-hero h1{color:#fff!important;text-shadow:0 2px 16px rgba(0,0,0,.34)!important}
+.s-page-hero p:last-child{color:#F4F7FB!important;text-shadow:0 1px 12px rgba(0,0,0,.32)!important}
+.s-page-hero:before{opacity:1!important}

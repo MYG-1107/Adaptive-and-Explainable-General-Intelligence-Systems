@@ -350,8 +350,21 @@ def main():
     if "portal-shell" not in hero_styles or "portal-background-image" not in hero_styles:
         failures.append("assets/css/style.css: portal page photo background treatment is missing")
     journal_script = (ROOT / "assets/js/site.js").read_text(encoding="utf-8")
-    if 'hero.dataset.backgroundAsset = "/27/" + journalPhoto' not in journal_script:
-        failures.append("assets/js/site.js: journal page-specific photo mapping is missing")
+    if 'hero.dataset.backgroundAsset = imageUrl' not in journal_script:
+        failures.append("assets/js/site.js: direct journal banner photo mapping is missing")
+    for required_slug, required_image in {
+        "editorial-board": "11.jpg",
+        "guidelines": "2.jpg",
+        "archives": "9.jpg",
+        "submission-system": "8.jpg",
+        "contact": "1.jpg",
+        "accessibility": "6.jpg",
+        "publication-ethics": "4.jpg",
+        "open-access": "5.jpg",
+        "image-credits": "10.jpg"
+    }.items():
+        if f'"{required_slug}": "{required_image}"' not in journal_script:
+            failures.append(f"assets/js/site.js: missing Folder 27 mapping for {required_slug}")
 
     symposium_styles = (ROOT / "assets/css/symposium.css").read_text(encoding="utf-8")
     symposium_script = (ROOT / "assets/js/symposium.js").read_text(encoding="utf-8")
