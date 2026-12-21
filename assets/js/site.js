@@ -277,7 +277,7 @@ document.addEventListener("DOMContentLoaded", () => {
     navigation.className = "footer-navigation";
     navigation.setAttribute("aria-label", "Journal navigation");
     const groups = [
-      { title: "Explore", links: [["Aims & scope","/aims-scope/"],["Editorial board","/editorial-board/"],["Journal archives","/archives/"],["Author guidelines","/guidelines/"]] },
+      { title: "Explore", links: [["Aims & scope","/aims-scope/"],["Editorial board","/editorial-board/"],["Apply for Editorial Board","/apply-for-editorial-board/"],["Journal archives","/archives/"],["Author guidelines","/guidelines/"]] },
       { title: "Publish with AEGIS", links: [["Submission system","/submission-system/"],["Submission process","/submission-process/"],["Peer review","/peer-review/"],["Editorial workflow","/editorial-workflow/"],["Publication workflow","/publication-workflow/"]] },
       { title: "Policies & support", links: [["Journal policies","/journal-policies/"],["Publication ethics","/publication-ethics/"],["Open access","/open-access/"],["Accessibility","/accessibility/"],["Privacy","/privacy/"],["Terms","/terms/"],["Image credits","/image-credits/"],["Contact","/contact/"]] }
     ];
