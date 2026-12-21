@@ -18,19 +18,19 @@ document.addEventListener("DOMContentLoaded",()=>{
 
   // Retrieve topical, openly licensed images sequentially from Wikimedia Commons.
   const apiCache=new Map();
-  const visualQueries={
-    home:"artificial intelligence technology computing",
-    programme:"academic conference audience technology",
-    papers:"scientific research academic paper",
-    dates:"academic conference calendar workspace",
-    tracks:"artificial intelligence research technology",
-    submission:"research writing laptop manuscript",
-    review:"scientific peer review research documents",
-    presentation:"online academic presentation conference",
-    publication:"scientific journal publication research",
-    committee:"academic committee team meeting",
-    institutions:"university campus higher education",
-    contact:"global research network communication"
+  const visualImages={
+    home:"10.jpg",
+    programme:"9.jpg",
+    papers:"2.jpg",
+    dates:"12.jpg",
+    tracks:"4.jpg",
+    submission:"2.jpg",
+    review:"3.jpg",
+    presentation:"11.jpg",
+    publication:"5.jpg",
+    committee:"7.jpg",
+    institutions:"1.jpg",
+    contact:"12.jpg"
   };
   const clean=value=>String(value||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim();
   async function searchCommons(query){
@@ -85,13 +85,22 @@ document.addEventListener("DOMContentLoaded",()=>{
       console.warn("Image licensing details could not be cached in this browser.",error);
     }
   }
-  async function applyBackground(element,query){
-    try{const info=await searchCommons(query);if(!info)return;const safeUrl=info.url.replace(/"/g,"%22");
+  function applyBackground(element,imageName){
+    const selectedFile=/^\\d{1,2}\\.jpg$/i.test(imageName)
+      ? imageName
+      : (visualImages[pageVisual] || "10.jpg");
+    const imageUrl="/27/"+selectedFile;
+    if(element.classList.contains("s-page-hero")){
+      element.style.setProperty("--page-cover-image",'url("'+imageUrl+'")');
+      element.style.setProperty("--page-cover-position",selectedFile==="2.jpg"||selectedFile==="3.jpg"||selectedFile==="12.jpg"?"center 32%":"center 42%");
+    }else if(element.classList.contains("s-hero-image")){
+      element.style.backgroundImage='url("'+imageUrl+'")';
+    }else{
       element.style.backgroundImage=element.classList.contains("s-final-cta")
-        ? 'linear-gradient(90deg,rgba(6,24,39,.96),rgba(11,38,59,.86)),url("'+safeUrl+'")'
-        : 'url("'+safeUrl+'")';
-      element.dataset.imageSource=info.filePage;rememberImageLicence(info)}
-    catch(error){console.warn("Topic image unavailable:",query,error)}
+        ? 'linear-gradient(90deg,rgba(6,24,39,.94),rgba(11,38,59,.82)),url("'+imageUrl+'")'
+        : 'linear-gradient(90deg,rgba(6,24,39,.90),rgba(11,38,59,.78)),url("'+imageUrl+'")';
+    }
+    element.dataset.imageSource=imageUrl;
   }
   async function applyImage(img){
     const query=img.dataset.commonsQuery;if(!query)return;
@@ -133,7 +142,7 @@ document.addEventListener("DOMContentLoaded",()=>{
       legalNav.append(link);
     }
   }
-  if(pageHero&&visualQueries[pageVisual])pageHero.dataset.commonsBackground=visualQueries[pageVisual];
+  if(pageHero&&visualImages[pageVisual])pageHero.dataset.commonsBackground=visualImages[pageVisual];
   (async()=>{
     for(const element of document.querySelectorAll("[data-commons-background]"))await applyBackground(element,element.dataset.commonsBackground);
     for(const img of document.querySelectorAll("img[data-commons-query]"))await applyImage(img);
