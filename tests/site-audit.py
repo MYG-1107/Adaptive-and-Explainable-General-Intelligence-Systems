@@ -431,7 +431,7 @@ def main():
         storage_content = storage_rules_file.read_text(encoding="utf-8")
         for marker in (
             "match /editorialApplications/{uploadId}/{fileName}",
-            "request.app != null",
+            "allow create: if request.auth == null",
             "request.resource.size <= 10 * 1024 * 1024",
             "allow read: if isAdmin();",
             "allow update, delete: if false;"
