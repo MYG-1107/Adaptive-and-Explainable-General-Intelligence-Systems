@@ -20,7 +20,7 @@ The `/apply-for-editorial-board/` page writes a validated application document d
 
 Do not deploy the public-create Firestore rule or enable the form until App Check is ready:
 
-1. In Google reCAPTCHA Admin Console, create a reCAPTCHA v3 key for `aegis.siteracademynorge.no`.
+1. In Google reCAPTCHA Admin Console, create a reCAPTCHA v3 key for `aegis.siteracademynorge.no`. Register `localhost` as an additional domain only if you plan to test the form locally.
 2. In Firebase Console → **Security → App Check**, register the AEGIS web app using reCAPTCHA v3 and the matching secret. Keep the secret out of GitHub and browser code.
 3. Put the public site key in `APP_CHECK_RECAPTCHA_V3_SITE_KEY` in `assets/js/firebase/config.js`.
 4. Deploy the updated site code with `FIRESTORE_APP_CHECK_ENFORCED = false`. The form will obtain App Check tokens but will remain disabled.
