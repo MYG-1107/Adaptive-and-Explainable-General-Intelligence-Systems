@@ -620,6 +620,32 @@ def main():
         failures.append("Firestore Rules must retain the final deny-by-default catch-all.")
     if "function userProfile(" in firestore_rules:
         failures.append("Firestore Rules contain an unused userProfile helper that should be removed.")
+    editorial_application_page = (ROOT / "apply-for-editorial-board/index.html").read_text(encoding="utf-8")
+    editorial_application_script = (ROOT / "assets/js/editorial-application.js").read_text(encoding="utf-8")
+    for marker in ("APP_CHECK_RECAPTCHA_V3_SITE_KEY", "FIRESTORE_APP_CHECK_ENFORCED",
+                   "initializeAppCheck", "ReCaptchaV3Provider"):
+        if marker not in firebase_config:
+            failures.append(f"Firebase App Check configuration is missing: {marker}")
+    for marker in ('addDoc(collection(firestore, "editorialApplications")',
+                   "serverTimestamp()", "recentPublications", "privacyAcknowledged",
+                   "applicationStatus: \"received\""):
+        if marker not in editorial_application_script:
+            failures.append(f"Editorial application script is missing Firebase submission component: {marker}")
+    for marker in ("allow create: if validPublicEditorialApplication();",
+                   "allow get, list: if isAdmin();",
+                   "allow update, delete: if false;",
+                   "request.auth == null", "data.submittedAt == request.time"):
+        if marker not in firestore_rules:
+            failures.append(f"Firestore Rules do not enforce editorial application boundary: {marker}")
+    if "FIRESTORE_APP_CHECK_ENFORCED = false" not in firebase_config:
+        failures.append("Public editorial application writes must remain disabled until Firestore App Check is enforced.")
+    if 'type="module" src="/assets/js/editorial-application.js"' not in editorial_application_page:
+        failures.append("Editorial application page must load its Firebase submission module.")
+    if 'id="editorial-application-submit"' not in editorial_application_page:
+        failures.append("Editorial application page is missing the Firebase submission button.")
+    if "Prepare application email" in editorial_application_page or "mailto:service@siteracademynorge.no?subject=AEGIS%20Editorial%20Board%20Application" in editorial_application_script:
+        failures.append("Editorial application submission must write to Firebase, not open an email draft.")
+
 
     if "allow delete: if false" not in storage_rules or "15 * 1024 * 1024" not in storage_rules:
         failures.append("Storage Rules must deny manuscript deletion and enforce the 15 MB PDF limit.")
