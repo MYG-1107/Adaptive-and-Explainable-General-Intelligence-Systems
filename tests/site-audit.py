@@ -323,20 +323,24 @@ def main():
     homepage = ROOT / "index.html"
     if homepage.is_file():
         homepage_content = homepage.read_text(encoding="utf-8")
-        for topic in ("explainable-ai", "ai-cybersecurity", "ai-healthcare", "intelligent-systems"):
+        hero_topics = {
+            "explainable-ai": "hero-explainable-ai.webp",
+            "ai-cybersecurity": "hero-ai-cybersecurity.webp",
+            "ai-healthcare": "hero-ai-healthcare.webp",
+            "intelligent-systems": "hero-intelligent-systems.webp"
+        }
+        for topic, image_name in hero_topics.items():
             if f'data-hero-topic="{topic}"' not in homepage_content:
                 failures.append(f"index.html: missing homepage hero image topic {topic}")
-        if "/assets/js/home-hero-images.js" not in homepage_content:
-            failures.append("index.html: missing homepage hero image loader")
-    hero_script_path = ROOT / "assets/js/home-hero-images.js"
-    if not hero_script_path.is_file():
-        failures.append("assets/js/home-hero-images.js: homepage image loader is missing")
-    else:
-        hero_script = hero_script_path.read_text(encoding="utf-8")
-        for marker in ("commons.wikimedia.org/w/api.php", "LicenseShortName", "aegisImageCreditsV1", "origin"):
-            if marker not in hero_script:
-                failures.append(f"assets/js/home-hero-images.js: missing free-image or licensing marker {marker}")
+            image_path = ROOT / "assets/images" / image_name
+            if not image_path.is_file() or image_path.stat().st_size == 0:
+                failures.append(f"assets/images/{image_name}: missing local homepage hero asset")
     hero_styles = (ROOT / "assets/css/style.css").read_text(encoding="utf-8")
+    for image_name in ("hero-explainable-ai.webp", "hero-ai-cybersecurity.webp", "hero-ai-healthcare.webp", "hero-intelligent-systems.webp"):
+        if image_name not in hero_styles:
+            failures.append(f"assets/css/style.css: missing local hero background {image_name}")
+    if "home-hero-images.js" in (homepage.read_text(encoding="utf-8") if homepage.is_file() else ""):
+        failures.append("index.html: homepage should use local repository assets, not a remote hero image loader")
     if "aegisHeroImageFlow" not in hero_styles:
         failures.append("assets/css/style.css: homepage hero image sequence animation is missing")
 
