@@ -3570,3 +3570,37 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
 .site-footer .footer-bottom a{color:#245B80!important}
 @media(max-width:900px){.site-footer .footer-grid{grid-template-columns:1fr!important;gap:24px!important}.site-footer .footer-identity-column{max-width:560px}.site-footer .footer-navigation{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
 @media(max-width:640px){.site-footer{padding:26px 0 14px!important}.site-footer .footer-grid{gap:21px!important}.site-footer .footer-logo{height:46px;max-height:46px}.site-footer .footer-navigation{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}.site-footer .footer-nav-group h2{margin-bottom:9px;font-size:10px}.site-footer .footer-nav-group ul{gap:8px}.site-footer .footer-nav-group a{font-size:10px}.site-footer .footer-bottom{align-items:flex-start;flex-wrap:wrap;margin-top:21px!important;font-size:9px}}
+
+
+/* Screenshot correction: reset legacy footer selectors that made grouped links pale on white. */
+.site-footer{
+  border-top:1px solid #D5E0E9!important;
+  border-image:none!important;
+}
+.site-footer .footer-identity-copy{
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:7px 0!important;
+  max-width:420px;
+}
+.site-footer .footer-identity-copy p{
+  color:#435B73!important;
+  font-size:12px!important;
+  line-height:1.6!important;
+}
+.site-footer .footer-identity-copy p:first-child{
+  color:#102E49!important;
+  font-size:15px!important;
+  line-height:1.4!important;
+}
+.site-footer .footer-grid .footer-nav-group a:not(.footer-brand){
+  color:#20384E!important;
+  font-size:12px!important;
+  line-height:1.6!important;
+  text-decoration:none!important;
+}
+.site-footer .footer-grid .footer-nav-group a:not(.footer-brand):hover{
+  color:#2F827A!important;
+  text-decoration:underline!important;
+  text-underline-offset:3px;
+}
+.site-footer .footer-nav-group h2{font-size:12px!important;margin-bottom:13px!important}
