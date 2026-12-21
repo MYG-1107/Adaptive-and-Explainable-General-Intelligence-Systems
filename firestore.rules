@@ -1,0 +1,160 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.role == "admin";
+    }
+
+    function isReviewer() {
+      return signedIn() && request.auth.token.role == "reviewer";
+    }
+
+    function userProfile(uid) {
+      return get(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function ownsManuscript(manuscriptId) {
+      return signedIn()
+        && get(/databases/$(database)/documents/manuscripts/$(manuscriptId)).data.authorId == request.auth.uid;
+    }
+
+    function isCurrentReviewer(manuscriptId) {
+      let manuscript = get(/databases/$(database)/documents/manuscripts/$(manuscriptId)).data;
+      let assignment = get(/databases/$(database)/documents/manuscripts/$(manuscriptId)/currentReviewers/$(request.auth.uid)).data;
+      return isReviewer()
+        && assignment.roundNumber == manuscript.reviewRound
+        && manuscript.status == "Under Review";
+    }
+
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+
+      // A user can create only their own basic author profile. Roles for editors,
+      // reviewers and administrators are assigned by trusted Cloud Functions.
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == "author"
+        && request.resource.data.approvalStatus == "not_required"
+        && request.resource.data.publicProfile == false
+        && request.resource.data.keys().hasOnly([
+          "uid", "email", "fullName", "affiliation", "role",
+          "approvalStatus", "publicProfile", "createdAt", "updatedAt"
+        ]);
+
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && resource.data.role == "author"
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.approvalStatus == resource.data.approvalStatus
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          "fullName", "affiliation", "country", "orcid",
+          "researchSpecialisation", "officialInstitutionalProfile",
+          "googleScholarProfile", "updatedAt"
+        ]);
+
+      allow delete: if false;
+    }
+
+    match /editorialApplications/{applicationId} {
+      allow read: if isAdmin();
+      // Applications are created through a rate-limited server function only.
+      allow write: if false;
+    }
+
+    match /manuscripts/{manuscriptId} {
+      allow create: if isVerified()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.status == "Submitted"
+        && request.resource.data.reviewRound == 0
+        && request.resource.data.keys().hasOnly([
+          "authorId", "title", "abstract", "keywords", "status",
+          "reviewRound", "submittedAt", "updatedAt"
+        ]);
+
+      allow get, list: if isAdmin()
+        || (signedIn() && resource.data.authorId == request.auth.uid)
+        || isCurrentReviewer(manuscriptId);
+
+      // Status, review-round and editorial lifecycle changes are server-only.
+      allow update, delete: if isAdmin();
+
+      match /authorPrivate/{privateId} {
+        allow read: if isAdmin() || (signedIn() && ownsManuscript(manuscriptId));
+        allow write: if false;
+      }
+
+      match /currentReviewers/{reviewerId} {
+        allow get: if isAdmin()
+          || (isReviewer() && request.auth.uid == reviewerId);
+        allow list: if isAdmin();
+        allow write: if false;
+      }
+
+      match /versions/{versionId} {
+        allow read: if isAdmin()
+          || (signedIn() && ownsManuscript(manuscriptId))
+          || isCurrentReviewer(manuscriptId);
+        allow write: if false;
+      }
+    }
+
+    match /reviewerAssignments/{assignmentId} {
+      allow read: if isAdmin()
+        || (isReviewer() && resource.data.reviewerId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /reviews/{reviewId} {
+      // Reviewer reports and confidential editor comments are not author-readable.
+      allow read: if isAdmin()
+        || (isReviewer() && resource.data.reviewerId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /authorFeedback/{feedbackId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.authorId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /editorialDecisions/{decisionId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /volumes/{volumeId} {
+      allow read: if isAdmin() || resource.data.isPublished == true;
+      allow write: if isAdmin();
+    }
+
+    match /issues/{issueId} {
+      allow read: if isAdmin() || resource.data.isPublished == true;
+      allow write: if isAdmin();
+    }
+
+    match /publishedArticles/{articleId} {
+      allow read: if isAdmin() || resource.data.publicationStatus == "published";
+      allow write: if isAdmin();
+    }
+
+    match /system/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Deny every collection/path not explicitly covered above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
