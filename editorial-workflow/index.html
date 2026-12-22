@@ -19,58 +19,14 @@
 <body>
 
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header" id="top"><div class="container header-inner"><a class="brand brand-image" href="/" aria-label="AEGIS journal home"><img class="brand-logo" src="/assets/images/aegis-journal-wordmark.png" alt="Journal of Adaptive and Explainable General Intelligence Systems" decoding="async" fetchpriority="high"></a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation menu">Menu</button><nav id="primary-nav" class="primary-nav" aria-label="Primary navigation"><a href="/aims-scope/">Aims &amp; Scope</a><a href="/editorial-board/">Editorial Board</a><a href="/guidelines/">For Authors</a><a href="/archives/">Archives</a><a href="/submission-system/">Submission System</a><a class="nav-portal" href="/portal/">Editorial Portal</a><a href="/contact/">Contact</a></nav></div></header>
-  <main id="main">
-    <section class="page-hero">
-      <div class="container narrow">
-        <p class="eyebrow">For editors and administrators</p>
-        <h1>Editorial Workflow</h1>
-        <p class="hero-lead">A controlled editorial process from submission triage and reviewer assignment to final decisions and publication approval.</p>
-      </div>
-    </section>
-    <section class="section container prose">
-
-      <p>The supplied Journal Management System plan identifies the Editor as the authorised person for paper approvals, while the Editor-in-Chief and Admin have broader control of the peer-review workflow. Administrators manage system content, user accounts, and reviewer records.</p>
-      <h2>Editorial responsibilities</h2>
-      <div class="system-card-grid">
-        <article class="system-card"><h3>Editor / Editor-in-Chief</h3><p>Review incoming submissions, coordinate independent reviewers, evaluate review reports, record decisions, and oversee camera-ready approval.</p></article>
-        <article class="system-card"><h3>Administrator</h3><p>Manage content and accounts, provision and verify reviewers, configure events, and maintain the submission and publication environment.</p></article>
-      </div>
-      <h2>Submission triage and reviewer assignment</h2>
-      <ol class="process-steps">
-        <li><strong>Check the submission.</strong><span>Confirm that the paper is associated with the correct journal or event and contains the required files and information.</span></li>
-        <li><strong>Assign reviewers.</strong><span>Assign exactly two different, qualified and approved independent reviewers for each research article. Check expertise and conflicts before assignment. The production code enforces the two-reviewer minimum server-side; it still requires deployment and live security testing.</span></li>
-        <li><strong>Monitor progress.</strong><span>Track assignments, completed reports, waiting reviewers, deadlines, and revised paper versions.</span></li>
-        <li><strong>Review the evidence.</strong><span>Consider the independent reports and any confidential editor-only comments before recording the decision.</span></li>
-      </ol>
-      <h2>Editorial decisions</h2>
-      <div class="decision-grid">
-        <article><span class="status-label status-done">Accept</span><h3>Advance the paper</h3><p>Notify the author and move the manuscript to the camera-ready and, where applicable, registration stage.</p></article>
-        <article><span class="status-label status-working">Pending / improvement</span><h3>Request revision</h3><p>Send the author the constructive review feedback and request a revised paper for another evaluation round.</p></article>
-        <article><span class="status-label status-pending">Reject</span><h3>Close the submission</h3><p>Record the final decision and send the author a decision notification.</p></article>
-      </div>
-      <h2>Camera-ready and copyright approval</h2>
-      <p>After acceptance, the author submits the final paper and copyright form. The editorial team checks the document, required form, formatting, and any required corrections. The repository contains publication-form and upload code, but publication is not an operational service until the backend is configured, transactional workflow functions are deployed, and the final static article landing page is validated and released.</p>
-      <h2>Reviewer and notification administration</h2>
-      <ul>
-        <li>View available reviewers, reviewer expertise, reviewer profiles, and the reviewer waiting list. The plan also includes reviewer qualification verification, profile management, and reviewer-resume download; resume download is reported as implemented in the later update but should be verified in the deployed system.</li>
-        <li>Verify reviewer qualifications before granting reviewer access.</li>
-        <li>Provision reviewer accounts through the authorised administrator workflow.</li>
-        <li>Send assignment, decision, revision, and publication notifications only after verified email delivery configuration. Record failed deliveries for follow-up; the current implementation attempts decision email delivery but does not yet provide a durable retry queue.</li>
-        <li>Track reminder and overdue-notification requirements for each deadline.</li>
-      </ul>
-      <h2>Editorial audit trail</h2>
-      <p>Each paper should retain its paper ID, submitted versions, reviewer assignments, review reports, editor decisions, notifications, camera-ready documents, and publication record. Access to confidential review information must remain restricted to authorised editorial roles.</p>
-      <div class="workflow-callout"><strong>Operational status</strong><p>The Editorial Portal is not open for live editorial work. The production Supabase project, Auth, storage, SMTP, Edge Functions, MFA and role-based access tests must be completed before editors or reviewers use it for real manuscripts.</p></div><div class="section-cta"><h2>Review the implementation status</h2><p>Use the roadmap for the documented status and remaining activation requirements.</p><a class="button button-secondary" href="/system-capabilities/">View platform roadmap</a></div>
-
-    </section>
-  </main>
+  <header class="site-header" id="top"><div class="container header-inner"><a class="brand brand-image" href="/" aria-label="AEGIS journal home"><img class="brand-logo" src="/assets/images/aegis-journal-wordmark.png" alt="Journal of Adaptive and Explainable General Intelligence Systems" decoding="async" fetchpriority="high"></a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation menu">Menu</button><nav id="primary-nav" class="primary-nav" aria-label="Primary navigation"><a href="/aims-scope/">Aims &amp; Scope</a><a href="/editorial-board/">Editorial Board</a><a href="/guidelines/">For Authors</a><a href="/archives/">Publications</a><a href="/journal-policies/">Policies</a><a href="/first-symposium-2027/">Symposium</a><a href="/contact/">Contact</a></nav></div></header>
+  <main id="main"><section class="page-hero"><div class="container narrow"><p class="eyebrow">For editors and reviewers</p><h1>Editorial Workflow</h1><p class="hero-lead">A consistent process supports independent assessment, clear decisions and a reliable scholarly record.</p></div></section><section class="section container narrow prose"><ol><li><strong>Initial screening.</strong> The editorial office checks scope, completeness, originality declarations and ethical requirements.</li><li><strong>Editor assignment.</strong> A suitable editor is assigned, with conflicts of interest checked and managed.</li><li><strong>Independent peer review.</strong> Research articles sent for external review follow the journal’s double-blind peer-review policy.</li><li><strong>Editorial decision.</strong> The authorised editor considers the evidence and reviewer reports, then records a reasoned decision.</li><li><strong>Revision and final checks.</strong> Authors address required changes. Accepted manuscripts undergo final checks for metadata, permissions, declarations and presentation quality.</li><li><strong>Publication.</strong> The final article is released with a stable landing page and the appropriate issue and licence information.</li></ol><div class="workflow-callout"><strong>Editorial system status</strong><p>The production portal is not yet open for live manuscripts. These steps describe the journal’s intended policy and workflow; editors and reviewers will be invited to use the system only after operational testing is complete.</p></div><p>Editorial independence, confidentiality, reviewer conflicts and the handling of editor-authored submissions are set out in the <a href="/journal-policies/">Journal Policies &amp; Governance</a> directory.</p></section></main>
 
   <footer class="site-footer"><div class="container footer-grid">
 <div class="footer-grid-column footer-identity-column"><a class="footer-brand" href="/" aria-label="AEGIS journal home"><img class="footer-logo" src="/assets/images/aegis-journal-wordmark.png" alt="Journal of Adaptive and Explainable General Intelligence Systems" loading="lazy" decoding="async"></a><p>Journal of Adaptive and Explainable General Intelligence Systems.</p><p>Published by SITER Academy, Norway.</p><p>Langenesvegen 25, 5258 Blomsterdalen, Bergen, Norway.</p><p><a href="mailto:service@siteracademynorge.no">service@siteracademynorge.no</a></p></div>
 <div class="footer-grid-column footer-standards-column"><h2>Publication standards</h2><p>Open Access · Creative Commons Attribution 4.0 International (CC BY 4.0).</p><p>Double-blind peer review and COPE-aligned publication ethics.</p><p>Planned publication frequency: Quarterly.</p><h2 class="footer-subheading">Privacy &amp; licensing</h2><a href="/publication-ethics/">Publication Ethics</a><a href="/open-access/">Open Access &amp; Licensing</a><a href="/privacy/">Privacy &amp; Data Protection</a><a href="/image-credits/">Image Licensing</a></div>
 <div class="footer-grid-column footer-journal-column"><h2>Journal</h2><a href="/aims-scope/">Aims &amp; Scope</a><a href="/editorial-board/">Editorial Board</a><a href="/guidelines/">Author Guidelines</a><a href="/archives/">Archives</a><a href="/contact/">Contact</a><a href="/portal/">Editorial Portal</a></div>
-<div class="footer-grid-column footer-workflow-column"><h2>Submission system</h2><a href="/submission-system/">System overview</a><a href="/submission-process/">Author workflow</a><a href="/peer-review/">Peer Review</a><a href="/editorial-workflow/">Editorial workflow</a><a href="/conference-management/">Conference management</a><a href="/institution-registration/">Institution registration</a><a href="/calls-for-papers/">Calls for Papers</a><a href="/publication-workflow/">Publication workflow</a><a href="/notifications/">Notifications</a></div>
+<div class="footer-grid-column footer-workflow-column"><h2>For Researchers</h2><a href="/guidelines/">Author Guidelines</a><a href="/peer-review/">Peer Review</a><a href="/publication-ethics/">Publication Ethics</a><a href="/journal-policies/">Journal Policies</a><a href="/calls-for-papers/">Calls for Papers</a><a href="/first-symposium-2027/">International Mega Symposium 2027</a></div>
 </div><div class="container footer-bottom"><span>© <span data-year></span> SITER Academy. All rights reserved.</span><span>AEGIS · Norway</span><a class="footer-back-to-top" href="#top">Back to top ↑</a></div></footer>
   <script src="/assets/js/site.js" defer></script>
 </body>
