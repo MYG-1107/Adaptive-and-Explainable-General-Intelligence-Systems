@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const journalPageSlug = journalPagePath.split("/").filter(Boolean).pop() || "home";
   const folder27PageImages = {
     "editorial-board": "11.jpg",
+    "apply-for-editorial-board": "11.jpg",
     "editorial-workflow": "7.jpg",
     "guidelines": "2.jpg",
     "archives": "9.jpg",
