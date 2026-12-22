@@ -438,7 +438,7 @@ def main():
     decision_function = ROOT / "supabase/functions/editorial-decision/index.ts"
     if decision_function.is_file():
         decision_content = decision_function.read_text(encoding="utf-8")
-        for marker in ("record_editorial_decision_as_admin", "authorEmail", "Email provider request failed."):
+        for marker in ("record_editorial_decision_as_admin", "authorEmail", "Email provider request failed; check the Supabase Function logs."):
             if marker not in decision_content:
                 failures.append(f"editorial-decision: missing transactional decision/email safeguard: {marker}")
 
@@ -619,6 +619,41 @@ def main():
                    "requireAdmin", "requireReviewer"):
         if marker not in firebase_functions:
             failures.append(f"Firebase editorial functions are missing security or workflow component: {marker}")
+    callable_options = re.findall(
+        r"export const ([A-Za-z]\w*) = onCall\(\s*\{([^}]*)\}",
+        firebase_functions,
+        flags=re.S
+    )
+    expected_callables = {
+        "bootstrapFirstAdmin", "adminCreateReviewer", "assignReviewers",
+        "submitReviewerReview", "recordEditorialDecision"
+    }
+    if {name for name, _ in callable_options} != expected_callables or len(callable_options) != len(expected_callables):
+        failures.append("Firebase callable endpoint inventory has changed; review the security assertions.")
+    for function_name, options in callable_options:
+        if "enforceAppCheck: true" not in options:
+            failures.append(f"Firebase callable {function_name} must enforce App Check.")
+    if 'logger.error("Resend delivery failed", { status: response.status });' not in firebase_functions:
+        failures.append("Firebase email failures must log status only, not provider response bodies.")
+    if "responseText" in firebase_functions:
+        failures.append("Firebase Functions must not retain raw email-provider response bodies.")
+
+    supabase_browser_config = (ROOT / "assets/js/config.js").read_text(encoding="utf-8")
+    if re.search(r"\b(?:SUPABASE_SERVICE_ROLE_KEY|RESEND_API_KEY|EMAIL_FROM)\s*=", supabase_browser_config):
+        failures.append("Supabase service-role and email-provider credentials must never be assigned in browser configuration.")
+    if "SUPABASE_ANON_KEY" not in supabase_browser_config:
+        failures.append("Supabase browser configuration must clearly identify the public anon-key slot.")
+
+    for rule in ("allow update, delete: if isAdmin();", "allow write: if isAdmin();", "allow read, write: if isAdmin();"):
+        if rule in firestore_rules:
+            failures.append("Sensitive Firestore lifecycle/system records must be writable only through trusted server functions: " + rule)
+
+    secret_scan_workflow = (ROOT / ".github/workflows/validate.yml").read_text(encoding="utf-8")
+    if "gitleaks/gitleaks-action@" not in secret_scan_workflow or ".gitleaks.toml" not in secret_scan_workflow:
+        failures.append("Validation workflow must scan repository history for leaked secrets.")
+    if not (ROOT / ".gitleaks.toml").is_file() or not (ROOT / "SECURITY.md").is_file():
+        failures.append("Secret scanning configuration and security guidance must be present.")
+
     if "match /{document=**}" not in firestore_rules or "allow read, write: if false" not in firestore_rules:
         failures.append("Firestore Rules must retain the final deny-by-default catch-all.")
     if firestore_rules.count("match /editorialApplications/{applicationId}") != 1:

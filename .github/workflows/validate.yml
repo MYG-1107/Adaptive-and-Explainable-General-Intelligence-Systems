@@ -10,13 +10,23 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+      - name: Scan repository history for leaked secrets
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
       - name: Check browser JavaScript module syntax
         run: |
           set -eu
@@ -25,12 +35,13 @@ jobs:
             node --input-type=module --check < "$file"
           done
       - name: Build Firebase Cloud Functions
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
       - name: Compile Firebase Cloud Functions
         run: |
-          npm --prefix functions install --ignore-scripts --no-audit --no-fund
+          npm --prefix functions install --ignore-scripts --no-fund
+          npm --prefix functions audit --audit-level=high
           npm --prefix functions run build
       - name: Validate HTML and required project files
         run: |
@@ -326,7 +337,7 @@ jobs:
       - name: Run repository-wide static site audit
         run: python tests/site-audit.py
       - name: Set up Node.js for browser smoke tests
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
       - name: Install Playwright browser test runtime

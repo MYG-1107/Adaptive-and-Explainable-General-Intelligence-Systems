@@ -76,11 +76,14 @@ Deno.serve(async (request) => {
         })
       });
       emailSent = emailResponse.ok;
-      if (!emailSent) emailError = await emailResponse.text();
+      if (!emailSent) {
+        await emailResponse.text().catch(() => "");
+        emailError = "The email provider did not confirm delivery (HTTP " + emailResponse.status + ").";
+      }
     } catch (error) {
       // The decision is already committed. Report mail transport failure as a warning,
       // rather than returning an ambiguous server error that could trigger duplicate decisions.
-      emailError = error instanceof Error ? error.message : "Email provider request failed.";
+      emailError = "Email provider request failed; check the Supabase Function logs.";
     }
   } else if (!emailError) {
     emailError = "Email provider not configured; decision is saved in the portal.";

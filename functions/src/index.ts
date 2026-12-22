@@ -108,8 +108,8 @@ async function sendEmail(
   });
 
   if (!response.ok) {
-    const responseText = await response.text();
-    logger.error("Resend delivery failed", { status: response.status, response: responseText.slice(0, 500) });
+    await response.text().catch(() => "");
+    logger.error("Resend delivery failed", { status: response.status });
     throw new HttpsError("unavailable", "Email delivery could not be confirmed. Contact the AEGIS editorial office.");
   }
 }
@@ -202,7 +202,7 @@ function score(value: unknown, field: string): number {
  * The function can succeed only once, and the invited account must have a verified email.
  */
 export const bootstrapFirstAdmin = onCall(
-  { region: REGION, maxInstances: 1, secrets: [BOOTSTRAP_ADMIN_EMAIL] },
+  { region: REGION, maxInstances: 1, enforceAppCheck: true, secrets: [BOOTSTRAP_ADMIN_EMAIL] },
   async (request) => {
     const caller = requireAuthenticated(request);
     const allowedEmail = BOOTSTRAP_ADMIN_EMAIL.value().trim().toLowerCase();
@@ -242,7 +242,7 @@ export const bootstrapFirstAdmin = onCall(
 
 /** Create an approved reviewer and send separate verification and password-setup links. */
 export const adminCreateReviewer = onCall(
-  { region: REGION, maxInstances: 3, secrets: [RESEND_API_KEY, RESEND_FROM] },
+  { region: REGION, maxInstances: 3, enforceAppCheck: true, secrets: [RESEND_API_KEY, RESEND_FROM] },
   async (request) => {
     await requireAdmin(request);
     const data = payloadOf(request);
@@ -306,7 +306,7 @@ export const adminCreateReviewer = onCall(
 
 /** Assign exactly two distinct approved reviewers and open a new review round atomically. */
 export const assignReviewers = onCall(
-  { region: REGION, maxInstances: 3 },
+  { region: REGION, maxInstances: 3, enforceAppCheck: true },
   async (request) => {
     await requireAdmin(request);
     const data = payloadOf(request);
@@ -367,7 +367,7 @@ export const assignReviewers = onCall(
 
 /** Store a review only when the reviewer is assigned to the manuscript's active review round. */
 export const submitReviewerReview = onCall(
-  { region: REGION, maxInstances: 5 },
+  { region: REGION, maxInstances: 5, enforceAppCheck: true },
   async (request) => {
     const caller = await requireReviewer(request);
     const data = payloadOf(request);
@@ -432,7 +432,7 @@ export const submitReviewerReview = onCall(
 
 /** Commit a final editorial decision only after both active-round reviews are complete. */
 export const recordEditorialDecision = onCall(
-  { region: REGION, maxInstances: 3, secrets: [RESEND_API_KEY, RESEND_FROM] },
+  { region: REGION, maxInstances: 3, enforceAppCheck: true, secrets: [RESEND_API_KEY, RESEND_FROM] },
   async (request) => {
     await requireAdmin(request);
     const data = payloadOf(request);

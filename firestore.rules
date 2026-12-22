@@ -164,8 +164,9 @@ service cloud.firestore {
         || (signedIn() && resource.data.authorId == request.auth.uid)
         || isCurrentReviewer(manuscriptId);
 
-      // Status, review-round and editorial lifecycle changes are server-only.
-      allow update, delete: if isAdmin();
+      // Client SDKs cannot alter manuscript state or records. Trusted Admin SDK
+      // functions perform lifecycle transitions after their own authorization checks.
+      allow update, delete: if false;
 
       match /authorPrivate/{privateId} {
         allow read: if isAdmin() || (signedIn() && ownsManuscript(manuscriptId));
@@ -213,21 +214,23 @@ service cloud.firestore {
 
     match /volumes/{volumeId} {
       allow read: if isAdmin() || resource.data.isPublished == true;
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     match /issues/{issueId} {
       allow read: if isAdmin() || resource.data.isPublished == true;
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     match /publishedArticles/{articleId} {
       allow read: if isAdmin() || resource.data.publicationStatus == "published";
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     match /system/{documentId} {
-      allow read, write: if isAdmin();
+      allow read: if isAdmin();
+      // Bootstrap locks and other system state are written only by trusted Admin SDK code.
+      allow write: if false;
     }
 
     // Deny every collection/path not explicitly covered above.

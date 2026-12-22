@@ -167,3 +167,15 @@ ui-debug.log
 .secret.local
 *-firebase-adminsdk-*.json
 service-account*.json
+
+
+# Local credentials, private keys and signing material
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+.env.local
+.env.*.local
