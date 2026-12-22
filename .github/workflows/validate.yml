@@ -313,8 +313,16 @@ jobs:
               raise SystemExit("Sitemap is missing the image licensing information page.")
 
           portal = Path("portal/index.html").read_text(encoding="utf-8")
-          if "https://formsubmit.co/service@siteracademynorge.no" not in portal:
-              raise SystemExit("Editorial application is missing the FormSubmit endpoint.")
+          editorial_application = Path("apply-for-editorial-board/index.html").read_text(encoding="utf-8")
+          if 'id="editorial-google-form"' not in editorial_application:
+              raise SystemExit("Editorial application is missing the Google Forms embed area.")
+          if ("Google Form link required" not in editorial_application
+              and "docs.google.com/forms" not in editorial_application):
+              raise SystemExit("Editorial application must contain an official Google Form embed or a clearly marked pending-link notice.")
+          if 'href="/editorial%20board%20member%20acknowlegdement.docx"' not in editorial_application:
+              raise SystemExit("Editorial application is missing the Word acknowledgement form download.")
+          if "https://formsubmit.co/" in portal or "https://formsubmit.co/" in editorial_application:
+              raise SystemExit("The retired FormSubmit editorial application route must not remain active.")
           if "editor-password" in portal:
               raise SystemExit("Editorial application must not collect a password.")
 
