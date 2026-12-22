@@ -35,7 +35,7 @@ jobs:
             node --input-type=module --check < "$file"
           done
       - name: Build Firebase Cloud Functions
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Compile Firebase Cloud Functions
@@ -337,7 +337,7 @@ jobs:
       - name: Run repository-wide static site audit
         run: python tests/site-audit.py
       - name: Set up Node.js for browser smoke tests
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Install Playwright browser test runtime
