@@ -4390,6 +4390,5 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   .editorial-application-page .application-contact .button{width:100%}
 }
 @media(prefers-reduced-motion:reduce){
-  .editorial-application-page html{scroll-behavior:auto}
   .editorial-application-page .button{transition:none}
 }
