@@ -3813,3 +3813,25 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   .site-footer .footer-brand{max-width:280px}
   .site-footer .footer-logo{height:64px;max-height:64px;max-width:min(280px,100%)}
 }
+
+
+/* AEGIS launch refinements: slightly larger masthead logo and a clear editorial application layout. */
+.site-header .header-inner{min-height:114px}
+.site-header .brand-logo{height:108px;max-height:108px}
+.identity-note{margin:12px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+.editorial-process-grid .system-card{height:100%;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.editorial-process-grid .system-card p{margin:0}
+.google-form-embed{min-height:260px;padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.google-form-embed iframe{display:block;width:100%;min-height:900px;border:0;background:#fff}
+@media(max-width:1024px){
+  .site-header .header-inner{min-height:100px}
+  .site-header .brand-logo{height:84px;max-height:84px}
+}
+@media(max-width:640px){
+  .site-header .header-inner{min-height:88px}
+  .site-header .brand-logo{height:74px;max-height:74px}
+}
+@media(max-width:380px){
+  .site-header .header-inner{min-height:80px}
+  .site-header .brand-logo{height:66px;max-height:66px}
+}

@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/png" href="/assets/images/aegis-title-emblem.png">
-  <meta name="description" content="Documented Journal Management System capabilities, completed items, work in progress, and pending enhancements for AEGIS and conference workflows.">
+  <meta name="description" content="Current public status of AEGIS journal information, manuscript submission and publication services.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://aegis.siteracademynorge.no/system-capabilities/">
   <link rel="stylesheet" href="/assets/css/style.css">
-  <title>Platform Capabilities and Roadmap | AEGIS</title>
+  <title>Editorial Platform Status | AEGIS</title>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PFZGSG34"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -19,57 +19,14 @@
 <body>
 
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header" id="top"><div class="container header-inner"><a class="brand brand-image" href="/" aria-label="AEGIS journal home"><img class="brand-logo" src="/assets/images/aegis-journal-wordmark.png" alt="Journal of Adaptive and Explainable General Intelligence Systems" decoding="async" fetchpriority="high"></a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation menu">Menu</button><nav id="primary-nav" class="primary-nav" aria-label="Primary navigation"><a href="/aims-scope/">Aims &amp; Scope</a><a href="/editorial-board/">Editorial Board</a><a href="/guidelines/">For Authors</a><a href="/archives/">Archives</a><a href="/submission-system/">Submission System</a><a class="nav-portal" href="/portal/">Editorial Portal</a><a href="/contact/">Contact</a></nav></div></header>
-  <main id="main">
-    <section class="page-hero">
-      <div class="container narrow">
-        <p class="eyebrow">Platform scope and roadmap</p>
-        <h1>Platform Capabilities & Roadmap</h1>
-        <p class="hero-lead">A consolidated view of the requirements recorded in the Journal Management System plan and subsequent system updates.</p>
-      </div>
-    </section>
-    <section class="section container prose">
-
-      <h2>Capabilities present in source code (not live-service confirmation)</h2>
-      <ul class="feature-list">
-        <li>Frontend author/reviewer registration and role-based dashboard code is present. Live authentication is unavailable until Supabase is configured and tested.</li>
-        <li>Submission, reviewer assignment and review-report source code is present. The production workflow is not operational; server-side two-reviewer enforcement and conflict declarations require migration deployment and live testing.</li>
-        <li>Administrative UI and Edge Function source code is present; no live editorial operation should be assumed before backend activation.</li>
-        <li>Author submission-status view and camera-ready paper submission.</li>
-        <li>Reviewer assigned-paper view and review report submission.</li>
-        <li>Reviewer availability and waiting-list concepts, paper download, conference creation, and conference-paper records.</li>
-        <li>A publication record and PDF workflow are present in source code. A static article landing page still has to be reviewed and deployed, and the production data services are not configured.</li>
-      </ul>
-      <h2>Backend activation and verification requirements</h2>
-      <ul class="feature-list">
-        <li>Author resubmission status, reviewer reassignment verification, additional review-side tables, and full regression testing.</li>
-        <li>Receipt and decision notifications for camera-ready and copyright submissions.</li>
-        <li>Manual notifications from the editor dashboard.</li>
-        <li>Reviewer resume download: listed as pending in the functional plan but reported implemented in the later update; verify the live feature.</li>
-        <li>Institution registration: listed as pending in the main functionality list, while the next-steps checklist says the page is done. Full institution-level event management still needs confirmation.</li>
-        <li>Analytics dashboard: listed as pending in one section and done in the next-steps checklist. Confirm what metrics are available and whether figures are based on live data.</li>
-      </ul>
-      <h2>Additional enhancements</h2>
-      <ul class="feature-list">
-        <li>Search and filtering across papers, authors, and events.</li>
-        <li>Scheduled reminders for reviewers and authors, including two-day and overdue review notices.</li>
-        <li>Dynamic calls for papers and separately configurable workflows for multiple conferences.</li>
-        <li>Event-specific submission and review handling.</li>
-        <li>Contact-form inquiry handling and automatic response.</li>
-        <li>Separating journal publishing administration from conference/review-system administration.</li>
-      </ul>
-      <h2>Current production blocker</h2><div class="policy-note"><strong>The editorial portal is not open for real submissions.</strong><p>The repository still contains placeholder Supabase URL and public-key values. Authentication, manuscript database, private storage, Edge Functions and email delivery must be configured and tested before any author or reviewer uses the portal.</p></div><h2>How to read these statuses</h2>
-      <p>The uploaded documents are planning and update records, not a production test report. A feature listed in source code or an earlier plan is not proof that it is deployed, secure, connected to a live database, or successfully tested in production. Only tested functionality in the configured environment should be described as operational.</p>
-      <div class="section-cta"><h2>Continue to the workflow descriptions</h2><p>See the user-facing explanation of submissions, peer review, editorial decisions, conference events, publications, and notifications.</p><a class="button button-primary" href="/submission-system/">Submission system overview</a></div>
-
-    </section>
-  </main>
+  <header class="site-header" id="top"><div class="container header-inner"><a class="brand brand-image" href="/" aria-label="AEGIS journal home"><img class="brand-logo" src="/assets/images/aegis-journal-wordmark.png" alt="Journal of Adaptive and Explainable General Intelligence Systems" decoding="async" fetchpriority="high"></a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation menu">Menu</button><nav id="primary-nav" class="primary-nav" aria-label="Primary navigation"><a href="/aims-scope/">Aims &amp; Scope</a><a href="/editorial-board/">Editorial Board</a><a href="/guidelines/">For Authors</a><a href="/archives/">Publications</a><a href="/journal-policies/">Policies</a><a href="/first-symposium-2027/">Symposium</a><a href="/contact/">Contact</a></nav></div></header>
+  <main id="main"><section class="page-hero"><div class="container narrow"><p class="eyebrow">Service status</p><h1>Editorial Platform Status</h1><p class="hero-lead">A clear overview of the AEGIS website, submission service and publishing infrastructure.</p></div></section><section class="section container narrow prose"><p>The public journal website is available for readers, prospective authors and editorial-board applicants. The secure manuscript portal and production workflows are still being prepared.</p><div class="policy-index-grid"><article class="policy-index-card"><span class="policy-label">Available</span><strong>Journal information</strong><p>Aims and scope, editorial information, policies, author guidance and symposium announcements.</p></article><article class="policy-index-card"><span class="policy-label">In preparation</span><strong>Manuscript portal</strong><p>Author accounts, manuscript submission, reviewer access and editorial decisions will open after end-to-end testing.</p></article><article class="policy-index-card"><span class="policy-label">After publication</span><strong>Article records</strong><p>Published issues will include article landing pages, metadata, publication files and applicable identifiers.</p></article></div><div class="workflow-callout"><strong>Do not submit confidential manuscripts yet.</strong><p>The publisher will announce the official submission route when the author, reviewer and editor workflows are ready for live use. Until then, please use the published journal policies and author guidance for preparation only.</p></div><h2>How to follow updates</h2><p>Changes to submission availability, publication arrangements, ISSN status and indexing information will be published on the relevant AEGIS pages. For a question, contact <a href="mailto:service@siteracademynorge.no">service@siteracademynorge.no</a>.</p></section></main>
 
   <footer class="site-footer"><div class="container footer-grid">
 <div class="footer-grid-column footer-identity-column"><a class="footer-brand" href="/" aria-label="AEGIS journal home"><img class="footer-logo" src="/assets/images/aegis-journal-wordmark.png" alt="Journal of Adaptive and Explainable General Intelligence Systems" loading="lazy" decoding="async"></a><p>Journal of Adaptive and Explainable General Intelligence Systems.</p><p>Published by SITER Academy, Norway.</p><p>Langenesvegen 25, 5258 Blomsterdalen, Bergen, Norway.</p><p><a href="mailto:service@siteracademynorge.no">service@siteracademynorge.no</a></p></div>
-<div class="footer-grid-column footer-standards-column"><h2>Publication standards</h2><p>Open Access · Creative Commons Attribution 4.0 International (CC BY 4.0).</p><p>Double-blind peer review and COPE-aligned publication ethics.</p><p>Planned publication frequency: Quarterly.</p><h2 class="footer-subheading">Privacy &amp; licensing</h2><a href="/publication-ethics/">Publication Ethics</a><a href="/open-access/">Open Access &amp; Licensing</a><a href="/privacy/">Privacy &amp; Data Protection</a><a href="/image-credits/">Image Licensing</a></div>
-<div class="footer-grid-column footer-journal-column"><h2>Journal</h2><a href="/aims-scope/">Aims &amp; Scope</a><a href="/editorial-board/">Editorial Board</a><a href="/guidelines/">Author Guidelines</a><a href="/archives/">Archives</a><a href="/contact/">Contact</a><a href="/portal/">Editorial Portal</a></div>
-<div class="footer-grid-column footer-workflow-column"><h2>Submission system</h2><a href="/submission-system/">System overview</a><a href="/submission-process/">Author workflow</a><a href="/peer-review/">Peer Review</a><a href="/editorial-workflow/">Editorial workflow</a><a href="/conference-management/">Conference management</a><a href="/institution-registration/">Institution registration</a><a href="/calls-for-papers/">Calls for Papers</a><a href="/publication-workflow/">Publication workflow</a><a href="/notifications/">Notifications</a></div>
+<div class="footer-grid-column footer-standards-column"><h2>Publication standards</h2><p>Open Access · Creative Commons Attribution 4.0 International (CC BY 4.0).</p><p>Double-blind peer review and COPE-aligned publication ethics.</p><p>Publication schedule: announced with each issue.</p><h2 class="footer-subheading">Privacy &amp; licensing</h2><a href="/publication-ethics/">Publication Ethics</a><a href="/open-access/">Open Access &amp; Licensing</a><a href="/privacy/">Privacy &amp; Data Protection</a><a href="/image-credits/">Image Licensing</a></div>
+<div class="footer-grid-column footer-journal-column"><h2>Journal</h2><a href="/aims-scope/">Aims &amp; Scope</a><a href="/editorial-board/">Editorial Board</a><a href="/guidelines/">Author Guidelines</a><a href="/archives/">Publications</a><a href="/contact/">Contact</a></div>
+<div class="footer-grid-column footer-workflow-column"><h2>For Researchers</h2><a href="/guidelines/">Author Guidelines</a><a href="/peer-review/">Peer Review</a><a href="/publication-ethics/">Publication Ethics</a><a href="/journal-policies/">Journal Policies</a><a href="/calls-for-papers/">Calls for Papers</a><a href="/first-symposium-2027/">International Mega Symposium 2027</a></div>
 </div><div class="container footer-bottom"><span>© <span data-year></span> SITER Academy. All rights reserved.</span><span>AEGIS · Norway</span><a class="footer-back-to-top" href="#top">Back to top ↑</a></div></footer>
   <script src="/assets/js/site.js" defer></script>
 </body>

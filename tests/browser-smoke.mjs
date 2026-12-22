@@ -118,80 +118,23 @@ async function run() {
         const title = await page.title();
         const headingCount = await page.locator("h1").count();
         if (route === "/apply-for-editorial-board/") {
-          if (title !== "Apply for Editorial Board | AEGIS") failures.push(`${viewport.label}: editorial application page title is incorrect`);
-          if (await page.locator("#editorial-application-form").count() !== 1) failures.push(`${viewport.label}: editorial application form is missing`);
-          const expectedFieldOrder = [
-            "app-full-name", "app-designation", "app-institution", "app-country",
-            "app-orcid", "app-google-scholar",
-            "app-publication-1", "app-publication-2", "app-publication-3",
-            "app-publication-4", "app-publication-5", "app-research-specialisation",
-            "app-editorial-experience", "app-board-memberships",
-            "app-institutional-email", "app-mobile-number", "app-acknowledgement-email",
-            "app-invitation-status", "app-invitation-response",
-            "app-applicant-response", "app-acknowledgement-file"
-          ];
-          const actualFieldOrder = await page.locator("#editorial-application-form .editorial-form-grid > .field").evaluateAll((fields) =>
-            fields.map((field) => field.querySelector("input,select,textarea")?.id)
-          );
-          if (JSON.stringify(actualFieldOrder) !== JSON.stringify(expectedFieldOrder)) failures.push(`${viewport.label}: editorial application fields are not in the requested order`);
-          if (await page.locator(".editorial-selection-criteria li").count() !== 5) failures.push(`${viewport.label}: exactly five candidate selection criteria must be displayed`);
-          if (await page.locator("#editorial-application-form [required]").count() < 16) failures.push(`${viewport.label}: editorial application form is missing required declarations`);
-          if (await page.locator("#app-publication-4").evaluate((field) => field.required)) failures.push(`${viewport.label}: publication four must be optional`);
-          if (await page.locator("#app-publication-5").evaluate((field) => field.required)) failures.push(`${viewport.label}: publication five must be optional`);
-          if (!await page.locator("#editorial-application-submit").isEnabled()) failures.push(`${viewport.label}: Firebase application form should be enabled after App Check enforcement`);
-          if (!(await page.locator("#editorial-application-status").innerText()).includes("Complete all required fields")) failures.push(`${viewport.label}: application page must show applicant-facing submission guidance`);
-          if (!(await page.locator("#app-acknowledgement-file").getAttribute("accept") || "").includes(".docx")) failures.push(`${viewport.label}: acknowledgement upload must accept Word documents`);
-          if (!(await page.locator('a[href="/editorial%20board%20member%20acknowlegdement.docx"]').count())) failures.push(`${viewport.label}: acknowledgement template download link is missing`);
-          if (await page.locator('script[type="module"][src="/assets/js/editorial-application.js"]').count() !== 1) failures.push(`${viewport.label}: Firebase application module is not loaded exactly once`);
-
-          const sampleValues = {
-            "#app-full-name": "Test Applicant",
-            "#app-designation": "Associate Professor",
-            "#app-institution": "Example University",
-            "#app-country": "Norway",
-
-            "#app-publication-1": "Explainable adaptive learning systems in practice, 2026, Example Journal.",
-            "#app-publication-2": "Auditing trustworthy agentic artificial intelligence, 2025, Example Conference.",
-            "#app-publication-3": "Human-centred evaluation of interpretable machine learning, 2025, Example Journal.",
-            "#app-research-specialisation": "Explainable artificial intelligence, adaptive learning, trustworthy intelligent agents and evaluation.",
-            "#app-editorial-experience": "Reviewer for two peer-reviewed AI research journals.",
-            "#app-institutional-email": "test.applicant@example.edu",
-            "#app-mobile-number": "+47 9876543210",
-            "#app-acknowledgement-email": "test.acknowledgement@example.edu",
-            "#app-invitation-response": "This is a self-initiated application for consideration.",
-            "#app-applicant-response": "I confirm my interest in the editorial role and accept the stated responsibilities."
-          };
-          for (const [selector, sampleValue] of Object.entries(sampleValues)) {
-            await page.locator(selector).fill(sampleValue);
+          if (title !== "Editorial Board Application | AEGIS") failures.push(`${viewport.label}: editorial application page title is incorrect`);
+          if (await page.locator("#editorial-google-form").count() !== 1) failures.push(`${viewport.label}: Google Form embed area is missing`);
+          if (await page.locator(".editorial-process-grid .system-card").count() !== 2) failures.push(`${viewport.label}: the two-step acknowledgement and online application process is missing`);
+          const acknowledgementLink = page.locator('a[href="/editorial%20board%20member%20acknowlegdement.docx"]');
+          if (await acknowledgementLink.count() !== 1) failures.push(`${viewport.label}: acknowledgement template download link is missing`);
+          if (await acknowledgementLink.getAttribute("download") !== "AEGIS-Editorial-Board-Acknowledgement-Form.docx") failures.push(`${viewport.label}: acknowledgement template download name is incorrect`);
+          const googleFormText = await page.locator("#editorial-google-form").innerText();
+          const googleFormFrameCount = await page.locator('#editorial-google-form iframe[src*="docs.google.com/forms"]').count();
+          if (!googleFormText.includes("Google Form link required") && googleFormFrameCount !== 1) {
+            failures.push(`${viewport.label}: application page must show the pending Google Form notice or one official embedded Google Form`);
           }
-          await page.locator("#app-acknowledgement-file").setInputFiles({
-            name: "completed-acknowledgement.docx",
-            mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            buffer: Buffer.from("mock docx test file")
-          });
-          await page.locator("#app-invitation-status").selectOption({ label: "Self-initiated application — not invited" });
-          for (const checkbox of ["#app-confidentiality", "#app-accuracy", "#app-availability", "#app-privacy"]) {
-            await page.locator(checkbox).check();
+          if (await page.locator("#editorial-application-form, #app-full-name, #app-acknowledgement-file").count() !== 0) {
+            failures.push(`${viewport.label}: retired Firebase application fields remain on the public application page`);
           }
-          await page.locator("#editorial-application-submit").click();
-          await page.locator("#editorial-application-success").waitFor({ state: "visible" });
-          await page.waitForFunction(() => document.querySelector("#editorial-application-success")?.textContent.includes("Application received successfully"));
-          const storedApplication = await page.evaluate(() => window.__firebaseTest?.writes?.[0] || null);
-          const uploadedDocument = await page.evaluate(() => window.__firebaseTest?.uploads?.[0] || null);
-          if (storedApplication?.path !== "editorialApplications") failures.push(`${viewport.label}: sample application was not written to the editorialApplications collection`);
-          if (storedApplication?.data?.recentPublications?.length !== 3) failures.push(`${viewport.label}: sample application did not preserve the three required publications`);
-          if (storedApplication?.data?.mobileNumber !== "+47 9876543210") failures.push(`${viewport.label}: sample mobile number was not saved`);
-          if (storedApplication?.data?.acknowledgementEmail !== "test.acknowledgement@example.edu") failures.push(`${viewport.label}: acknowledgement email recipient was not saved`);
-          if (storedApplication?.data?.acknowledgementEmailStatus !== "queued") failures.push(`${viewport.label}: acknowledgement email was not queued for delivery`);
-          if (!storedApplication?.data?.applicantResponse || storedApplication.data.applicantResponse.length < 10) failures.push(`${viewport.label}: applicant response was not saved`);
-          if (storedApplication?.data?.acknowledgementDocument?.storagePath !== "editorial-applications/smoke-application-id/completed-acknowledgement.docx") failures.push(`${viewport.label}: acknowledgement document path was not recorded`);
-          if (uploadedDocument?.path !== "editorial-applications/smoke-application-id/completed-acknowledgement.docx") failures.push(`${viewport.label}: acknowledgement form was not uploaded to private storage`);
-          if (uploadedDocument?.metadata?.contentType !== "application/vnd.openxmlformats-officedocument.wordprocessingml.document") failures.push(`${viewport.label}: acknowledgement upload metadata has the wrong content type`);
-          const successText = await page.locator("#editorial-application-success").innerText();
-          if (/reference number|automatic email delivery/i.test(successText)) failures.push(`${viewport.label}: success alert exposed internal reference or email-delivery status`);
-          if ("institutionalProfile" in (storedApplication?.data || {})) failures.push(`${viewport.label}: removed institutional profile field was still saved`);
-          const appCheckTokenRequests = await page.evaluate(() => window.__firebaseTest?.tokenRequests || 0);
-          if (!appCheckTokenRequests) failures.push(`${viewport.label}: App Check token was not requested before writing the application`);
+          if (await page.locator('script[type="module"][src="/assets/js/editorial-application.js"]').count() !== 0) {
+            failures.push(`${viewport.label}: retired Firebase editorial application module is still loaded`);
+          }
         }
         if (route === "/editorial-board/" || route === "/contact/") {
           const visibleText = await page.locator("main").innerText();
@@ -208,8 +151,8 @@ async function run() {
         if (route === "/first-symposium-2027/review/" && await page.locator('a[href^="mailto:service@siteracademynorge.no"][href*="Reviewer%20Interest"]').count() === 0) {
           failures.push("symposium reviewer page is missing its email interest action");
         }
-        if (route === "/editorial-board/" && await page.locator('a[href^="mailto:service@siteracademynorge.no"][href*="Editorial%20Board%20Interest"]').count() === 0) {
-          failures.push("AEGIS Editorial Board page is missing its email application action");
+        if (route === "/editorial-board/" && await page.locator('a[href^="mailto:"][href*="Editorial%20Board%20Interest"]').count() !== 0) {
+          failures.push("AEGIS Editorial Board page must use the single public application route");
         }
         if (!title.trim()) failures.push(`${viewport.label} ${route}: title is empty`);
         if (headingCount !== 1) failures.push(`${viewport.label} ${route}: expected one H1, found ${headingCount}`);
@@ -322,7 +265,7 @@ async function run() {
           };
         });
         if (journalChrome) {
-          const expectedNav = ["/aims-scope/", "/editorial-board/", "/guidelines/", "/archives/", "/submission-system/", "/portal/", "/contact/"];
+          const expectedNav = ["/aims-scope/", "/editorial-board/", "/guidelines/", "/archives/", "/journal-policies/", "/first-symposium-2027/", "/contact/"];
           if (JSON.stringify(journalChrome.navLinks) !== JSON.stringify(expectedNav)) {
             failures.push(`${viewport.label} ${route}: journal header navigation is inconsistent`);
           }
@@ -497,12 +440,16 @@ async function run() {
           failures.push("symposium menu reopened unexpectedly after returning to mobile");
         }
 
+        await page.goto(base + "/apply-for-editorial-board/", { waitUntil: "domcontentloaded" });
+        if (await page.locator("#editorial-google-form").count() !== 1 ||
+            await page.locator('a[href="/editorial%20board%20member%20acknowlegdement.docx"]').count() !== 1) {
+          failures.push("mobile editorial application page is missing its Google Form area or acknowledgement download");
+        }
+        if (await page.locator("#editorial-signup-form").count() !== 0) {
+          failures.push("retired FormSubmit editorial application must not appear on the portal route");
+        }
         await page.goto(base + "/portal/", { waitUntil: "domcontentloaded" });
         await page.locator("#configuration-notice").waitFor({ state: "visible", timeout: 5000 });
-        const applicationRecipient = await page.locator("#editorial-signup-form").getAttribute("action");
-        if (applicationRecipient !== "https://formsubmit.co/service@siteracademynorge.no") {
-          failures.push("editorial application form recipient is not the configured SITER Academy address");
-        }
         const declarations = [
           "#manuscript-funding", "#manuscript-conflicts", "#manuscript-ethics",
           "#manuscript-data", "#manuscript-ai", "#manuscript-contributions"
