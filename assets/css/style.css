@@ -3867,7 +3867,7 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
 }
 .editorial-application-page .application-hero-copy{max-width:760px}
 .editorial-application-page .application-hero .eyebrow{
-  color:#A8E5DA;
+  color:#A9E1D8;
   font-size:11px;
   letter-spacing:.14em;
 }
@@ -3882,7 +3882,7 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
 .editorial-application-page .application-hero .hero-lead{
   max-width:690px;
   margin:22px 0 26px;
-  color:#E3EDF5;
+  color:#E0EAF2;
   font-size:18px;
   line-height:1.7;
 }
@@ -3898,15 +3898,15 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   padding:13px 19px;
 }
 .editorial-application-page .application-hero-actions .button-primary{
-  border-color:#8EDBCF;
-  background:#8EDBCF;
-  color:#123B57;
+  border-color:#82D4C5;
+  background:#82D4C5;
+  color:#153D5C;
   box-shadow:0 8px 20px rgba(0,0,0,.16);
 }
 .editorial-application-page .application-hero-actions .button-primary:hover{
-  border-color:#B9EEE5;
-  background:#B9EEE5;
-  color:#123B57;
+  border-color:#A1E4D8;
+  background:#A1E4D8;
+  color:#153D5C;
 }
 .editorial-application-page .application-hero-actions .button-light{
   border-color:rgba(255,255,255,.68);
@@ -3920,14 +3920,14 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
 }
 .editorial-application-page .application-hero-note{
   margin:18px 0 0;
-  color:#C5D5E2;
+  color:#C3D0DC;
   font-size:12px;
   letter-spacing:.025em;
 }
 .editorial-application-page .application-hero-panel{
   padding:26px 27px 24px;
   border:1px solid rgba(255,255,255,.23);
-  border-top:3px solid #8EDBCF;
+  border-top:3px solid #82D4C5;
   border-radius:14px;
   background:rgba(11,39,59,.73);
   box-shadow:0 22px 54px rgba(0,0,0,.19);
@@ -3936,7 +3936,7 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
 .editorial-application-page .application-panel-kicker,
 .editorial-application-page .application-card-kicker{
   margin:0 0 10px;
-  color:#A8E5DA;
+  color:#A9E1D8;
   font-size:10px;
   font-weight:800;
   letter-spacing:.15em;
@@ -3970,7 +3970,7 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   width:6px;
   height:6px;
   border-radius:50%;
-  background:#8EDBCF;
+  background:#82D4C5;
   content:"";
 }
 .editorial-application-page .application-panel-link{
@@ -3978,7 +3978,7 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   gap:8px;
   align-items:center;
   margin-top:16px;
-  color:#A8E5DA;
+  color:#A9E1D8;
   font-size:12px;
   font-weight:750;
   text-decoration:none;
@@ -3995,15 +3995,15 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   margin:0 auto;
   padding:14px 0;
   list-style:none;
-  color:#6B7D8E;
+  color:#607487;
   font-size:12px;
 }
 .editorial-application-page .application-breadcrumb li+li:before{
   margin-right:8px;
-  color:#9AA9B6;
+  color:#8296A8;
   content:"/";
 }
-.editorial-application-page .application-breadcrumb a{color:#45647F;text-decoration:none}
+.editorial-application-page .application-breadcrumb a{color:#435B73;text-decoration:none}
 .editorial-application-page .application-breadcrumb a:hover{color:#005B9A;text-decoration:underline}
 .editorial-application-page .application-content{padding-block:clamp(54px,7vw,92px)}
 .editorial-application-page .application-intro-grid{
@@ -4016,45 +4016,45 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
 .editorial-application-page .application-section-heading h2{
   max-width:800px;
   margin:0 0 17px;
-  color:#173A56;
+  color:#172B43;
   font-size:clamp(32px,3.6vw,45px)!important;
   line-height:1.12;
 }
 .editorial-application-page .application-intro-copy .eyebrow,
 .editorial-application-page .application-section-heading .eyebrow{
   margin-bottom:11px;
-  color:#147D79;
+  color:#14857F;
 }
 .editorial-application-page .application-lead{
   margin:0 0 16px;
-  color:#294861;
+  color:#26384A;
   font-size:18px;
   font-weight:600;
   line-height:1.75;
 }
 .editorial-application-page .application-intro-copy>p:not(.eyebrow){
   max-width:760px;
-  color:#4E6478;
+  color:#435B73;
   font-size:15px;
   line-height:1.82;
 }
 .editorial-application-page .application-commitment-card{
   padding:25px 26px;
-  border:1px solid #D6E2EA;
-  border-top:4px solid #147D79;
+  border:1px solid #D5E0EA;
+  border-top:4px solid #14857F;
   border-radius:13px;
   background:#fff;
   box-shadow:0 8px 24px rgba(23,43,67,.06);
 }
 .editorial-application-page .application-commitment-card h3{
   margin:0 0 12px;
-  color:#173A56;
+  color:#172B43;
   font-size:25px!important;
   line-height:1.18;
 }
 .editorial-application-page .application-commitment-card>p:not(.application-card-kicker),
 .editorial-application-page .application-commitment-card li{
-  color:#536A7D;
+  color:#546A80;
   font-size:13px;
   line-height:1.7;
 }
@@ -4062,7 +4062,7 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
 .editorial-application-page .application-commitment-card a{
   display:inline-block;
   margin-top:6px;
-  color:#006B75;
+  color:#2F827A;
   font-size:12px;
   font-weight:750;
   text-decoration:underline;
@@ -4073,7 +4073,7 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
 .editorial-application-page .application-section-heading>p:last-child{
   max-width:720px;
   margin:0;
-  color:#536A7D;
+  color:#546A80;
   font-size:15px;
 }
 .editorial-application-page .application-contribution-grid{
@@ -4084,7 +4084,7 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
 .editorial-application-page .application-contribution-card{
   min-height:205px;
   padding:23px 24px;
-  border:1px solid #D8E2EA;
+  border:1px solid #D5E0EA;
   border-radius:12px;
   background:#fff;
   box-shadow:0 5px 16px rgba(23,43,67,.04);
@@ -4097,19 +4097,19 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   height:34px;
   margin-bottom:18px;
   border-radius:9px;
-  background:#E4F3F0;
-  color:#116F70;
+  background:#E2F2EF;
+  color:#1B756F;
   font-size:11px;
   font-weight:800;
 }
 .editorial-application-page .application-contribution-card h3{
   margin:0 0 8px;
-  color:#193D59;
+  color:#153D5C;
   font-size:21px!important;
 }
 .editorial-application-page .application-contribution-card p{
   margin:0;
-  color:#586D7F;
+  color:#5C6874;
   font-size:13px;
   line-height:1.72;
 }
@@ -4125,7 +4125,7 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   flex-direction:column;
   align-items:flex-start;
   padding:25px 26px 23px;
-  border:1px solid #D4E0E9;
+  border:1px solid #D5E0EA;
   border-radius:13px;
   background:#fff;
   box-shadow:0 7px 20px rgba(23,43,67,.05);
@@ -4148,7 +4148,7 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   font-weight:800;
 }
 .editorial-application-page .application-step-label{
-  color:#147D79;
+  color:#14857F;
   font-size:10px;
   font-weight:800;
   letter-spacing:.12em;
@@ -4156,30 +4156,30 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
 }
 .editorial-application-page .application-step-card h3{
   margin:0 0 10px;
-  color:#173A56;
+  color:#172B43;
   font-size:24px!important;
   line-height:1.18;
 }
 .editorial-application-page .application-step-card>p:not(.application-file-note){
   margin:0 0 17px;
-  color:#566D80;
+  color:#546A80;
   font-size:14px;
   line-height:1.75;
 }
 .editorial-application-page .application-download-button{
   margin-top:auto;
-  border-color:#B8CCD9;
-  background:#F6FAFC;
-  color:#164D70;
+  border-color:#B8C9D8;
+  background:#F7F9FC;
+  color:#245B80;
 }
 .editorial-application-page .application-download-button:hover{
-  border-color:#164D70;
-  background:#EAF2F7;
-  color:#123B57;
+  border-color:#245B80;
+  background:#EAF1F7;
+  color:#153D5C;
 }
 .editorial-application-page .application-file-note{
   margin:10px 0 0;
-  color:#708294;
+  color:#7890A4;
   font-size:11px;
 }
 .editorial-application-page .application-text-link{
@@ -4187,7 +4187,7 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   gap:8px;
   margin-top:auto;
   padding:9px 0;
-  color:#006E75;
+  color:#2F827A;
   font-size:13px;
   font-weight:750;
   text-decoration:underline;
@@ -4199,25 +4199,25 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   gap:18px;
   margin-top:19px;
   padding:18px 21px;
-  border:1px solid #E8D8B5;
-  border-left:4px solid #B88A3C;
+  border:1px solid #D8C79F;
+  border-left:4px solid #B8863B;
   border-radius:9px;
-  background:#FCF8EF;
+  background:#FBF7ED;
 }
 .editorial-application-page .application-transparency-note strong{
-  color:#75561E;
+  color:#805B24;
   font-size:13px;
 }
 .editorial-application-page .application-transparency-note p{
   margin:0;
-  color:#67583C;
+  color:#564728;
   font-size:13px;
   line-height:1.68;
 }
 .editorial-application-page .application-form-section{
   margin-top:clamp(58px,7vw,86px);
   padding:clamp(20px,3vw,34px);
-  border:1px solid #D1DEE8;
+  border:1px solid #D5E0EA;
   border-radius:16px;
   background:#fff;
   box-shadow:0 13px 34px rgba(23,43,67,.07);
@@ -4232,14 +4232,14 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
 }
 .editorial-application-page .application-form-heading h2{
   margin:0 0 9px;
-  color:#173A56;
+  color:#172B43;
   font-size:clamp(28px,3vw,37px)!important;
   line-height:1.15;
 }
 .editorial-application-page .application-form-heading p:not(.eyebrow){
   max-width:700px;
   margin:0;
-  color:#566D80;
+  color:#546A80;
   font-size:14px;
 }
 .editorial-application-page .application-form-provider{
@@ -4248,10 +4248,10 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   align-items:center;
   gap:8px;
   padding:8px 11px;
-  border:1px solid #D8E9E4;
+  border:1px solid #D9EEEA;
   border-radius:999px;
-  background:#F2F9F6;
-  color:#316858;
+  background:#EFF8F6;
+  color:#276548;
   font-size:11px;
   font-weight:700;
 }
@@ -4259,13 +4259,13 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   width:7px;
   height:7px;
   border-radius:50%;
-  background:#26956E;
+  background:#176947;
 }
 .editorial-application-page .google-form-embed{
   min-height:500px;
   padding:10px;
   overflow:hidden;
-  border:1px solid #E2E9EF;
+  border:1px solid #EAF1F7;
   border-radius:11px;
   background:#F7FAFC;
 }
@@ -4282,7 +4282,7 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
 .editorial-application-page .application-form-fallback,
 .editorial-application-page .application-privacy-note{
   margin:13px 3px 0;
-  color:#63788A;
+  color:#607487;
   font-size:12px;
   line-height:1.65;
 }
@@ -4298,29 +4298,29 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   gap:22px;
   margin-top:28px;
   padding:24px 26px;
-  border:1px solid #D7E3EA;
+  border:1px solid #D5E0EA;
   border-radius:12px;
-  background:linear-gradient(115deg,#EAF3F7 0%,#F7FAFC 70%,#E8F4F0 100%);
+  background:linear-gradient(115deg,#EAF3F7 0%,#F7FAFC 70%,#E5F2F0 100%);
 }
 .editorial-application-page .application-profile-mark{
   display:grid;
   width:82px;
   height:82px;
   place-items:center;
-  border:1px solid #BDD4DE;
+  border:1px solid #BDCEDA;
   border-radius:50%;
-  color:#215B79;
+  color:#245B80;
   font:700 15px/1 "Source Serif 4",Georgia,serif;
   letter-spacing:.08em;
 }
 .editorial-application-page .application-profile-note h2{
   margin:0 0 8px;
-  color:#173A56;
+  color:#172B43;
   font-size:25px!important;
 }
 .editorial-application-page .application-profile-note p{
   margin:0 0 9px;
-  color:#536A7D;
+  color:#546A80;
   font-size:13px;
   line-height:1.7;
 }
@@ -4340,7 +4340,7 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   background:#153D5C;
   color:#fff;
 }
-.editorial-application-page .application-contact .eyebrow{color:#A8E5DA}
+.editorial-application-page .application-contact .eyebrow{color:#A9E1D8}
 .editorial-application-page .application-contact h2{
   margin:0 0 7px;
   color:#fff;
@@ -4349,19 +4349,19 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
 .editorial-application-page .application-contact p:not(.eyebrow){
   max-width:690px;
   margin:0;
-  color:#DCE8F0;
+  color:#DCEAF1;
   font-size:13px;
 }
 .editorial-application-page .application-contact .button{
   flex:0 0 auto;
-  border-color:#8EDBCF;
-  background:#8EDBCF;
-  color:#123B57;
+  border-color:#82D4C5;
+  background:#82D4C5;
+  color:#153D5C;
 }
 .editorial-application-page .application-contact .button:hover{
-  border-color:#B9EEE5;
-  background:#B9EEE5;
-  color:#123B57;
+  border-color:#A1E4D8;
+  background:#A1E4D8;
+  color:#153D5C;
 }
 @media(max-width:900px){
   .editorial-application-page .application-hero-inner{grid-template-columns:1fr}
