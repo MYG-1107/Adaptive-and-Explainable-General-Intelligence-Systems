@@ -124,11 +124,10 @@ async function run() {
           const acknowledgementLink = page.locator('a[href="/editorial%20board%20member%20acknowlegdement.docx"]');
           if (await acknowledgementLink.count() !== 1) failures.push(`${viewport.label}: acknowledgement template download link is missing`);
           if (await acknowledgementLink.getAttribute("download") !== "AEGIS-Editorial-Board-Acknowledgement-Form.docx") failures.push(`${viewport.label}: acknowledgement template download name is incorrect`);
-          const googleFormText = await page.locator("#editorial-google-form").innerText();
-          const googleFormFrameCount = await page.locator('#editorial-google-form iframe[src*="docs.google.com/forms"]').count();
-          if (!googleFormText.includes("Google Form link required") && googleFormFrameCount !== 1) {
-            failures.push(`${viewport.label}: application page must show the pending Google Form notice or one official embedded Google Form`);
-          }
+          const googleFormFrameCount = await page.locator('#editorial-google-form iframe[src*="docs.google.com/forms"], #editorial-google-form iframe[src*="forms.gle"]').count();
+          const googleFormLinkCount = await page.locator('#editorial-google-form a[href="https://forms.gle/j3qPSc51GsaJQTcT9"]').count();
+          if (googleFormFrameCount !== 1) failures.push(`${viewport.label}: application page must contain one embedded Google Form`);
+          if (googleFormLinkCount !== 1) failures.push(`${viewport.label}: direct Google Form respondent link is missing`);
           if (await page.locator("#editorial-application-form, #app-full-name, #app-acknowledgement-file").count() !== 0) {
             failures.push(`${viewport.label}: retired Firebase application fields remain on the public application page`);
           }
