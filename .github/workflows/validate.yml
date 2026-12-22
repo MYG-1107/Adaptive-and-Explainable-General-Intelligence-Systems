@@ -316,9 +316,8 @@ jobs:
           editorial_application = Path("apply-for-editorial-board/index.html").read_text(encoding="utf-8")
           if 'id="editorial-google-form"' not in editorial_application:
               raise SystemExit("Editorial application is missing the Google Forms embed area.")
-          if ("Google Form link required" not in editorial_application
-              and "docs.google.com/forms" not in editorial_application):
-              raise SystemExit("Editorial application must contain an official Google Form embed or a clearly marked pending-link notice.")
+          if "https://forms.gle/j3qPSc51GsaJQTcT9" not in editorial_application or "<iframe" not in editorial_application:
+              raise SystemExit("Editorial application must contain the supplied Google Form respondent URL and an embedded form.")
           if 'href="/editorial%20board%20member%20acknowlegdement.docx"' not in editorial_application:
               raise SystemExit("Editorial application is missing the Word acknowledgement form download.")
           if "https://formsubmit.co/" in portal or "https://formsubmit.co/" in editorial_application:
