@@ -683,13 +683,20 @@ def main():
         application_content = editorial_application.read_text(encoding="utf-8")
         for marker in (
             "Join the AEGIS Editorial Board",
-            "Download acknowledgement form (.docx)",
+            "application-hero",
+            "application-contribution-grid",
+            "application-commitment-card",
+            "Download acknowledgement form",
             'href="/editorial%20board%20member%20acknowlegdement.docx"',
             'id="editorial-google-form"',
             "https://forms.gle/j3qPSc51GsaJQTcT9",
+            "https://docs.google.com/forms/d/e/1FAIpQLSfpDiwjr-C2Gx_zGgu5tqUMWc2nCaAWH2sxF3asQGEaT7K9sA/viewform?embedded=true",
             "<iframe",
-            "Google Form",
+            "Google Forms",
             "completed acknowledgement document",
+            'property="og:image"',
+            '"@type": "WebPage"',
+            "fonts.googleapis.com",
             "service@siteracademynorge.no"
         ):
             if marker.lower() not in application_content.lower():
