@@ -686,7 +686,8 @@ def main():
             "Download acknowledgement form (.docx)",
             'href="/editorial%20board%20member%20acknowlegdement.docx"',
             'id="editorial-google-form"',
-            "Google Form link required",
+            "https://forms.gle/j3qPSc51GsaJQTcT9",
+            "<iframe",
             "Google Form",
             "completed acknowledgement document",
             "service@siteracademynorge.no"
