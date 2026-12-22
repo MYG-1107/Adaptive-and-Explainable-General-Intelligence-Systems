@@ -64,7 +64,7 @@ App Check reduces abuse; it does not replace Authentication, authorization, vali
 
 ## 4. Automated repository checks
 
-The validation workflow scans the Git history with Gitleaks on pull requests and pushes. It also audits the Firebase Functions dependency tree for high-severity npm advisories. Dependabot checks the Functions npm dependencies and GitHub Actions references weekly.
+The validation workflow runs Gitleaks on the commit range introduced by each pull request or push. This catches secrets introduced or changed in those commits, but it is not a retrospective scan of every historical commit. For a full repository-history check, install Gitleaks locally and run `gitleaks git --redact --exit-code 2 .` from a fresh clone. The workflow also audits the Firebase Functions dependency tree for high-severity npm advisories. Dependabot checks the Functions npm dependencies and GitHub Actions references weekly.
 
 Do not add broad path allowlists or generic token-prefix exceptions to `.gitleaks.toml`. If a scanner reports a value, confirm whether it is genuinely public before changing the allowlist.
 
