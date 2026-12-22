@@ -3759,3 +3759,57 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
   .editorial-success-icon{width:32px;height:32px;font-size:19px}
 }
 
+
+
+/* Increase the shared AEGIS wordmark in the header and footer. */
+.site-header .header-inner{
+  min-height:116px;
+}
+.site-header .brand{
+  flex:0 1 460px;
+  max-width:460px;
+}
+.site-header .brand-logo{
+  width:min(460px,100%);
+  height:100px;
+  max-height:100px;
+  max-width:100%;
+  object-fit:contain;
+}
+.site-footer .footer-brand{
+  max-width:380px;
+  padding:8px 10px;
+}
+.site-footer .footer-logo{
+  width:auto;
+  height:88px;
+  max-height:88px;
+  max-width:min(380px,100%);
+  object-fit:contain;
+}
+
+@media(max-width:1280px) and (min-width:1025px){
+  .site-header .header-inner{min-height:106px}
+  .site-header .brand{flex-basis:410px;max-width:410px}
+  .site-header .brand-logo{width:min(410px,100%);height:90px;max-height:90px}
+  .site-footer .footer-logo{height:82px;max-height:82px;max-width:min(350px,100%)}
+}
+@media(max-width:1024px){
+  .site-header .header-inner{min-height:92px}
+  .site-header .brand{flex:0 1 auto;max-width:min(420px,calc(100% - 70px))}
+  .site-header .brand-logo{width:100%;height:78px;max-height:78px}
+  .site-footer .footer-brand{max-width:350px}
+  .site-footer .footer-logo{height:80px;max-height:80px;max-width:min(350px,100%)}
+}
+@media(max-width:640px){
+  .site-header .header-inner{min-height:84px}
+  .site-header .brand-logo{height:70px;max-height:70px;max-width:100%}
+  .site-footer .footer-brand{max-width:320px}
+  .site-footer .footer-logo{height:70px;max-height:70px;max-width:min(320px,100%)}
+}
+@media(max-width:380px){
+  .site-header .header-inner{min-height:78px}
+  .site-header .brand-logo{height:62px;max-height:62px;max-width:calc(100vw - 100px)}
+  .site-footer .footer-brand{max-width:280px}
+  .site-footer .footer-logo{height:64px;max-height:64px;max-width:min(280px,100%)}
+}
