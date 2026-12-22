@@ -1,0 +1,11 @@
+title = "AEGIS secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The Firebase Web SDK API key is a public project identifier used only by Firebase client services; it is not an authorization secret."
+regexTarget = "match"
+regexes = [
+  '''AIzaSyA3jNQTJJYG1uPe3XoUQofuaNb5wqC7uI8'''
+]

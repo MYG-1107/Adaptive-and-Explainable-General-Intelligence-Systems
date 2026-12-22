@@ -44,7 +44,8 @@ Deno.serve(async (request) => {
     data: { full_name: fullName, expertise_keywords: expertiseKeywords }
   });
   if (inviteError || !invited.user) {
-    return reply({ error: inviteError?.message || "Reviewer invitation could not be created." }, 400);
+    console.error("Reviewer invitation failed", { code: inviteError?.code || "unknown" });
+    return reply({ error: "Reviewer invitation could not be created. Check the Supabase Auth logs and retry." }, 400);
   }
 
   const { error: metadataError } = await admin.auth.admin.updateUserById(invited.user.id, {

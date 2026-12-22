@@ -133,6 +133,9 @@ Deno.serve(async (request) => {
 
     return reply({ error: "Unknown administrative action." }, 400);
   } catch (error) {
-    return reply({ error: error instanceof Error ? error.message : "Unexpected server error." }, 500);
+    console.error("Admin Edge Function operation failed", {
+      errorType: error instanceof Error ? error.name : "UnknownError"
+    });
+    return reply({ error: "The administrative operation could not be completed. Check the server logs." }, 500);
   }
 });

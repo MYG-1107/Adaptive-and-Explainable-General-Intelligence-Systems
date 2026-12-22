@@ -77,3 +77,8 @@ The Contact page includes the requested author inquiry fields (Author / Paper ID
 
 Implementation status labels on the pages are transcribed carefully from the supplied planning documents. Where those documents conflict (for example, institution registration, analytics, and reviewer resume download), the pages call out the need to verify the deployed feature rather than presenting it as confirmed production functionality.
 
+
+
+## Security and secret management
+
+See [SECURITY.md](SECURITY.md) for the distinction between public browser configuration and server-side secrets, provider-specific secret stores, App Check requirements, secret-scanning controls, and incident response guidance.
