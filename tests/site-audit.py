@@ -390,9 +390,9 @@ def main():
     else:
         privacy_content = privacy_page.read_text(encoding="utf-8")
         for required_text in (
-            "FormSubmit.co", "30 days", "Wikimedia Commons",
-            "local storage", "placeholder-only", "service@siteracademynorge.no",
-            "Cloud Firestore", "reCAPTCHA Enterprise", "eur3", "editorialApplications"
+            "Google Forms", "completed Word acknowledgement form",
+            "Wikimedia Commons", "local storage", "service@siteracademynorge.no",
+            "not yet open for submissions"
         ):
             if required_text.lower() not in privacy_content.lower():
                 failures.append(f"privacy/index.html: notice is missing disclosure: {required_text}")
@@ -665,123 +665,55 @@ def main():
 
     if "function userProfile(" in firestore_rules:
         failures.append("Firestore Rules contain an unused userProfile helper that should be removed.")
-    editorial_application_page = (ROOT / "apply-for-editorial-board/index.html").read_text(encoding="utf-8")
-    editorial_application_script = (ROOT / "assets/js/editorial-application.js").read_text(encoding="utf-8")
-    for marker in ("APP_CHECK_RECAPTCHA_ENTERPRISE_SITE_KEY", "FIRESTORE_APP_CHECK_ENFORCED",
-                   "initializeAppCheck", "ReCaptchaEnterpriseProvider"):
-        if marker not in firebase_config:
-            failures.append(f"Firebase App Check configuration is missing: {marker}")
-    for marker in ('doc(collection(firestore, "editorialApplications"))',
-                   "uploadBytes(fileRef, acknowledgementFile", "setDoc(applicationRef, application)",
-                   "serverTimestamp()", "recentPublications", "privacyAcknowledged",
-                   "applicantResponse", "acknowledgementDocument",
-                   "applicationStatus: \"received\"", "FIREBASE_STORAGE_APP_CHECK_ENFORCED"):
-        if marker not in editorial_application_script:
-            failures.append(f"Editorial application script is missing Firebase submission component: {marker}")
-    for marker in ("allow create: if validPublicEditorialApplication(applicationId);",
-                   "allow get, list: if isAdmin();",
-                   "allow update, delete: if false;",
-                   "request.auth == null", "data.submittedAt == request.time",
-                   "data.mobileNumber is string", "data.acknowledgementEmail is string",
-                   'data.acknowledgementEmailStatus == "queued"',
-                   "data.applicantResponse is string", "data.acknowledgementDocument is map",
-                   "data.acknowledgementDocument.storagePath"):
-        if marker not in firestore_rules:
-            failures.append(f"Firestore Rules do not enforce editorial application boundary: {marker}")
-    if "FIRESTORE_APP_CHECK_ENFORCED = true" not in firebase_config:
-        failures.append("Public editorial application writes must remain gated unless Firestore App Check is enforced.")
-    if "FIREBASE_STORAGE_APP_CHECK_ENFORCED = false" not in firebase_config:
-        failures.append("Editorial application file uploads must remain gated until Cloud Storage App Check is enforced.")
-    if 'type="module" src="/assets/js/editorial-application.js"' not in editorial_application_page:
-        failures.append("Editorial application page must load its Firebase submission module.")
-    if 'id="editorial-application-submit"' not in editorial_application_page:
-        failures.append("Editorial application page is missing the Firebase submission button.")
-    if "Prepare application email" in editorial_application_page or "mailto:service@siteracademynorge.no?subject=AEGIS%20Editorial%20Board%20Application" in editorial_application_script:
-        failures.append("Editorial application submission must write to Firebase, not open an email draft.")
 
-
-    if "allow delete: if false" not in storage_rules or "15 * 1024 * 1024" not in storage_rules:
-        failures.append("Storage Rules must deny manuscript deletion and enforce the 15 MB PDF limit.")
-    for marker in ("match /editorial-applications/{applicationId}/{fileName}",
-                   'fileName == "completed-acknowledgement.docx"',
-                   "5 * 1024 * 1024",
-                   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                   "allow read: if isAdmin();", "allow update, delete: if false;"):
-        if marker not in storage_rules:
-            failures.append(f"Storage Rules do not enforce private acknowledgement document uploads: {marker}")
     if "signInWithEmailAndPassword" not in firebase_auth or "sendEmailVerification" not in firebase_auth:
         failures.append("Firebase Auth helpers must support email/password sign-in and verification.")
-    if "migration" not in (ROOT / "portal/index.html").read_text(encoding="utf-8").lower():
-        failures.append("The portal must clearly indicate that the Firebase migration is not yet complete.")
+    portal_content = (ROOT / "portal/index.html").read_text(encoding="utf-8")
+    if "migration" not in portal_content.lower():
+        failures.append("The portal must clearly indicate that its service migration is not yet complete.")
 
-    # Editorial recruitment page must be public, complete and must not name a current incumbent.
+    # The public editorial application is a Google Forms workflow with a separate Word acknowledgement document.
     editorial_application = ROOT / "apply-for-editorial-board/index.html"
     editorial_board_page = ROOT / "editorial-board/index.html"
     contact_page = ROOT / "contact/index.html"
+    homepage_page = ROOT / "index.html"
     if not editorial_application.is_file():
-        failures.append("apply-for-editorial-board/index.html: missing editorial recruitment application page")
+        failures.append("apply-for-editorial-board/index.html: missing editorial board application page")
     else:
         application_content = editorial_application.read_text(encoding="utf-8")
-        for marker in ("Apply for Editorial Board", "Editor-in-Chief", "1 position",
-                       "Associate Editors", "2 positions", "Editorial Board Members",
-                       "4–5 positions", "Editorial Advisory Members", "Optional",
-                       "Selection criteria", "Research expertise directly relevant to AEGIS",
-                       "A verifiable academic or research background",
-                       "Recent and meaningful research contributions",
-                       "Experience with peer review or academic publishing",
-                       "Willingness and availability to participate",
-                       "app-full-name", "app-designation", "app-institution", "app-country",
-                       "app-orcid", "app-google-scholar",
-                       "app-publication-1", "app-publication-2", "app-publication-3",
-                       "app-publication-4", "app-publication-5", "app-research-specialisation",
-                       "app-editorial-experience", "app-board-memberships",
-                       "app-institutional-email", "app-mobile-number", "app-acknowledgement-email",
-                       "app-invitation-status", "app-invitation-response",
-                       "app-applicant-response", "app-acknowledgement-file",
-                       "app-confidentiality", "app-accuracy", "app-availability", "app-privacy",
-                       "editorial-application.js", "service@siteracademynorge.no"):
-            if marker not in application_content:
-                failures.append(f"Editorial application page is missing required field, criterion or role information: {marker}")
-        editorial_field_order = (
-            "app-full-name", "app-designation", "app-institution", "app-country",
-            "app-orcid", "app-google-scholar",
-            "app-publication-1", "app-publication-2", "app-publication-3",
-            "app-publication-4", "app-publication-5", "app-research-specialisation",
-            "app-editorial-experience", "app-board-memberships",
-            "app-institutional-email", "app-mobile-number", "app-acknowledgement-email",
-            "app-invitation-status", "app-invitation-response",
-            "app-applicant-response", "app-acknowledgement-file"
-        )
-        field_positions = [application_content.find(f'id="{field_id}"') for field_id in editorial_field_order]
-        if any(position < 0 for position in field_positions) or field_positions != sorted(field_positions):
-            failures.append("Editorial application fields do not follow the requested order.")
-        if "app-institutional-profile" in application_content:
-            failures.append("The official institutional profile field must be removed from the application form.")
-        if 'id="app-mobile-number"' not in application_content or 'type="tel"' not in application_content:
-            failures.append("The editorial application form must collect a mobile number.")
-        if 'id="app-acknowledgement-email"' not in application_content or 'name="Acknowledgement letter email"' not in application_content:
-            failures.append("The editorial application form must collect a separate acknowledgement-letter email address.")
-
-        if 'id="app-publication-1" name="Recent publication 1" required' not in application_content:
-            failures.append("The first recent publication must be required.")
-        if 'id="app-publication-3" name="Recent publication 3" required' not in application_content:
-            failures.append("The third recent publication must be required.")
-        if 'id="app-publication-4" name="Recent publication 4" required' in application_content or 'id="app-publication-5" name="Recent publication 5" required' in application_content:
-            failures.append("The fourth and fifth recent publications must remain optional.")
-        if "https://aegis.siteracademynorge.no/apply-for-editorial-board/" not in application_content:
-            failures.append("Editorial application page is missing its canonical URL.")
-        if 'type="module" src="/assets/js/editorial-application.js"' not in application_content:
-            failures.append("Editorial application page must load the Firebase submission module.")
-        if "Prepare application email" in application_content:
-            failures.append("Editorial application page must not use the email-draft submission workflow.")
-        for marker in ("completed acknowledgement form", "stored privately",
-                       "authorised editorial administrators", "Application received successfully!"):
+        for marker in (
+            "Join the AEGIS Editorial Board",
+            "Download acknowledgement form (.docx)",
+            'href="/editorial%20board%20member%20acknowlegdement.docx"',
+            'id="editorial-google-form"',
+            "Google Form link required",
+            "Google Form",
+            "completed acknowledgement document",
+            "service@siteracademynorge.no"
+        ):
             if marker.lower() not in application_content.lower():
-                failures.append(f"Editorial application page is missing applicant-facing upload or confirmation guidance: {marker}")
-        if 'href="/editorial%20board%20member%20acknowlegdement.docx"' not in application_content:
-            failures.append("Editorial application page is missing the AEGIS acknowledgement template download link.")
-        if 'accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"' not in application_content:
-            failures.append("Editorial application upload must restrict the file picker to Word documents.")
+                failures.append(f"Editorial application page is missing the new application step: {marker}")
+        if 'type="module" src="/assets/js/editorial-application.js"' in application_content:
+            failures.append("Editorial application page must not load the retired Firebase application form.")
+        if "app-full-name" in application_content or "app-acknowledgement-file" in application_content:
+            failures.append("The retired multi-field application form must not remain on the public application page.")
+        if "1 position" in application_content or "2 positions" in application_content or "4–5 positions" in application_content:
+            failures.append("The public application page must not advertise fixed editorial vacancy counts.")
+    acknowledgement_file = ROOT / "editorial board member acknowlegdement.docx"
+    if not acknowledgement_file.is_file():
+        failures.append("The Microsoft Word Editorial Board acknowledgement form is missing.")
+
+    if editorial_board_page.is_file():
+        board_content = editorial_board_page.read_text(encoding="utf-8")
+        for retired_text in ("1 position", "2 positions", "4–5 positions", "Editorial Advisory Members", "Optional"):
+            if retired_text.lower() in board_content.lower():
+                failures.append(f"Editorial Board page must not display obsolete vacancy information: {retired_text}")
+    if homepage_page.is_file():
+        homepage_content = homepage_page.read_text(encoding="utf-8")
+        if "Double-blind; two independent reviewers required" in homepage_content:
+            failures.append("Homepage journal profile must not display the reviewer-count fact row.")
+        if "Explore open editorial positions" in homepage_content:
+            failures.append("Homepage must use an invitation to contribute, not open-vacancy wording.")
 
     for public_page in (editorial_board_page, contact_page):
         if public_page.is_file() and "dr. saju mohanan" in public_page.read_text(encoding="utf-8").lower():
