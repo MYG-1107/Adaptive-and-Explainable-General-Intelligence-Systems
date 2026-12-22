@@ -4633,3 +4633,20 @@ main .prose li {
     width: 100%;
   }
 }
+
+
+/* A quiet closing note on the editorial application page. */
+.editorial-application-page .application-note {
+  max-width: 810px;
+  margin: 27px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid #D5E0EA;
+  color: #546A80;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.editorial-application-page .application-note a {
+  color: #005B9A;
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
