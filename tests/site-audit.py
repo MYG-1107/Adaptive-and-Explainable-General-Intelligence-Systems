@@ -684,14 +684,12 @@ def main():
         for marker in (
             "Join the AEGIS Editorial Board",
             "application-hero",
-            "application-contribution-grid",
-            "application-commitment-card",
+            "application-step-grid",
+            "application-step-card",
             "Download acknowledgement form",
             'href="/editorial%20board%20member%20acknowlegdement.docx"',
             'id="editorial-google-form"',
             "https://forms.gle/j3qPSc51GsaJQTcT9",
-            "https://docs.google.com/forms/d/e/1FAIpQLSfpDiwjr-C2Gx_zGgu5tqUMWc2nCaAWH2sxF3asQGEaT7K9sA/viewform?embedded=true",
-            "<iframe",
             "Google Forms",
             "completed acknowledgement document",
             'property="og:image"',
@@ -700,7 +698,9 @@ def main():
             "service@siteracademynorge.no"
         ):
             if marker.lower() not in application_content.lower():
-                failures.append(f"Editorial application page is missing the new application step: {marker}")
+                failures.append(f"Editorial application page is missing a required element: {marker}")
+        if "<iframe" in application_content.lower() or "embedded=true" in application_content.lower():
+            failures.append("Editorial application page must use a compact Google Form link, not a full-height embedded form.")
         if 'type="module" src="/assets/js/editorial-application.js"' in application_content:
             failures.append("Editorial application page must not load the retired Firebase application form.")
         if "app-full-name" in application_content or "app-acknowledgement-file" in application_content:
