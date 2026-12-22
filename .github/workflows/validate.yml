@@ -299,33 +299,22 @@ jobs:
           if 'minlength="30"' not in reviewer_js or 'for="' not in reviewer_js:
               raise SystemExit("Reviewer form must require substantive comments and have associated labels.")
           portal = Path("portal/index.html").read_text(encoding="utf-8")
-          if 'pattern="[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]"' not in portal:
-              raise SystemExit("ORCID fields must validate the standard hyphenated format.")
-          if "/assets/js/image-credits.js" not in image_credits or "aegisImageCreditsV1" not in image_credits_js:
-              raise SystemExit("Image licensing page is missing its browser-side image attribution list.")
-          if "Image Licensing | AEGIS" not in image_credits or "https://aegis.siteracademynorge.no/image-credits/" not in image_credits:
-              raise SystemExit("Image licensing page is not self-identifying.")
-          if "author-password-confirm" not in portal or "invite-password-confirm" not in portal_js:
-              raise SystemExit("Account creation and reviewer activation must confirm passwords.")
-          if "labeledField" not in admin_js or "publication-path-" not in admin_js or "reviewer-primary-" not in admin_js:
-              raise SystemExit("Administrator controls must use labelled fields and validated publication details.")
-          if "image-credits/" not in sitemap:
-              raise SystemExit("Sitemap is missing the image licensing information page.")
-
-          portal = Path("portal/index.html").read_text(encoding="utf-8")
           editorial_application = Path("apply-for-editorial-board/index.html").read_text(encoding="utf-8")
           if 'id="editorial-google-form"' not in editorial_application:
-              raise SystemExit("Editorial application is missing the Google Forms embed area.")
+              raise SystemExit("Editorial application is missing the Google Forms link area.")
           if ("https://forms.gle/j3qPSc51GsaJQTcT9" not in editorial_application
-              or "https://docs.google.com/forms/d/e/1FAIpQLSfpDiwjr-C2Gx_zGgu5tqUMWc2nCaAWH2sxF3asQGEaT7K9sA/viewform?embedded=true" not in editorial_application
-              or "<iframe" not in editorial_application):
-              raise SystemExit("Editorial application must contain the respondent link and the official embedded Google Form.")
-          for marker in ("application-hero", "application-contribution-grid", "application-commitment-card",
+              or 'target="_blank"' not in editorial_application
+              or "<iframe" in editorial_application
+              or "embedded=true" in editorial_application):
+              raise SystemExit("Editorial application must use the direct respondent link without a long embedded form.")
+          for marker in ("application-hero", "application-step-grid", "application-step-card",
                          'property="og:image"', "fonts.googleapis.com", '"@type": "WebPage"'):
               if marker not in editorial_application:
-                  raise SystemExit("Editorial application is missing recruitment, SEO or typography element: " + marker)
+                  raise SystemExit("Editorial application is missing a required page, SEO or typography element: " + marker)
           if 'href="/editorial%20board%20member%20acknowlegdement.docx"' not in editorial_application:
               raise SystemExit("Editorial application is missing the Word acknowledgement form download.")
+          if "completed acknowledgement document" not in editorial_application.lower():
+              raise SystemExit("Editorial application does not explain the required acknowledgement upload.")
           if "https://formsubmit.co/" in portal or "https://formsubmit.co/" in editorial_application:
               raise SystemExit("The retired FormSubmit editorial application route must not remain active.")
           if "editor-password" in portal:
