@@ -151,8 +151,8 @@ async function run() {
         if (route === "/first-symposium-2027/review/" && await page.locator('a[href^="mailto:service@siteracademynorge.no"][href*="Reviewer%20Interest"]').count() === 0) {
           failures.push("symposium reviewer page is missing its email interest action");
         }
-        if (route === "/editorial-board/" && await page.locator('a[href^="mailto:service@siteracademynorge.no"][href*="Editorial%20Board%20Interest"]').count() === 0) {
-          failures.push("AEGIS Editorial Board page is missing its email application action");
+        if (route === "/editorial-board/" && await page.locator('a[href^="mailto:"][href*="Editorial%20Board%20Interest"]').count() !== 0) {
+          failures.push("AEGIS Editorial Board page must use the single public application route");
         }
         if (!title.trim()) failures.push(`${viewport.label} ${route}: title is empty`);
         if (headingCount !== 1) failures.push(`${viewport.label} ${route}: expected one H1, found ${headingCount}`);
