@@ -316,8 +316,14 @@ jobs:
           editorial_application = Path("apply-for-editorial-board/index.html").read_text(encoding="utf-8")
           if 'id="editorial-google-form"' not in editorial_application:
               raise SystemExit("Editorial application is missing the Google Forms embed area.")
-          if "https://forms.gle/j3qPSc51GsaJQTcT9" not in editorial_application or "<iframe" not in editorial_application:
-              raise SystemExit("Editorial application must contain the supplied Google Form respondent URL and an embedded form.")
+          if ("https://forms.gle/j3qPSc51GsaJQTcT9" not in editorial_application
+              or "https://docs.google.com/forms/d/e/1FAIpQLSfpDiwjr-C2Gx_zGgu5tqUMWc2nCaAWH2sxF3asQGEaT7K9sA/viewform?embedded=true" not in editorial_application
+              or "<iframe" not in editorial_application):
+              raise SystemExit("Editorial application must contain the respondent link and the official embedded Google Form.")
+          for marker in ("application-hero", "application-contribution-grid", "application-commitment-card",
+                         'property="og:image"', "fonts.googleapis.com", '"@type": "WebPage"'):
+              if marker not in editorial_application:
+                  raise SystemExit("Editorial application is missing recruitment, SEO or typography element: " + marker)
           if 'href="/editorial%20board%20member%20acknowlegdement.docx"' not in editorial_application:
               raise SystemExit("Editorial application is missing the Word acknowledgement form download.")
           if "https://formsubmit.co/" in portal or "https://formsubmit.co/" in editorial_application:
