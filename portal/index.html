@@ -10,8 +10,8 @@
 <body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" id="top"><div class="container header-inner"><a class="brand brand-image" href="/" aria-label="AEGIS journal home"><img class="brand-logo" src="/assets/images/aegis-journal-wordmark.png" alt="Journal of Adaptive and Explainable General Intelligence Systems" decoding="async" fetchpriority="high"></a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation menu">Menu</button><nav id="primary-nav" class="primary-nav" aria-label="Primary navigation"><a href="/aims-scope/">Aims &amp; Scope</a><a href="/editorial-board/">Editorial Board</a><a href="/guidelines/">For Authors</a><a href="/archives/">Archives</a><a href="/submission-system/">Submission System</a><a class="nav-portal" href="/portal/">Editorial Portal</a><a href="/contact/">Contact</a></nav></div></header>
 <main id="main" class="portal-shell container">
   <div class="portal-heading"><p class="eyebrow">Secure access</p><h1>Editorial Portal</h1><p>Submit manuscripts, manage peer review, and access editorial tools.</p></div>
-  <div class="workflow-callout"><strong>Journal and conference workflows are separate.</strong><p>This portal is for the AEGIS journal workflow. Conference-specific calls, event submissions, and review queues are documented in the <a href="/submission-system/">Submission System overview</a> and require their own backend activation.</p></div>
-  <div id="configuration-notice" class="notice hidden">The AEGIS portal is undergoing its Firebase backend migration. Do not create accounts or submit manuscripts through this portal until the Firebase Authentication, Firestore, Storage and Cloud Functions migration has been completed and tested.</div>
+  <div class="workflow-callout"><strong>Journal and conference workflows are separate.</strong><p>This portal is reserved for the journal author, reviewer and editorial workflow. Conference submissions use the instructions published on each event page.</p></div>
+  <div id="configuration-notice" class="notice hidden">The AEGIS Editorial Portal is being prepared and is not yet open for live manuscript submissions. Do not create an account or upload a manuscript until the publisher announces that the service is active.</div>
   <div id="portal-message" class="status-message" role="status" aria-live="polite"></div>
   <section id="auth-area" class="portal-grid">
     <div class="panel">
@@ -25,7 +25,7 @@
       <form id="reset-form" class="form-stack hidden"><h3 id="password-reset">Reset password</h3><div class="field"><label for="reset-email">Account email</label><input id="reset-email" type="email" required></div><button class="button button-secondary" type="submit">Send reset link</button></form>
     </div>
     <div class="panel">
-      <div id="registration-tabs" class="tab-row" role="tablist" aria-label="Registration type"><button class="tab-button" type="button" data-auth-tab="author" aria-selected="true">Author registration</button><button class="tab-button" type="button" data-auth-tab="editorial" aria-selected="false">Editorial application</button></div>
+      <div id="registration-tabs" class="tab-row" role="tablist" aria-label="Registration type"><button class="tab-button" type="button" data-auth-tab="author" aria-selected="true">Author registration</button></div>
       <form id="author-signup-form" class="form-stack">
         <h2>Create an author account</h2><p class="subtle">Verify your email before signing in. Read the <a href="/privacy/">Privacy &amp; Data Protection notice</a> to understand how account and manuscript information will be handled when the editorial backend is activated.</p>
         <div class="field"><label for="author-name">Full name</label><input id="author-name" required autocomplete="name"></div>
@@ -34,33 +34,6 @@
         <div class="field"><label for="author-password">Password (minimum 10 characters)</label><input id="author-password" type="password" minlength="10" required autocomplete="new-password"></div>
         <div class="field"><label for="author-password-confirm">Confirm password</label><input id="author-password-confirm" type="password" minlength="10" required autocomplete="new-password"></div>
         <button class="button button-primary" type="submit">Register as author</button>
-      </form>
-            <form id="editorial-signup-form" class="form-stack" action="https://formsubmit.co/service@siteracademynorge.no" method="POST">
-        <h2>Editorial Board application</h2>
-        <p class="subtle">Submit your academic profile for consideration by the AEGIS editorial office. This is an application by email, not a portal account registration. You do not need to create a password.</p>
-        <input type="hidden" name="_subject" value="New AEGIS Editorial Board Application">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_next" value="https://aegis.siteracademynorge.no/editorial-application-received/">
-        <input type="hidden" name="_url" value="https://aegis.siteracademynorge.no/portal/?mode=editorial-apply">
-        <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden">
-        <div class="field"><label for="editor-name">Full name</label><input id="editor-name" name="Full name" required autocomplete="name" maxlength="160"></div>
-        <div class="field"><label for="editor-title">Academic title / current position</label><input id="editor-title" name="Academic title or position" required maxlength="160" placeholder="Professor, Associate Professor, Dr., Research Scientist"></div>
-        <div class="field"><label for="editor-role">Position you are interested in</label><select id="editor-role" name="Position requested" required><option value="">Select a position</option><option>Editorial Board Member</option><option>Associate Editor</option><option>Section Editor</option><option>Guest Editor (special issue)</option></select></div>
-        <div class="field"><label for="editor-affiliation">University / institution</label><input id="editor-affiliation" name="University or institution" required autocomplete="organization" maxlength="220"></div>
-        <div class="field"><label for="editor-department">Department / school</label><input id="editor-department" name="Department or school" maxlength="180"></div>
-        <div class="field"><label for="editor-country">Country</label><input id="editor-country" name="Country" required autocomplete="country-name" maxlength="100"></div>
-        <div class="field"><label for="editor-email">Institutional email</label><input id="editor-email" name="email" type="email" required autocomplete="email" maxlength="254"></div>
-        <div class="field"><label for="editor-phone">Contact phone (optional)</label><input id="editor-phone" name="Phone" type="tel" autocomplete="tel" maxlength="40"></div>
-        <div class="field"><label for="editor-orcid">ORCID iD (optional)</label><input id="editor-orcid" name="ORCID" inputmode="text" autocomplete="off" pattern="[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]" title="Use the ORCID format 0000-0000-0000-0000 (the final character may be X)." placeholder="0000-0000-0000-0000" maxlength="19"></div>
-        <div class="field"><label for="editor-scholar">Google Scholar profile URL (optional)</label><input id="editor-scholar" name="Google Scholar profile" type="url" placeholder="https://scholar.google.com/..." maxlength="500"></div>
-        <div class="field"><label for="editor-profile">Institutional profile / personal academic webpage (optional)</label><input id="editor-profile" name="Academic profile URL" type="url" placeholder="https://..." maxlength="500"></div>
-        <div class="field"><label for="editor-specialization">Research areas and expertise</label><textarea id="editor-specialization" name="Research areas and expertise" required minlength="20" maxlength="2500" placeholder="List your main research areas, methods, and subject expertise."></textarea></div>
-        <div class="field"><label for="editor-experience">Years of academic / research experience</label><select id="editor-experience" name="Academic experience" required><option value="">Select experience</option><option>Under 5 years</option><option>5–10 years</option><option>11–15 years</option><option>16–20 years</option><option>More than 20 years</option></select></div>
-        <div class="field"><label for="editor-bio">Short academic biography</label><textarea id="editor-bio" name="Short academic biography" required minlength="50" maxlength="1800" placeholder="Summarise your qualifications, academic appointments, research contribution, and relevant editorial or reviewing experience."></textarea></div>
-        <label class="field-check"><input type="checkbox" name="Consent" value="I confirm the information is accurate and consent to its use for evaluating this application." required><span>I confirm that the information provided is accurate and consent to SITER Academy using it to evaluate and respond to this Editorial Board application.</span></label>
-        <label class="field-check"><input type="checkbox" name="Optional public profile consent" value="I consent to public display of my name, academic title, institution, country, research areas and ORCID if appointed."><span><strong>Optional public-profile consent:</strong> If appointed, I agree that my name, academic title, institution, country, research areas and ORCID may be displayed on the public AEGIS Editorial Board page. This choice is optional and is not required to apply.</span></label>
-        <button class="button button-primary" type="submit">Submit Editorial Board application</button>
-        <p class="field-help">Your application will be sent to service@siteracademynorge.no through FormSubmit, an external email-delivery service. Read the <a href="/privacy/">Privacy &amp; Data Protection notice</a> before submitting. Keep reCAPTCHA enabled; do not include confidential or highly sensitive personal information.</p>
       </form>
       <p id="registration-message" class="status-message" role="status" aria-live="polite"></p>
       <p class="subtle">Reviewer accounts are created by an administrator only. There is no public reviewer registration.</p>

@@ -12,13 +12,11 @@ const message = (node, text, kind = "") => {
 };
 const show = (node, visible) => node?.classList.toggle("hidden", !visible);
 
-function selectRegistrationTab(type) {
+function selectRegistrationTab() {
   document.querySelectorAll("[data-auth-tab]").forEach((button) => {
-    const active = button.dataset.authTab === type;
-    button.setAttribute("aria-selected", String(active));
+    button.setAttribute("aria-selected", "true");
   });
-  show(byId("author-signup-form"), type === "author");
-  show(byId("editorial-signup-form"), type === "editorial");
+  show(byId("author-signup-form"), true);
 }
 
 function showDashboard(profile, user) {
@@ -55,12 +53,11 @@ async function boot() {
   if (!isSupabaseConfigured) show(byId("configuration-notice"), true);
 
   const params = new URLSearchParams(window.location.search);
-  if (params.get("mode") === "editorial-apply") selectRegistrationTab("editorial");
-  else selectRegistrationTab("author");
-
-  document.querySelectorAll("[data-auth-tab]").forEach((button) => {
-    button.addEventListener("click", () => selectRegistrationTab(button.dataset.authTab));
-  });
+  if (params.get("mode") === "editorial-apply") {
+    window.location.replace("/apply-for-editorial-board/");
+    return;
+  }
+  selectRegistrationTab();
   byId("show-reset")?.addEventListener("click", (event) => {
     event.preventDefault();
     show(byId("reset-form"), true);
