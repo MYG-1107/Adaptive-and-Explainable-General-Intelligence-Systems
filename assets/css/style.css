@@ -4392,3 +4392,244 @@ main .page-hero .button-secondary:hover{background:rgba(255,255,255,.16)!importa
 @media(prefers-reduced-motion:reduce){
   .editorial-application-page .button{transition:none}
 }
+
+ 
+/* Public-page reading alignment: keep text natural, left-aligned and easy to scan. */
+main p,
+main li,
+main dt,
+main dd,
+main blockquote {
+  text-align: start;
+}
+main p {
+  overflow-wrap: break-word;
+}
+main .prose {
+  width: min(100%, 810px);
+}
+main .prose p,
+main .prose li {
+  line-height: 1.8;
+}
+
+/* Editorial application: short copy, simple layout and no tall embedded form. */
+.editorial-application-page {
+  background: #FFFFFF;
+  color: #172B43;
+  font-family: "Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif !important;
+}
+.editorial-application-page h1,
+.editorial-application-page h2,
+.editorial-application-page h3 {
+  font-family: "Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif !important;
+  font-style: normal !important;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.editorial-application-page .application-hero {
+  padding: 42px 0 46px;
+}
+.editorial-application-page .application-hero-inner {
+  display: block;
+  max-width: 850px;
+}
+.editorial-application-page .application-hero .eyebrow {
+  margin-bottom: 10px;
+  color: #D9EEEA;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+.editorial-application-page .application-hero h1 {
+  max-width: 760px;
+  margin: 0;
+  font-size: clamp(34px, 4.4vw, 50px) !important;
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+.editorial-application-page .application-hero .hero-lead {
+  max-width: 700px;
+  margin: 15px 0 0;
+  color: #F4F7FB;
+  font-size: 17px;
+  line-height: 1.65;
+}
+.editorial-application-page .application-breadcrumb {
+  border-bottom: 1px solid #D5E0EA;
+  background: #FFFFFF;
+}
+.editorial-application-page .application-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 auto;
+  padding: 11px 0;
+  list-style: none;
+  color: #546A80;
+  font-size: 12px;
+}
+.editorial-application-page .application-breadcrumb li + li::before {
+  margin-right: 7px;
+  color: #546A80;
+  content: "/";
+}
+.editorial-application-page .application-breadcrumb a {
+  color: #005B9A;
+  text-decoration: none;
+}
+.editorial-application-page .application-content {
+  padding-block: 48px 62px;
+  background: #FFFFFF;
+}
+.editorial-application-page .application-reading {
+  width: min(100%, 850px);
+  margin-inline: auto;
+}
+.editorial-application-page .application-overview,
+.editorial-application-page .application-process,
+.editorial-application-page .application-followup,
+.editorial-application-page .application-contact {
+  max-width: 810px;
+}
+.editorial-application-page .application-overview h2,
+.editorial-application-page .application-process h2,
+.editorial-application-page .application-followup h2,
+.editorial-application-page .application-contact h2 {
+  margin: 0 0 12px;
+  color: #4A1F35;
+  font-size: clamp(25px, 3vw, 31px) !important;
+  line-height: 1.25;
+}
+.editorial-application-page .application-overview p,
+.editorial-application-page .application-process > p,
+.editorial-application-page .application-followup p,
+.editorial-application-page .application-contact p {
+  max-width: 78ch;
+  margin: 0 0 13px;
+  color: #20384E;
+  font-size: 16px;
+  line-height: 1.75;
+}
+.editorial-application-page .application-process {
+  margin-top: 42px;
+  scroll-margin-top: 105px;
+}
+.editorial-application-page .application-step-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px;
+  margin-top: 20px;
+}
+.editorial-application-page .application-step-card {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: start;
+  gap: 13px;
+  min-width: 0;
+  padding: 19px 0 21px;
+  border: 0;
+  border-top: 1px solid #D5E0EA;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.editorial-application-page .application-step-number {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid #D5E0EA;
+  border-radius: 3px;
+  background: #F5F0E7;
+  color: #4A1F35;
+  font-size: 13px;
+  font-weight: 700;
+}
+.editorial-application-page .application-step-card h3 {
+  margin: 1px 0 8px;
+  color: #172B43;
+  font-size: 19px !important;
+  line-height: 1.35;
+}
+.editorial-application-page .application-step-card p {
+  margin: 0 0 14px;
+  color: #546A80;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.editorial-application-page .application-download-button,
+.editorial-application-page .application-form-button {
+  display: inline-flex;
+  width: auto;
+  min-height: 42px;
+  margin-top: 2px;
+  padding: 9px 14px;
+  font-size: 13px;
+}
+.editorial-application-page .application-file-note {
+  margin: 9px 0 0 !important;
+  color: #546A80 !important;
+  font-size: 12px !important;
+}
+.editorial-application-page .application-followup {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid #D5E0EA;
+}
+.editorial-application-page .application-followup h2 {
+  font-size: 21px !important;
+}
+.editorial-application-page .application-followup p {
+  font-size: 14px;
+}
+.editorial-application-page .application-contact {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #D5E0EA;
+}
+.editorial-application-page .application-contact h2 {
+  font-size: 19px !important;
+}
+.editorial-application-page .application-contact p {
+  font-size: 14px;
+}
+.editorial-application-page .application-contact a {
+  color: #005B9A;
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .editorial-application-page .application-hero {
+    padding: 34px 0 38px;
+  }
+  .editorial-application-page .application-hero h1 {
+    font-size: clamp(32px, 8.5vw, 42px) !important;
+  }
+  .editorial-application-page .application-hero .hero-lead {
+    font-size: 15px;
+  }
+  .editorial-application-page .application-content {
+    padding-block: 37px 48px;
+  }
+  .editorial-application-page .application-step-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .editorial-application-page .application-step-card {
+    padding: 17px 0 18px;
+  }
+  .editorial-application-page .application-overview p,
+  .editorial-application-page .application-process > p,
+  .editorial-application-page .application-followup p,
+  .editorial-application-page .application-contact p {
+    font-size: 15px;
+  }
+  .editorial-application-page .application-download-button,
+  .editorial-application-page .application-form-button {
+    width: 100%;
+  }
+}
