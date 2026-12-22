@@ -192,14 +192,21 @@ jobs:
               if "/assets/css/symposium.css" not in content or "/assets/js/symposium.js" not in content:
                   raise SystemExit(f"{page} is missing symposium stylesheet or navigation script.")
           programme = Path("first-symposium-2027/programme/index.html").read_text(encoding="utf-8")
-          for marker in ("Special Keynote 01", "Special Keynote 02", "Special Keynote 03", "60 minutes", "Moderator", "Panel members"):
+          for marker in ("One-day academic programme",
+                          "not a confirmed running order",
+                          "Opening and symposium orientation",
+                          "Invited academic perspectives",
+                          "Peer-reviewed research presentations",
+                          "Featured research discussion",
+                          "Closing reflections and research exchange",
+                          "27 December 2026"):
               if marker not in programme:
-                  raise SystemExit("International Mega Symposium 2027 programme is missing required event element: " + marker)
-          for marker in ("Adaptive and Continual Learning for General Intelligence Systems",
-                          "Explainable and Interpretable General Intelligence Systems",
-                          "Trustworthy Evaluation and Responsible Deployment of Adaptive Intelligence"):
+                  raise SystemExit("International Mega Symposium 2027 programme outline is missing required element: " + marker)
+          for marker in ("adaptive and continual learning",
+                          "explainable and interpretable systems",
+                          "trustworthy evaluation"):
               if marker not in programme:
-                  raise SystemExit("International Mega Symposium 2027 programme keynote is not aligned to the journal scope: " + marker)
+                  raise SystemExit("International Mega Symposium 2027 programme outline is not aligned to the journal scope: " + marker)
           homepage = Path("first-symposium-2027/index.html").read_text(encoding="utf-8")
           if "International Mega Symposium 2027" not in homepage or "data-commons-background" not in homepage or "data-commons-query" not in homepage:
               raise SystemExit("International Mega Symposium 2027 homepage is missing its event identity or image API visuals.")
