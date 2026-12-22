@@ -287,7 +287,7 @@ def main():
     # The journal chrome is maintained consistently on every public journal route.
     expected_journal_nav = [
         "/aims-scope/", "/editorial-board/", "/guidelines/", "/archives/",
-        "/submission-system/", "/portal/", "/contact/"
+        "/journal-policies/", "/first-symposium-2027/", "/contact/"
     ]
     journal_pages = [
         page for page in pages
