@@ -118,26 +118,24 @@ async function run() {
         const title = await page.title();
         const headingCount = await page.locator("h1").count();
         if (route === "/apply-for-editorial-board/") {
-          if (title !== "Join the AEGIS Editorial Board | AEGIS") failures.push(`${viewport.label}: editorial application page title is incorrect`);
-          if (await page.locator("body.editorial-application-page").count() !== 1) failures.push(`${viewport.label}: recruitment page styling scope is missing`);
-          if (await page.locator(".application-hero").count() !== 1) failures.push(`${viewport.label}: recruitment hero section is missing`);
-          if (await page.locator(".application-contribution-card").count() !== 3) failures.push(`${viewport.label}: contribution information cards are missing`);
-          if (await page.locator(".application-step-card").count() !== 2) failures.push(`${viewport.label}: the two-step acknowledgement and online application process is missing`);
+          if (title !== "Join the AEGIS Editorial Board | AEGIS") failures.push(viewport.label + ": editorial application page title is incorrect");
+          if (await page.locator("body.editorial-application-page").count() !== 1) failures.push(viewport.label + ": application page styling scope is missing");
+          if (await page.locator(".application-hero").count() !== 1) failures.push(viewport.label + ": application page hero is missing");
+          if (await page.locator(".application-step-card").count() !== 2) failures.push(viewport.label + ": the two application steps are missing");
           const acknowledgementLink = page.locator('a[href="/editorial%20board%20member%20acknowlegdement.docx"]');
-          if (await acknowledgementLink.count() !== 1) failures.push(`${viewport.label}: acknowledgement template download link is missing`);
-          if (await acknowledgementLink.getAttribute("download") !== "AEGIS-Editorial-Board-Acknowledgement-Form.docx") failures.push(`${viewport.label}: acknowledgement template download name is incorrect`);
-          const googleFormFrame = page.locator('#editorial-google-form iframe[src="https://docs.google.com/forms/d/e/1FAIpQLSfpDiwjr-C2Gx_zGgu5tqUMWc2nCaAWH2sxF3asQGEaT7K9sA/viewform?embedded=true"]');
-          if (await googleFormFrame.count() !== 1) failures.push(`${viewport.label}: official Google Forms iframe is missing or incorrect`);
-          if (await googleFormFrame.getAttribute("height") !== "2655") failures.push(`${viewport.label}: Google Forms iframe height does not match the supplied embed`);
-          const googleFormLinkCount = await page.locator('#editorial-google-form a[href="https://forms.gle/j3qPSc51GsaJQTcT9"]').count();
-          if (googleFormLinkCount !== 1) failures.push(`${viewport.label}: direct Google Form respondent link is missing`);
-          if (await page.locator('meta[property="og:image"]').getAttribute("content") !== "https://aegis.siteracademynorge.no/27/11.jpg") failures.push(`${viewport.label}: social preview image metadata is missing`);
-          if (await page.locator('link[href*="fonts.googleapis.com/css2?family=Source"]').count() !== 1) failures.push(`${viewport.label}: editorial font stylesheet is missing`);
+          if (await acknowledgementLink.count() !== 1) failures.push(viewport.label + ": acknowledgement form download is missing");
+          if (await acknowledgementLink.getAttribute("download") !== "AEGIS-Editorial-Board-Acknowledgement-Form.docx") failures.push(viewport.label + ": acknowledgement download filename is incorrect");
+          const googleFormLink = page.locator('#editorial-google-form a[href="https://forms.gle/j3qPSc51GsaJQTcT9"]');
+          if (await googleFormLink.count() !== 1) failures.push(viewport.label + ": direct Google Form respondent link is missing");
+          if (await googleFormLink.getAttribute("target") !== "_blank") failures.push(viewport.label + ": Google Form should open separately from the journal page");
+          if (await page.locator("#editorial-google-form iframe, iframe[src*='docs.google.com/forms']").count() !== 0) failures.push(viewport.label + ": an oversized embedded Google Form is still present");
+          if (await page.locator('meta[property="og:image"]').getAttribute("content") !== "https://aegis.siteracademynorge.no/27/11.jpg") failures.push(viewport.label + ": social preview image metadata is missing");
+          if (await page.locator('link[href*="fonts.googleapis.com/css2?family=Source"]').count() !== 1) failures.push(viewport.label + ": the shared readable font stylesheet is missing");
           if (await page.locator("#editorial-application-form, #app-full-name, #app-acknowledgement-file").count() !== 0) {
-            failures.push(`${viewport.label}: retired Firebase application fields remain on the public application page`);
+            failures.push(viewport.label + ": retired Firebase application fields remain on the public application page");
           }
           if (await page.locator('script[type="module"][src="/assets/js/editorial-application.js"]').count() !== 0) {
-            failures.push(`${viewport.label}: retired Firebase editorial application module is still loaded`);
+            failures.push(viewport.label + ": retired Firebase editorial application module is still loaded");
           }
         }
         if (route === "/editorial-board/" || route === "/contact/") {
@@ -446,9 +444,12 @@ async function run() {
         }
 
         await page.goto(base + "/apply-for-editorial-board/", { waitUntil: "domcontentloaded" });
-        if (await page.locator("#editorial-google-form").count() !== 1 ||
+        if (await page.locator('#editorial-google-form a[href="https://forms.gle/j3qPSc51GsaJQTcT9"]').count() !== 1 ||
             await page.locator('a[href="/editorial%20board%20member%20acknowlegdement.docx"]').count() !== 1) {
-          failures.push("mobile editorial application page is missing its Google Form area or acknowledgement download");
+          failures.push("mobile editorial application page is missing its Google Form link or acknowledgement download");
+        }
+        if (await page.locator("#editorial-google-form iframe").count() !== 0) {
+          failures.push("mobile editorial application page must not contain an oversized embedded Google Form");
         }
         if (await page.locator("#editorial-signup-form").count() !== 0) {
           failures.push("retired FormSubmit editorial application must not appear on the portal route");
