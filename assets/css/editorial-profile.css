@@ -173,3 +173,9 @@
 .board-member-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin:-4px 0 12px;font-size:11px;line-height:1.5}
 .board-member-links a{display:inline-flex;align-items:center;padding:3px 8px;border:1px solid var(--line);border-radius:3px;background:var(--surface-alt);color:var(--forest);font-size:10px;font-weight:700;line-height:1.4;text-decoration:none}.board-member-links a:hover,.board-member-links a:focus-visible{border-color:var(--forest);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){.board-profile-monogram{width:96px;height:122px}}
+
+
+/* Transparent researcher-identifier status when no ORCID iD has been supplied. */
+.board-member-profile-status{display:inline-flex;align-items:center;padding:3px 8px;border:1px dashed var(--line);border-radius:3px;color:var(--muted);font-size:10px;font-weight:650;line-height:1.4}
+.editorial-recruitment-note{margin:24px 0 0;padding:16px 18px;border-left:3px solid var(--clay);background:var(--surface-alt);color:var(--ink);font-size:13px;line-height:1.7}
+.editorial-recruitment-note a{color:var(--forest);font-weight:700;text-decoration:underline;text-underline-offset:3px}
