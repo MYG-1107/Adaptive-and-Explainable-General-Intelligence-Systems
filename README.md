@@ -20,7 +20,7 @@ The publisher has confirmed the following information for the public journal web
 - Publisher address: Langenesvegen 25, 5258 Blomsterdalen, Bergen, Norway
 - Editorial contact: service@siteracademynorge.no
 - Editorial leadership: initial recruitment is in progress
-- Planned publication frequency: Quarterly
+- Publication frequency: two issues per year, scheduled for June and December
 - ISSN: not yet assigned
 - DOI registration: not yet established
 - APC / submission-fee policy: under consideration; do not advertise a fee or claim that publication is free until the publisher approves and publishes the policy
