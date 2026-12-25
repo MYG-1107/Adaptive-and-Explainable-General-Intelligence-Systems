@@ -14,7 +14,7 @@ const safeLink = (href, label) => {
 
 async function loadBoard() {
   const target = document.querySelector("#editorial-board");
-  if (!target || !isSupabaseConfigured) return;
+  if (!target || !isSupabaseConfigured || target.hasAttribute("data-static-editorial-board")) return;
   const { data, error } = await supabase.from("editorial_board_public")
     .select("id,full_name,academic_title,affiliation,country,research_specialization,orcid")
     .order("full_name");
