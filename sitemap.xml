@@ -2,7 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://aegis.siteracademynorge.no/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://aegis.siteracademynorge.no/aims-scope/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aegis.siteracademynorge.no/editorial-board/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/editorial-board/</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aegis.siteracademynorge.no/editorial-board/dr-mujahid-tabassum/</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://aegis.siteracademynorge.no/apply-for-editorial-board/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://aegis.siteracademynorge.no/guidelines/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://aegis.siteracademynorge.no/archives/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>

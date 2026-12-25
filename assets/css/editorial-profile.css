@@ -1,0 +1,133 @@
+/* Dedicated layout for AEGIS editorial member profiles. */
+.profile-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 28px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.profile-breadcrumbs a {
+  color: var(--forest);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+.profile-breadcrumbs a:hover {
+  border-color: var(--clay);
+}
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(250px, .85fr);
+  gap: clamp(28px, 5vw, 64px);
+  align-items: start;
+}
+.profile-main h2 {
+  margin: 0 0 13px;
+  font: 500 clamp(27px, 3vw, 36px)/1.15 var(--serif);
+  color: var(--ink);
+}
+.profile-main h3 {
+  margin: 32px 0 9px;
+  font: 500 22px/1.25 var(--serif);
+  color: var(--ink);
+}
+.profile-main p {
+  max-width: 760px;
+  color: var(--muted);
+  line-height: 1.85;
+}
+.profile-main .lead-copy {
+  color: var(--ink);
+}
+.profile-area-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 15px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+.profile-area-list li {
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.profile-panel {
+  padding: 23px 22px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--forest);
+  background: var(--surface);
+}
+.profile-panel-kicker {
+  margin: 0 0 8px;
+  color: var(--clay);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.profile-panel h2 {
+  margin: 0 0 8px;
+  font: 500 27px/1.2 var(--serif);
+}
+.profile-panel > p:not(.profile-panel-kicker) {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.profile-panel dl {
+  margin: 19px 0;
+  border-top: 1px solid var(--line);
+}
+.profile-panel dl div {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.profile-panel dt {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.profile-panel dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.profile-panel-links {
+  display: grid;
+  gap: 12px;
+}
+.profile-panel-links a {
+  color: var(--forest);
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-decoration-color: var(--clay);
+  text-underline-offset: 4px;
+}
+.profile-source-note {
+  margin: 15px 2px 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+@media (max-width: 760px) {
+  .profile-layout {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .profile-sidebar {
+    order: 2;
+  }
+  .profile-panel {
+    padding: 20px 18px;
+  }
+}
