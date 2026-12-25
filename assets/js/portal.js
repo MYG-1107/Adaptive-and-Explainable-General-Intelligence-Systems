@@ -50,7 +50,12 @@ function showDashboard(profile, user) {
 }
 
 async function boot() {
-  if (!isSupabaseConfigured) show(byId("configuration-notice"), true);
+  if (!isSupabaseConfigured) {
+    show(byId("configuration-notice"), true);
+    show(byId("auth-area"), false);
+    show(byId("dashboard-area"), false);
+    return;
+  }
 
   const params = new URLSearchParams(window.location.search);
   if (params.get("mode") === "editorial-apply") {
