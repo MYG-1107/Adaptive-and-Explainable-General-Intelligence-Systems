@@ -23,7 +23,7 @@ The publisher has confirmed the following information for the public journal web
 - Publication frequency: two issues per year, scheduled for June and December
 - ISSN: not yet assigned
 - DOI registration: not yet established
-- APC / submission-fee policy: under consideration; do not advertise a fee or claim that publication is free until the publisher approves and publishes the policy
+- APC / submission-fee policy: Diamond Open Access for Volumes 1 and 2; no submission, editorial, peer-review, page, colour or APC charges for manuscripts submitted to either volume; publishing, hosting and editorial costs are supported by SITER Academy
 - Editorial Board: recruitment and appointments are in progress
 - Firebase project: `aegis-journal-77b8e` created; the default Firestore database exists in `eur3`. Firestore rules and indexes have been deployed. The public Editorial Board form is configured to collect applicant details, a written response and a completed acknowledgement `.docx` upload. Its file-upload flow requires a private Cloud Storage bucket, Blaze billing and separate Storage App Check enforcement; it remains disabled until those are configured. The acknowledgement email trigger is prepared but also waits for Blaze and Resend configuration. The author/reviewer/admin portal remains in migration.
 
