@@ -131,3 +131,37 @@
     padding: 20px 18px;
   }
 }
+
+
+/* Member portraits on the editorial directory and individual profiles. */
+.board-profile-photo {
+  display: block;
+  width: 104px;
+  height: 132px;
+  margin: 0 0 15px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-alt);
+  object-fit: cover;
+  object-position: center 24%;
+}
+.profile-portrait {
+  width: min(100%, 190px);
+  aspect-ratio: 4 / 5;
+  margin: 0 0 24px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface-alt);
+}
+.profile-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 24%;
+}
+@media (max-width: 760px) {
+  .board-profile-photo { width: 96px; height: 122px; }
+  .profile-portrait { width: min(100%, 170px); }
+}
